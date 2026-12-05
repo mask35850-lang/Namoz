@@ -251,7 +251,7 @@ var T={
   notif:"Эслатма",ntOn:"Намоз вақти эслатмасини ёқиш",ntOff:"Эслатма ёқилган · ўчириш",ntTest:"Синаб кўриш",
   ntDenied:"Билдиришномага рухсат берилмаган. Телефон созламаларидан рухсат беринг.",
   ntIos:"iPhone’да эслатма ишлаши учун аввал иловани экранга қўшинг: Safari’да «Улашиш» → «Экранга қўшиш».",
-  ntNone:"Бу браузер билдиришномани қўлламайди.",ntNote:"Ҳозирча эслатма илова очиқ турганда келади.",
+  ntNone:"Бу браузер билдиришномани қўлламайди.",ntNote:"Ҳозирча эслатма илова очиқ турганда келади.",ntPush:"Эслатма илова ёпиқ бўлса ҳам келади.",
   entered:" вақти кирди",before:"Қачон эслатсин (бир нечтасини танлаш мумкин)",atTime:"Кирганда",minS:"дақ.",left1:"гача ",left2:" дақиқа қолди",testBody:"Эслатма ишлаяпти",inst:"Иловани телефонга ўрнатиш",
   instIos:"Экранга қўшиш: Safari’да «Улашиш» тугмаси → «Экранга қўшиш»."},
  lat:{title:"Namoz vaqtlari",city:"Shahar",script:"Alifbo",gacha:"gacha qoldi",enters:" da kiradi",now:"hozir",next:"keyingi",
@@ -268,7 +268,7 @@ var T={
   notif:"Eslatma",ntOn:"Namoz vaqti eslatmasini yoqish",ntOff:"Eslatma yoqilgan · o‘chirish",ntTest:"Sinab ko‘rish",
   ntDenied:"Bildirishnomaga ruxsat berilmagan. Telefon sozlamalaridan ruxsat bering.",
   ntIos:"iPhone’da eslatma ishlashi uchun avval ilovani ekranga qo‘shing: Safari’da «Ulashish» → «Ekranga qo‘shish».",
-  ntNone:"Bu brauzer bildirishnomani qo‘llamaydi.",ntNote:"Hozircha eslatma ilova ochiq turganda keladi.",
+  ntNone:"Bu brauzer bildirishnomani qo‘llamaydi.",ntNote:"Hozircha eslatma ilova ochiq turganda keladi.",ntPush:"Eslatma ilova yopiq bo‘lsa ham keladi.",
   entered:" vaqti kirdi",before:"Qachon eslatsin (bir nechtasini tanlash mumkin)",atTime:"Kirganda",minS:"daq.",left1:"gacha ",left2:" daqiqa qoldi",testBody:"Eslatma ishlayapti",inst:"Ilovani telefonga o‘rnatish",
   instIos:"Ekranga qo‘shish: Safari’da «Ulashish» tugmasi → «Ekranga qo‘shish»."}};
 
@@ -291,6 +291,8 @@ if(TOP&&"serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").
 var qiblaDeg=0,cmpActive=false,cmpGot=false,cmpMsg="",heading=null;
 var notifyOn=load("nv-notify","0")==="1",installEvt=null;
 var OFFS=[0,10,15,20,30];
+var PUSH_URL=""; /* эслатма сервери манзили, масалан https://namoz-push.xxx.workers.dev */
+var pushOn=load("nv-push","0")==="1";
 var offSel=load("nv-offs","0").split(",").map(Number).filter(function(x){return OFFS.indexOf(x)>=0});
 var selOff=null; /* ҳафта қаторида танланган кун (бугунга нисбатан), null = бугун */
 var tab="times";
@@ -323,7 +325,7 @@ function tick(force){
   var cur=null;
   if(nowMin>=t.isha)cur="isha";else if(nowMin>=t.magh)cur="magh";else if(nowMin>=t.asr)cur="asr";else if(nowMin>=t.dhuhr)cur="dhuhr";
   else if(nowMin>=t.fajr&&nowMin<t.sun)cur="fajr";else if(nowMin<t.fajr)cur="isha";
-  if(notifyOn){var cn=CITIES[cityI][lang==="lat"?1:0];order.forEach(function(k){offSel.forEach(function(o){var at=t[k]-o;
+  if(notifyOn&&!pushOn){var cn=CITIES[cityI][lang==="lat"?1:0];order.forEach(function(k){offSel.forEach(function(o){var at=t[k]-o;
     if(nowMin>=at&&nowMin<at+1){var id=[n.y,n.m,n.d,k,o].join("-");
       if(load("nv-last-"+o,"")!==id){save("nv-last-"+o,id);
         if(o===0)showNote(L.names[k]+L.entered,hm(t[k])+" · "+cn,"namoz-"+k);
@@ -406,32 +408,64 @@ function renderNotif(){
   if(!ntSupported())st.textContent=(IOS&&!STANDALONE)?L.ntIos:L.ntNone;
   else if(Notification.permission==="denied")st.textContent=L.ntDenied;
   else{var on=notifyOn&&Notification.permission==="granted";b.hidden=false;b.textContent=on?L.ntOff:L.ntOn;b.className="act"+(on?" on":"");
-    ts.hidden=!on;ts.textContent=L.ntTest;if(on)st.textContent=L.ntNote;
+    ts.hidden=!on;ts.textContent=L.ntTest;if(on)st.textContent=pushOn?L.ntPush:L.ntNote;
     $("t-before").hidden=!on;$("before").hidden=!on;$("t-before").textContent=L.before;
     var bx=$("before");bx.innerHTML="";OFFS.forEach(function(o){var c=document.createElement("button");c.type="button";
       c.textContent=o===0?L.atTime:(o+" "+L.minS);c.setAttribute("aria-pressed",offSel.indexOf(o)>=0);
       c.addEventListener("click",function(){var i=offSel.indexOf(o);if(i>=0){if(offSel.length>1)offSel.splice(i,1)}else offSel.push(o);
-        offSel.sort(function(a,b){return a-b});save("nv-offs",offSel.join(","));renderNotif()});bx.appendChild(c)})}
+        offSel.sort(function(a,b){return a-b});save("nv-offs",offSel.join(","));renderNotif();syncPush()});bx.appendChild(c)})}
   ib.hidden=!installEvt;ib.textContent=L.inst;
   var showIos=IOS&&!STANDALONE&&ntSupported();is.hidden=!showIos;is.textContent=L.instIos}
 $("nt-btn").addEventListener("click",function(){
-  if(notifyOn&&Notification.permission==="granted"){notifyOn=false;save("nv-notify","0");renderNotif();return}
-  var done=function(p){if(p==="granted"){notifyOn=true;save("nv-notify","1")}renderNotif()};
+  if(notifyOn&&Notification.permission==="granted"){notifyOn=false;save("nv-notify","0");stopPush();renderNotif();return}
+  var done=function(p){if(p==="granted"){notifyOn=true;save("nv-notify","1");syncPush()}renderNotif()};
   try{var r=Notification.requestPermission(done);if(r&&r.then)r.then(done)}catch(e){renderNotif()}});
 $("nt-test").addEventListener("click",function(){var L=T[lang];showNote(L.title,L.testBody,"namoz-test")});
 window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();installEvt=e;renderNotif()});
 window.addEventListener("appinstalled",function(){installEvt=null;renderNotif()});
 $("inst-btn").addEventListener("click",function(){if(installEvt){installEvt.prompt();installEvt=null;renderNotif()}});
 
+/* ---------- Сервер орқали эслатма (илова ёпиқ бўлса ҳам) ---------- */
+function b64uToBytes(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";var r=atob(s),o=new Uint8Array(r.length);for(var i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o}
+function writeSettings(){
+  if(!TOP||!("caches" in window))return;var L=T[lang],c=CITIES[cityI];
+  var o={lat:c[2],lng:c[3],city:c[lang==="lat"?1:0],offs:offSel,names:L.names,entered:L.entered,left1:L.left1,left2:L.left2};
+  caches.open("namoz-settings").then(function(ch){return ch.put("/__namoz_settings",new Response(JSON.stringify(o),{headers:{"Content-Type":"application/json"}}))}).catch(function(){})}
+var pushBusy=false;
+function syncPush(){
+  writeSettings();
+  if(!PUSH_URL||!notifyOn||!ntSupported()||Notification.permission!=="granted"||pushBusy)return;
+  pushBusy=true;
+  navigator.serviceWorker.ready.then(function(reg){
+    if(!reg.pushManager)throw new Error("no push");
+    return fetch(PUSH_URL+"/vapid").then(function(r){return r.json()}).then(function(v){
+      var key=b64uToBytes(v.key);
+      return reg.pushManager.getSubscription().then(function(sub){
+        if(sub&&load("nv-vapid","")===v.key)return sub;
+        return (sub?sub.unsubscribe():Promise.resolve()).then(function(){return reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key})})
+          .then(function(ns){save("nv-vapid",v.key);return ns})})})
+  }).then(function(sub){
+    return fetch(PUSH_URL+"/subscribe",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sub:sub.toJSON(),city:cityI,offs:offSel,lang:lang})})
+      .then(function(r){if(!r.ok)throw new Error("subscribe "+r.status)})
+  }).then(function(){pushOn=true;save("nv-push","1")}).catch(function(){pushOn=false;save("nv-push","0")})
+    .then(function(){pushBusy=false;renderNotif()})}
+function stopPush(){
+  pushOn=false;save("nv-push","0");if(!ntSupported())return;
+  navigator.serviceWorker.ready.then(function(reg){return reg.pushManager&&reg.pushManager.getSubscription()}).then(function(sub){
+    if(!sub)return;var ep=sub.endpoint;
+    if(PUSH_URL)fetch(PUSH_URL+"/unsubscribe",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({endpoint:ep})}).catch(function(){});
+    return sub.unsubscribe()}).catch(function(){})}
+
 /* ---------- Бошқарув ---------- */
-function setCity(e){cityI=parseInt(e.target.value,10)||0;save("nv-city",String(cityI));renderStatic()}
+function setCity(e){cityI=parseInt(e.target.value,10)||0;save("nv-city",String(cityI));renderStatic();syncPush()}
 $("city").addEventListener("change",setCity);$("city2").addEventListener("change",setCity);
-$("btn-cyr").addEventListener("click",function(){lang="cyr";save("nv-lang",lang);renderStatic()});
-$("btn-lat").addEventListener("click",function(){lang="lat";save("nv-lang",lang);renderStatic()});
+$("btn-cyr").addEventListener("click",function(){lang="cyr";save("nv-lang",lang);renderStatic();syncPush()});
+$("btn-lat").addEventListener("click",function(){lang="lat";save("nv-lang",lang);renderStatic();syncPush()});
 $("m-prev").addEventListener("click",function(){view.m--;if(view.m<1){view.m=12;view.y--}renderMonth()});
 $("m-next").addEventListener("click",function(){view.m++;if(view.m>12){view.m=1;view.y++}renderMonth()});
 Array.prototype.forEach.call(document.querySelectorAll(".nav button"),function(b){b.addEventListener("click",function(){showTab(b.getAttribute("data-v"))})});
 renderStatic();setInterval(function(){tick(false)},1000);
+if(notifyOn)syncPush();
 })();
 </script>
 </body>
