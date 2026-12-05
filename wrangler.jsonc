@@ -1,7 +1,7 @@
 {
   // Намоз вақтлари — эслатма сервери
   "name": "namoz-push",
-  "main": "worker.js",
+  "main": "push/worker.js",
   "compatibility_date": "2025-06-01",
   "workers_dev": true,
   "triggers": { "crons": ["* * * * *"] },
