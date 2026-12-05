@@ -13,7 +13,29 @@
 <meta name="apple-mobile-web-app-title" content="Намоз">
 <title>Намоз вақтлари</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+/* Кутиш экрани: биринчи кадрдан кўринади, илова тайёр бўлгач сўнади */
+html{background:#2b1a4f}
+#splash{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+  background:linear-gradient(#1d1233 0%,#2b1a4f 45%,#6b2a63 75%,#b33f5c 100%);color:#fff;font:700 22px/1.2 "Onest","Segoe UI",Roboto,Arial,sans-serif;transition:opacity .45s ease}
+#splash.done{opacity:0;pointer-events:none}
+#splash svg{width:190px;height:190px;overflow:visible}
+#splash .moon{transform-origin:100px 100px;animation:sp-float 3s ease-in-out infinite}
+#splash .sun{animation:sp-rise 2.4s ease-out both}
+#splash .st{animation:sp-tw 1.8s ease-in-out infinite}
+#splash .st:nth-child(2){animation-delay:.4s}#splash .st:nth-child(3){animation-delay:.8s}#splash .st:nth-child(4){animation-delay:1.2s}#splash .st:nth-child(5){animation-delay:.6s}
+#splash .ttl{letter-spacing:.5px;animation:sp-in .8s .2s ease-out both}
+#splash .dots{display:flex;gap:8px}
+#splash .dots i{width:8px;height:8px;border-radius:4px;background:#ffd166;animation:sp-dot 1.2s ease-in-out infinite}
+#splash .dots i:nth-child(2){animation-delay:.2s}#splash .dots i:nth-child(3){animation-delay:.4s}
+@keyframes sp-float{50%{transform:translateY(-6px) rotate(-4deg)}}
+@keyframes sp-rise{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes sp-tw{50%{opacity:.25}}
+@keyframes sp-in{from{opacity:0;transform:translateY(8px)}}
+@keyframes sp-dot{0%,80%,100%{transform:scale(.6);opacity:.4}40%{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){#splash *{animation:none!important}}
+</style>
 <style>
 /* Layout: sunset illustration with the countdown on top, a rounded sheet below holding the active view, tab bar at the bottom of the sheet. */
 :root{
@@ -42,6 +64,17 @@ h1,h2{margin:0;text-wrap:balance}
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true">
+  <svg viewBox="0 0 200 200">
+    <g fill="#fff"><circle class="st" cx="30" cy="40" r="2"/><circle class="st" cx="168" cy="30" r="2.4"/><circle class="st" cx="150" cy="78" r="1.6"/><circle class="st" cx="42" cy="96" r="1.6"/><circle class="st" cx="96" cy="14" r="1.8"/></g>
+    <g class="moon"><circle cx="128" cy="58" r="22" fill="#ffd166"/><circle cx="139" cy="51" r="20" fill="#2b1a4f"/></g>
+    <circle class="sun" cx="100" cy="132" r="38" fill="#ffd166" opacity=".9"/>
+    <path d="M0 200V178H22V138L28 124L34 138V178H58V170Q74 152 90 170V178H52Q100 112 148 178H110V170Q126 152 142 170V178H166V138L172 124L178 138V178H200V200Z" fill="#1d1233"/>
+    <path d="M60 178Q100 118 140 178Z" fill="#1d1233"/><path d="M100 118V134" stroke="#1d1233" stroke-width="3" stroke-linecap="round"/><circle cx="100" cy="115" r="4" fill="#1d1233"/>
+  </svg>
+  <div class="ttl">Намоз вақтлари</div>
+  <div class="dots"><i></i><i></i><i></i></div>
+</div>
 <main>
 
 <style>
@@ -465,6 +498,9 @@ $("m-prev").addEventListener("click",function(){view.m--;if(view.m<1){view.m=12;
 $("m-next").addEventListener("click",function(){view.m++;if(view.m>12){view.m=1;view.y++}renderMonth()});
 Array.prototype.forEach.call(document.querySelectorAll(".nav button"),function(b){b.addEventListener("click",function(){showTab(b.getAttribute("data-v"))})});
 renderStatic();setInterval(function(){tick(false)},1000);
+(function(){var sp=document.getElementById("splash"),t0=(window.performance&&performance.now())||0;
+  var wait=Math.max(0,900-((window.performance&&performance.now())||900)+t0);
+  setTimeout(function(){sp.className="done";setTimeout(function(){if(sp.parentNode)sp.parentNode.removeChild(sp)},500)},Math.max(700,wait))})();
 if(notifyOn)syncPush();
 })();
 </script>
