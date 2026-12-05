@@ -2,7 +2,7 @@
 <html lang="uz">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#2b1a4f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -49,8 +49,8 @@ html{background:#2b1a4f}
 :root[data-theme="dark"]{
   --sheet:#17102a; --ink:#efeaf7; --muted:#b1a7c7; --line:#33284d; --soft:#221838;
   --plum:#e3d9f3; --on-plum:#1d1233; --rose:#f08aa0; --on-rose:#1d1233; --ok:#5fd3a0; color-scheme:dark}
-*{box-sizing:border-box}
-html,body{height:100%}
+*{box-sizing:border-box;touch-action:manipulation}
+html,body{height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{overflow:hidden;margin:0;background:var(--sheet);color:var(--ink);font:16px/1.4 var(--body);font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent}
 main{max-width:480px;height:100%;margin:0 auto;display:flex;flex-direction:column}
 button,select{font:inherit;color:inherit}
@@ -751,6 +751,9 @@ $("qz-m").addEventListener("click",function(){if(qaza>0)qaza--;save("nv-qaza",St
 Array.prototype.forEach.call(document.querySelectorAll(".nav button"),function(b){b.addEventListener("click",function(){showTab(b.getAttribute("data-v"))})});
 Array.prototype.forEach.call(document.querySelectorAll("#mseg button"),function(b){b.addEventListener("click",function(){showSub(b.getAttribute("data-m"))})});
 renderStatic();setInterval(function(){tick(false)},1000);
+/* Икки марта босиб ва қисиб катталаштиришни ўчириш (iPhone) */
+["gesturestart","gesturechange"].forEach(function(ev){document.addEventListener(ev,function(e){e.preventDefault()},{passive:false})});
+document.addEventListener("dblclick",function(e){e.preventDefault()},{passive:false});
 document.addEventListener("visibilitychange",function(){if(!document.hidden)tick(true)});
 (function(){var sp=document.getElementById("splash");
   setTimeout(function(){sp.className="done";setTimeout(function(){if(sp.parentNode)sp.parentNode.removeChild(sp)},500)},800)})();
