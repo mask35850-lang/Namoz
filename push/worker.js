@@ -79,7 +79,7 @@ function validSub(b) {
   const city = Number(b.city);
   if (!Number.isInteger(city) || city < 0 || city >= CITIES.length) return null;
   const offs = Array.isArray(b.offs) ? [...new Set(b.offs.map(Number).filter(o => OFFS.includes(o)))] : [0];
-  return { endpoint: s.endpoint, city, offs: offs.length ? offs : [0], at: Date.now() };
+  return { endpoint: s.endpoint, city, offs: offs.length ? offs : [0], juma: b.juma === true, at: Date.now() };
 }
 
 // ---------- Маълумот омбори ----------
@@ -106,6 +106,7 @@ export async function runMinute(env, nowMs = Date.now()) {
   const times = {};
   const due = list.filter(s => {
     const tt = times[s.city] || (times[s.city] = calc(t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate(), CITIES[s.city][0], CITIES[s.city][1]));
+    if (s.juma && t.getUTCDay() === 5 && nowMin === 600) return true; // жума куни 10:00
     return PRAYERS.some(k => s.offs.some(o => tt[k] - o === nowMin));
   });
   if (!due.length) return { sent: 0 };
