@@ -1174,17 +1174,18 @@ function loadLeaflet(){if(window.L&&window.L.map)return Promise.resolve();
     var s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";s.onload=function(){res()};s.onerror=rej;document.head.appendChild(s)})}
 function distKm(a,b,c,d){var R=D,x=Math.sin((c-a)*R/2)*Math.sin((c-a)*R/2)+Math.cos(a*R)*Math.cos(c*R)*Math.sin((d-b)*R/2)*Math.sin((d-b)*R/2);return 12742*Math.asin(Math.sqrt(x))}
 function fmtDist(k){var L=T[lang];return k<1?Math.round(k*1000)+(lang==="lat"?" m":" м"):(Math.round(k*10)/10)+(lang==="lat"?" km":" км")}
-function getPos(){return new Promise(function(res){if(!TOP||!("geolocation" in navigator))return res(null);
-  navigator.geolocation.getCurrentPosition(function(p){res({la:p.coords.latitude,lo:p.coords.longitude})},function(){res(null)},{enableHighAccuracy:true,timeout:12000,maximumAge:120000})})}
+function getPos(){return new Promise(function(res){if(!TOP||!("geolocation" in navigator))return res(null);setTimeout(function(){res(null)},9000);
+  navigator.geolocation.getCurrentPosition(function(p){res({la:p.coords.latitude,lo:p.coords.longitude})},function(){res(null)},{enableHighAccuracy:false,timeout:8000,maximumAge:300000})})}
 var OVP=["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter","https://maps.mail.ru/osm/tools/overpass/api/interpreter"];
+function tfetch(u,o,ms){var c=window.AbortController?new AbortController():null;var t=setTimeout(function(){if(c)c.abort()},ms||15000);o=o||{};if(c)o.signal=c.signal;return fetch(u,o).then(function(r){clearTimeout(t);return r},function(e){clearTimeout(t);throw e})}
 function osmMosques(la,lo){var ck="nv-osm-"+la.toFixed(2)+"-"+lo.toFixed(2),c=loadJ(ck,null);if(c&&Date.now()-c.ts<86400000*3)return Promise.resolve(c.list);
   var q='[out:json][timeout:25];(node["amenity"="place_of_worship"]["religion"="muslim"](around:7000,'+la+','+lo+');way["amenity"="place_of_worship"]["religion"="muslim"](around:7000,'+la+','+lo+'););out center 150;';
   var i=0;function next(){if(i>=OVP.length)return Promise.reject(new Error("overpass"));var u=OVP[i++];
-    return fetch(u,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"data="+encodeURIComponent(q)}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).catch(function(){return next()})}
+    return tfetch(u,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"data="+encodeURIComponent(q)},14000).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).catch(function(){return next()})}
   return next().then(function(j){var list=(j.elements||[]).map(function(e){var t=e.tags||{},p=e.center||e;
     return{id:e.type.charAt(0)+e.id,n:t["name:uz"]||t.name||t["name:ru"]||"",nr:t["name:ru"]||t.name||"",la:p.lat,lo:p.lon}}).filter(function(m){return typeof m.la==="number"});
     saveJ(ck,{ts:Date.now(),list:list});return list})}
-function srvMosques(la,lo){if(!PUSH_URL)return Promise.resolve({});return fetch(PUSH_URL+"/mosques?lat="+la+"&lon="+lo).then(function(r){return r.json()}).then(function(j){return j.list||{}}).catch(function(){return{}})}
+function srvMosques(la,lo){if(!PUSH_URL)return Promise.resolve({});return tfetch(PUSH_URL+"/mosques?lat="+la+"&lon="+lo,{},10000).then(function(r){return r.json()}).then(function(j){return j.list||{}}).catch(function(){return{}})}
 function mqName(m){var L=T[lang];var n=lang==="ru"?(m.nr||m.n):m.n;return n?(lang==="cyr"&&/[a-z]/i.test(n)?toCyr(n):n):L.mqUnnamed}
 var MQSVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5v2.2M12 4.7c-3.3 0-5.6 2.6-5.6 5.6h11.2c0-3-2.3-5.6-5.6-5.6zM5 21.5v-9.6h14v9.6M3 21.5h18M10 21.5v-4a2 2 0 0 1 4 0v4M3.5 21.5V9.5M20.5 21.5V9.5"/></svg>';
 function mqPh(){var p=$("mq-panel");return p?p.getBoundingClientRect().height:0}
@@ -1192,7 +1193,7 @@ function mqFocus(m){if(!mq.map)return;var z=Math.max(mq.map.getZoom(),16),pt=mq.
 function mqSelect(id,fly){mq.open=id;mq.edit=null;var m=mq.items.filter(function(x){return x.id===id})[0];drawMqPins();drawMqList();$("mq-list").scrollTop=0;if(m&&fly)mqFocus(m)}
 function renderMosques(){var L=T[lang];$("mq-st").textContent=L.mqLoading;$("mq-st").hidden=false;$("mq-add").textContent=L.mqAdd;$("mq-me").setAttribute("aria-label",L.mqMe);$("mq-cnt").textContent=L.mqNear;
   var ready=loadLeaflet().then(function(){var Lf=window.L;if(!mq.map){mq.map=Lf.map("mq-map",{zoomControl:false,attributionControl:true}).setView([CITIES[cityI][5],CITIES[cityI][6]],14);
-      Lf.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",{maxZoom:19,subdomains:"abcd",attribution:"© OpenStreetMap © CARTO"}).addTo(mq.map);
+      Lf.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(mq.map);
       mq.layer=Lf.layerGroup().addTo(mq.map);mq.map.attributionControl.setPrefix(false);
       var zl=function(){$("mq-map").classList.toggle("zl",mq.map.getZoom()>=15)};mq.map.on("zoomend",zl);zl();
       mq.map.on("click",function(){if(mq.open){mq.open=null;mq.edit=null;drawMqPins();drawMqList()}})}
