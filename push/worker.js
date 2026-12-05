@@ -145,6 +145,31 @@ export async function runMinute(env, nowMs = Date.now()) {
   return { sent, due: due.length };
 }
 
+// ---------- OpenStreetMap'дан масжидлар (Overpass) ----------
+const OVP = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter"];
+export function parseOsm(j) {
+  const seen = {}, out = [];
+  for (const e of (j.elements || [])) {
+    const t = e.tags || {}, p = e.center || e;
+    if (typeof p.lat !== "number") continue;
+    const id = e.type.charAt(0) + e.id; if (seen[id]) continue; seen[id] = 1;
+    out.push({ id, n: t["name:uz"] || t.name || t["name:ru"] || "", nr: t["name:ru"] || t.name || "", la: Math.round(p.lat * 1e6) / 1e6, lo: Math.round(p.lon * 1e6) / 1e6 });
+  }
+  return out;
+}
+async function overpass(la, lo) {
+  const r = 'around:13000,' + la + ',' + lo;
+  const q = '[out:json][timeout:25];(nwr["amenity"="place_of_worship"]["religion"="muslim"](' + r + ');nwr["building"="mosque"](' + r + '););out center 400;';
+  for (const u of OVP) {
+    try {
+      const res = await fetch(u, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded", "User-Agent": "namoz-vaqtlari/1.0 (mask35850-lang.github.io/Namoz)" }, body: "data=" + encodeURIComponent(q), signal: AbortSignal.timeout(20000) });
+      if (!res.ok) continue;
+      return parseOsm(await res.json());
+    } catch (e) { /* кейингисини синаймиз */ }
+  }
+  return null;
+}
+
 export default {
   async fetch(req, rawEnv) {
     const env = withDb(rawEnv);
@@ -175,6 +200,18 @@ export default {
       if (typeof b.d !== "string" || !/^\d{4}-\d\d-\d\d$/.test(b.d)) return json({ error: "bad date" }, 400);
       s.done = { d: b.d, l }; await env.SUBS.put("subs", JSON.stringify(subs));
       return json({ ok: true });
+    }
+    if (req.method === "GET" && url.pathname === "/osm") {
+      const la = parseFloat(url.searchParams.get("lat")), lo = parseFloat(url.searchParams.get("lon"));
+      if (!okLL(la, lo)) return json({ error: "bad coords" }, 400);
+      const cla = Math.round(la * 10) / 10, clo = Math.round(lo * 10) / 10, key = "osm:" + cla + ":" + clo;
+      let c = await env.SUBS.get(key, "json");
+      if (!c || Date.now() - c.ts > 7 * 86400000) {
+        const fresh = await overpass(cla, clo);
+        if (fresh) { c = { ts: Date.now(), list: fresh }; await env.SUBS.put(key, JSON.stringify(c)); }
+        else if (!c) return json({ error: "overpass" }, 502);
+      }
+      return json({ list: c.list.filter(m => km(la, lo, m.la, m.lo) <= 10), ts: c.ts });
     }
     if (req.method === "GET" && url.pathname === "/mosques") {
       const la = parseFloat(url.searchParams.get("lat")), lo = parseFloat(url.searchParams.get("lon"));

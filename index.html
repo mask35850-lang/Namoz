@@ -1178,13 +1178,16 @@ function getPos(){return new Promise(function(res){if(!TOP||!("geolocation" in n
   navigator.geolocation.getCurrentPosition(function(p){res({la:p.coords.latitude,lo:p.coords.longitude})},function(){res(null)},{enableHighAccuracy:false,timeout:8000,maximumAge:300000})})}
 var OVP=["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter","https://maps.mail.ru/osm/tools/overpass/api/interpreter"];
 function tfetch(u,o,ms){var c=window.AbortController?new AbortController():null;var t=setTimeout(function(){if(c)c.abort()},ms||15000);o=o||{};if(c)o.signal=c.signal;return fetch(u,o).then(function(r){clearTimeout(t);return r},function(e){clearTimeout(t);throw e})}
-function osmMosques(la,lo){var ck="nv-osm-"+la.toFixed(2)+"-"+lo.toFixed(2),c=loadJ(ck,null);if(c&&Date.now()-c.ts<86400000*3)return Promise.resolve(c.list);
-  var q='[out:json][timeout:25];(node["amenity"="place_of_worship"]["religion"="muslim"](around:7000,'+la+','+lo+');way["amenity"="place_of_worship"]["religion"="muslim"](around:7000,'+la+','+lo+'););out center 150;';
+function osmMosques(la,lo){var ck="nv-osm-"+la.toFixed(2)+"-"+lo.toFixed(2),c=loadJ(ck,null);if(c&&c.list&&c.list.length&&Date.now()-c.ts<86400000*3)return Promise.resolve(c.list);
+  var viaSrv=PUSH_URL?tfetch(PUSH_URL+"/osm?lat="+la.toFixed(4)+"&lon="+lo.toFixed(4),{},30000).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){if(!j.list)throw 0;return j.list}):Promise.reject(0);
+  return viaSrv.catch(function(){return osmDirect(la,lo)}).then(function(list){if(list&&list.length)saveJ(ck,{ts:Date.now(),list:list});return list||[]})}
+function osmDirect(la,lo){
+  var q='[out:json][timeout:25];(nwr["amenity"="place_of_worship"]["religion"="muslim"](around:8000,'+la+','+lo+');nwr["building"="mosque"](around:8000,'+la+','+lo+'););out center 300;';
   var i=0;function next(){if(i>=OVP.length)return Promise.reject(new Error("overpass"));var u=OVP[i++];
-    return tfetch(u,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"data="+encodeURIComponent(q)},14000).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).catch(function(){return next()})}
+    return tfetch(u,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"data="+encodeURIComponent(q)},9000).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).catch(function(){return next()})}
   return next().then(function(j){var list=(j.elements||[]).map(function(e){var t=e.tags||{},p=e.center||e;
     return{id:e.type.charAt(0)+e.id,n:t["name:uz"]||t.name||t["name:ru"]||"",nr:t["name:ru"]||t.name||"",la:p.lat,lo:p.lon}}).filter(function(m){return typeof m.la==="number"});
-    saveJ(ck,{ts:Date.now(),list:list});return list})}
+    return list})}
 function srvMosques(la,lo){if(!PUSH_URL)return Promise.resolve({});return tfetch(PUSH_URL+"/mosques?lat="+la+"&lon="+lo,{},10000).then(function(r){return r.json()}).then(function(j){return j.list||{}}).catch(function(){return{}})}
 function mqName(m){var L=T[lang];var n=lang==="ru"?(m.nr||m.n):m.n;return n?(lang==="cyr"&&/[a-z]/i.test(n)?toCyr(n):n):L.mqUnnamed}
 var MQSVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5v2.2M12 4.7c-3.3 0-5.6 2.6-5.6 5.6h11.2c0-3-2.3-5.6-5.6-5.6zM5 21.5v-9.6h14v9.6M3 21.5h18M10 21.5v-4a2 2 0 0 1 4 0v4M3.5 21.5V9.5M20.5 21.5V9.5"/></svg>';
