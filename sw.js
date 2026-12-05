@@ -1,5 +1,5 @@
 // Намоз вақтлари — service worker: офлайн ишлаш ва билдиришномалар
-const CACHE = "namoz-v6";
+const CACHE = "namoz-v7";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/badge.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => {
@@ -24,7 +24,7 @@ self.addEventListener("fetch", e => {
 });
 // ---- Сервердан келадиган билдиришнома (илова ёпиқ бўлса ҳам) ----
 const D = Math.PI / 180;
-const P = { fajr: 15.5, isha: 15, off: { magh: 4, isha: 3 } };
+const P = { fajr: 15.5, isha: 15.5, sunAng: 0.5, maghAng: 1.0, off: { fajr: -0.5, sun: -2.5, dhuhr: -0.5, asr: -0.5, magh: 2.5, isha: -0.5 } };
 function julian(y, m, d) { if (m <= 2) { y--; m += 12; } const A = Math.floor(y / 100), B = 2 - A + Math.floor(A / 4); return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + B - 1524.5; }
 function sunPos(jd) {
   const d = jd - 2451545.0, g = (357.529 + 0.98560028 * d) % 360, q = (280.459 + 0.98564736 * d) % 360,
@@ -42,9 +42,9 @@ function calc(y, m, d, lat, lng) {
     const v = Math.acos(Math.max(-1, Math.min(1, x))) / D / 15; return mid(t) + (dir < 0 ? -v : v);
   };
   const asr = (f, t) => { const dc = sunPos(jd + t).decl; return sat(-Math.atan(1 / (f + Math.tan(Math.abs(lat - dc) * D))) / D, t, 1); };
-  const r = { fajr: sat(P.fajr, 5 / 24, -1), sun: sat(0.833, 6 / 24, -1), dhuhr: mid(12 / 24), asr: asr(2, 13 / 24), magh: sat(0.833, 18 / 24, 1), isha: sat(P.isha, 18 / 24, 1) };
+  const r = { fajr: sat(P.fajr, 5 / 24, -1), sun: sat(P.sunAng, 6 / 24, -1), dhuhr: mid(12 / 24), asr: asr(2, 13 / 24), magh: sat(P.maghAng, 18 / 24, 1), isha: sat(P.isha, 18 / 24, 1) };
   const adj = 5 - lng / 15, out = {};
-  for (const k in r) out[k] = Math.round((r[k] + adj) * 60 + (P.off[k] || 0));
+  for (const k in r) out[k] = Math.ceil((r[k] + adj) * 60 + P.off[k] - 1e-9);
   return out;
 }
 async function settings() {

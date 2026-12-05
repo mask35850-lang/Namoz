@@ -14,14 +14,14 @@ const SUBJECT = "https://mask35850-lang.github.io/Namoz/";
 
 // Иловадаги рўйхат билан бир хил тартибда бўлиши шарт
 const CITIES = [
-  [41.311, 69.279], [40.528, 70.943], [39.654, 66.959], [39.775, 64.428], [40.783, 72.344], [41.001, 71.672],
-  [40.384, 71.789], [40.471, 71.724], [40.116, 67.842], [40.490, 68.784], [40.084, 65.379], [38.861, 65.789],
-  [37.224, 67.278], [41.550, 60.631], [41.378, 60.364], [42.461, 59.617],
+  [41.30, 69.24], [40.38, 71.04], [39.67, 66.97], [39.78, 64.42], [40.90, 72.28], [41.00, 71.64],
+  [40.37, 71.79], [40.46, 71.72], [40.14, 67.88], [40.52, 68.78], [40.12, 65.37], [38.85, 65.77],
+  [37.29, 67.30], [41.54, 60.64], [41.54, 60.39], [42.48, 59.62],
 ];
 
 // ---------- Намоз вақтлари ҳисоби (иловадаги билан бир хил) ----------
 const D = Math.PI / 180;
-const P = { fajr: 15.5, isha: 15, off: { magh: 4, isha: 3 } };
+const P = { fajr: 15.5, isha: 15.5, sunAng: 0.5, maghAng: 1.0, off: { fajr: -0.5, sun: -2.5, dhuhr: -0.5, asr: -0.5, magh: 2.5, isha: -0.5 } };
 function julian(y, m, d) { if (m <= 2) { y--; m += 12; } const A = Math.floor(y / 100), B = 2 - A + Math.floor(A / 4); return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + B - 1524.5; }
 function sunPos(jd) {
   const d = jd - 2451545.0, g = (357.529 + 0.98560028 * d) % 360, q = (280.459 + 0.98564736 * d) % 360,
@@ -39,9 +39,9 @@ export function calc(y, m, d, lat, lng) {
     const v = Math.acos(Math.max(-1, Math.min(1, x))) / D / 15; return mid(t) + (dir < 0 ? -v : v);
   };
   const asr = (f, t) => { const dc = sunPos(jd + t).decl; return sat(-Math.atan(1 / (f + Math.tan(Math.abs(lat - dc) * D))) / D, t, 1); };
-  const r = { fajr: sat(P.fajr, 5 / 24, -1), sun: sat(0.833, 6 / 24, -1), dhuhr: mid(12 / 24), asr: asr(2, 13 / 24), magh: sat(0.833, 18 / 24, 1), isha: sat(P.isha, 18 / 24, 1) };
+  const r = { fajr: sat(P.fajr, 5 / 24, -1), sun: sat(P.sunAng, 6 / 24, -1), dhuhr: mid(12 / 24), asr: asr(2, 13 / 24), magh: sat(P.maghAng, 18 / 24, 1), isha: sat(P.isha, 18 / 24, 1) };
   const adj = TZ - lng / 15, out = {};
-  for (const k in r) out[k] = Math.round((r[k] + adj) * 60 + (P.off[k] || 0));
+  for (const k in r) out[k] = Math.ceil((r[k] + adj) * 60 + P.off[k] - 1e-9);
   return out;
 }
 
