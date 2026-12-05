@@ -367,7 +367,9 @@ tbody tr.today td:first-child{color:var(--on-plum)}
 .big b{font-size:22px}.big span{font-size:11px;color:var(--muted)}
 .ld{font-size:13px;color:var(--muted);padding:8px 2px}
 #v-mosques:not([hidden]){position:fixed;inset:0;z-index:60;display:block;background:var(--sheet);--ph:42vh}
-#v-mosques.big{--ph:80vh}
+#v-mosques.mqbig{--ph:calc(100% - 78px - env(safe-area-inset-top))}
+#v-mosques.mqbig .mqfab{opacity:0;pointer-events:none}
+.mqtop{transition:none}
 .mqmap{position:absolute;inset:0;z-index:0;background:#ece8f1}
 .mqmap.nomap{display:none}
 .mqmap .leaflet-control-attribution{font-size:9px;margin-bottom:calc(var(--ph) - 4px)!important}
@@ -1163,8 +1165,8 @@ function mergeSwMarks(){if(!TOP||!("caches" in window))return;
     for(var d in m)(m[d]||[]).forEach(function(k){var a=done[d]||[];if(a.indexOf(k)<0){a.push(k);done[d]=a;ch=true}});
     if(ch){saveJ("nv-done",done);tick(true)}return c.delete("/__namoz_marks")})})}).catch(function(){})}
 document.addEventListener("visibilitychange",function(){if(!document.hidden)mergeSwMarks()});
-$("mq-add").addEventListener("click",function(){mq.adding=!mq.adding;if(mq.adding)$("v-mosques").classList.add("big");drawMqList();$("mq-list").scrollTop=0});
-$("mq-grip").addEventListener("click",function(){$("v-mosques").classList.toggle("big")});
+$("mq-add").addEventListener("click",function(){mq.adding=!mq.adding;if(mq.adding)$("v-mosques").classList.add("mqbig");drawMqList();$("mq-list").scrollTop=0});
+$("mq-grip").addEventListener("click",function(){$("v-mosques").classList.toggle("mqbig")});
 $("mq-me").addEventListener("click",function(){getPos().then(function(p){if(!p){alertBox(T[lang].mqNeedLoc);return}mq.me=p;drawMqPins();if(mq.map)mqFocus(p)})});
 
 /* --- масжидлар --- */
@@ -1200,7 +1202,7 @@ function renderMosques(){var L=T[lang];$("mq-st").textContent=L.mqLoading;$("mq-
       mq.layer=Lf.layerGroup().addTo(mq.map);mq.map.attributionControl.setPrefix(false);
       var zl=function(){$("mq-map").classList.toggle("zl",mq.map.getZoom()>=15)};mq.map.on("zoomend",zl);zl();
       mq.map.on("click",function(){if(mq.open){mq.open=null;mq.edit=null;drawMqPins();drawMqList()}})}
-    setTimeout(function(){mq.map.invalidateSize()},60)}).catch(function(){$("mq-map").classList.add("nomap");$("v-mosques").classList.add("big")});
+    setTimeout(function(){mq.map.invalidateSize()},60)}).catch(function(){$("mq-map").classList.add("nomap");$("v-mosques").classList.add("mqbig")});
   getPos().then(function(p){var fb=!p;if(!p)p={la:CITIES[cityI][5],lo:CITIES[cityI][6]};mq.me=fb?null:p;mq.src=p;
     return Promise.all([osmMosques(p.la,p.lo).catch(function(){return null}),srvMosques(p.la,p.lo),ready]).then(function(r){
       var osm=r[0],srv=r[1],by={};(osm||[]).forEach(function(m){by[m.id]=m});
@@ -1238,8 +1240,8 @@ function drawMqList(){var L=T[lang],box=$("mq-list");box.innerHTML="";
         h+='</div><div class="row2"><button type="button" class="act ghost" data-a="cancel"></button><button type="button" class="act" data-a="save"></button></div><p class="mn" data-a="msg"></p>'}
       else h+='<div class="row3"><a class="act ghost" target="_blank" rel="noopener" href="https://yandex.uz/maps/?rtext=~'+m.la+','+m.lo+'&rtt=pd">Yandex</a><a class="act ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+m.la+','+m.lo+'&travelmode=walking">Google</a><button type="button" class="act" data-a="edit"></button></div>'}
     c.innerHTML=h;c.querySelector(".mqh b").textContent=mqName(m);c.querySelector(".km").textContent=fmtDist(m.km)+(m.u?" · "+L.mqUser:"");
-    c.querySelector(".mqh").onclick=function(){if(mq.open===m.id){mq.open=null;mq.edit=null;drawMqPins();drawMqList()}else{$("v-mosques").classList.remove("big");mqSelect(m.id,true)}};
-    var eb=c.querySelector('[data-a="edit"]');if(eb){eb.textContent=L.mqJamEdit;eb.onclick=function(){mq.edit=m.id;$("v-mosques").classList.add("big");drawMqList()}}
+    c.querySelector(".mqh").onclick=function(){if(mq.open===m.id){mq.open=null;mq.edit=null;drawMqPins();drawMqList()}else{$("v-mosques").classList.remove("mqbig");mqSelect(m.id,true)}};
+    var eb=c.querySelector('[data-a="edit"]');if(eb){eb.textContent=L.mqJamEdit;eb.onclick=function(){mq.edit=m.id;$("v-mosques").classList.add("mqbig");drawMqList()}}
     var cb=c.querySelector('[data-a="cancel"]');if(cb){cb.textContent=L.mqCancel;cb.onclick=function(){mq.edit=null;drawMqList()}}
     var sb=c.querySelector('[data-a="save"]');if(sb){sb.textContent=L.mqSave;sb.onclick=function(){var t={};Array.prototype.forEach.call(c.querySelectorAll("input[data-j]"),function(i){if(i.value)t[i.getAttribute("data-j")]=i.value.slice(0,5)});
       fetch(PUSH_URL+"/jamoat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:m.id,name:m.n,lat:m.la,lon:m.lo,t:t})}).then(function(r){return r.json()}).then(function(j){if(!j.ok)throw 0;
