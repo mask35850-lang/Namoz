@@ -1,4 +1,5 @@
 plugins { id 'com.android.application' }
+def vc = (project.findProperty('versionCode') ?: '1').toString().toInteger()
 android {
     namespace 'uz.namoz.vaqtlari'
     compileSdk 34
@@ -6,8 +7,8 @@ android {
         applicationId 'uz.namoz.vaqtlari'
         minSdk 21
         targetSdk 34
-        versionCode (project.findProperty('versionCode') ?: '1') as int
-        versionName "1.0." + (project.findProperty('versionCode') ?: '1')
+        versionCode vc
+        versionName "1.0." + vc
     }
     signingConfigs {
         release {
