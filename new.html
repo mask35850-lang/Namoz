@@ -10,23 +10,22 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--s1:#3d7fc4;--s2:#a9d4f0;--glow:#fff6d6;--shade:0;--stars:0;--tint:#000;--tintA:0}
+:root{--s1:#3d7fc4;--s2:#a9d4f0;--tintG:transparent;--tintA:0;--dark:.15;--rays:0}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 html,body{margin:0;height:100%;overflow:hidden;background:#0e1630;font-family:Onest,system-ui,sans-serif;color:#fff;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
-#scene{position:fixed;inset:0;width:100%;height:100%;display:block}
-#scene .sky1{stop-color:var(--s1);transition:stop-color 2s}
-#scene .sky2{stop-color:var(--s2);transition:stop-color 2s}
-#stars{opacity:var(--stars);transition:opacity 2s}
-#tint{fill:var(--tint);opacity:var(--tintA);transition:opacity 2s,fill 2s}
-.cloud{animation:drift 60s linear infinite}
-.cloud.c2{animation-duration:90s;animation-delay:-30s}
-@keyframes drift{from{transform:translateX(-120px)}to{transform:translateX(520px)}}
-.tw{animation:tw 3s ease-in-out infinite}
-@keyframes tw{50%{opacity:.25}}
-
+#bg{position:fixed;inset:0;overflow:hidden;background:linear-gradient(180deg,var(--s1),var(--s2))}
+.ph{position:absolute;inset:-4%;background-size:cover;background-position:center 40%;opacity:0;transition:opacity 1.6s ease;animation:kb 38s ease-in-out infinite alternate;will-change:transform}
+.ph.on{opacity:1}
+@keyframes kb{from{transform:scale(1.06) translate3d(-1%,0,0)}to{transform:scale(1.14) translate3d(1.5%,-1.5%,0)}}
+.tint{position:absolute;inset:0;background:var(--tintG);mix-blend-mode:soft-light;opacity:var(--tintA);transition:opacity 2s}
+.tint::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,10,28,var(--dark)) 0%,rgba(8,10,28,calc(var(--dark)*.6)) 45%,rgba(8,10,28,calc(var(--dark) + .25)) 100%);transition:background 2s}
+.rays{position:absolute;left:-30%;top:-40%;width:160%;height:120%;background:conic-gradient(from 200deg at 70% 0%,transparent 0deg,rgba(255,236,190,.16) 8deg,transparent 16deg,rgba(255,236,190,.1) 24deg,transparent 34deg,rgba(255,236,190,.14) 44deg,transparent 56deg);mix-blend-mode:screen;opacity:var(--rays);transition:opacity 2s;animation:ray 14s ease-in-out infinite alternate;pointer-events:none}
+@keyframes ray{to{transform:rotate(4deg) translateX(3%)}}
+#fx{position:absolute;inset:0;width:100%;height:100%}
+.vign{position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 35%,transparent 55%,rgba(0,0,0,.45) 100%)}
 .app{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 18px)}
-.glass{background:rgba(16,20,38,.34);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);border:1px solid rgba(255,255,255,.2);box-shadow:0 18px 50px rgba(5,8,25,.28),inset 0 1px 0 rgba(255,255,255,.22)}
+.glass{background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.04) 40%,rgba(10,14,30,.18));background-color:rgba(14,18,36,.30);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);border:1px solid rgba(255,255,255,.22);box-shadow:0 22px 60px rgba(5,8,25,.35),inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(255,255,255,.06)}
 .top{width:100%;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .city{display:flex;align-items:center;gap:8px;height:44px;padding:0 16px 0 12px;border-radius:22px;font-weight:700;font-size:16px}
 .city svg{width:18px;height:18px}
@@ -45,7 +44,8 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .row.now .n::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#5ff0c8;margin-left:8px;vertical-align:middle;box-shadow:0 0 10px #5ff0c8}
 .ck{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.45);display:flex;align-items:center;justify-content:center;transition:all .25s}
 .ck svg{width:16px;height:16px;opacity:0;transform:scale(.4);transition:all .25s}
-.ck.on{background:linear-gradient(135deg,#ffd27a,#f0a83c);border-color:transparent;box-shadow:0 4px 14px rgba(240,168,60,.5)}
+.ck.on{background:radial-gradient(circle at 35% 30%,#fff3c4 0,#ffd06a 35%,#e8962a 75%,#b86a12 100%);border-color:transparent;box-shadow:0 4px 14px rgba(240,168,60,.55),inset 0 -2px 3px rgba(120,60,0,.35),inset 0 2px 2px rgba(255,255,255,.6);animation:pop .45s cubic-bezier(.3,1.8,.5,1)}
+@keyframes pop{0%{transform:scale(.6)}100%{transform:none}}
 .ck.on svg{opacity:1;transform:none}
 .ck.dis{visibility:hidden}
 .next{display:flex;align-items:center;justify-content:space-between;padding:16px 24px;background:linear-gradient(100deg,#11a5a0 0%,#36c59f 60%,#7fd6a0 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
@@ -58,7 +58,6 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .prog i.on{background:#ffd27a;box-shadow:0 0 8px rgba(255,210,122,.6)}
 .bottom{margin-top:auto;width:100%;display:flex;align-items:center;justify-content:space-between;padding-top:14px}
 .rb{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:transform .15s}
-.rb:active,.pill:active{transform:scale(.92)}
 .rb svg{width:28px;height:28px}
 .pill{height:64px;padding:0 26px;border-radius:32px;font-weight:800;letter-spacing:1.2px;font-size:15px;display:flex;align-items:center;gap:8px;transition:transform .15s}
 
@@ -69,6 +68,14 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .menu.open .mi{opacity:1;transform:none}
 .ic{width:50px;height:50px;border-radius:15px;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 6px 16px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.35)}
 .ic svg{width:28px;height:28px}
+.i3{width:52px;height:52px;flex:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35));transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.mi:active .i3{transform:scale(.85) rotate(-6deg)}
+.mi:active span{opacity:.7}
+.it .i3{width:40px;height:40px}
+.i3b{width:40px;height:40px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35))}
+.i3s{width:30px;height:30px;margin-left:-6px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.35))}
+.rb,.pill{transition:transform .35s cubic-bezier(.3,1.6,.5,1),background .2s}
+.rb:active,.pill:active{transform:scale(.88)!important;background-color:rgba(255,255,255,.22)}
 .mi em{font-style:normal;font-size:11px;font-weight:800;background:#3b82f6;padding:3px 8px;border-radius:8px;letter-spacing:.5px}
 .close{align-self:center;margin-top:18px;width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center}
 .close svg{width:26px;height:26px}
@@ -94,98 +101,23 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;transition:transform .25s;box-shadow:0 2px 4px rgba(0,0,0,.3)}
 .sw.on{background:#2fc59a}.sw.on::after{transform:translateX(20px)}
 .demo{position:fixed;z-index:40;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 92px);display:flex;gap:4px;padding:4px;border-radius:14px;font-size:12px}
-.demo button{padding:6px 9px;border-radius:10px;font-weight:600}
+.demo button{padding:6px 9px;border-radius:10px;font-weight:600;white-space:nowrap}
 .demo button.on{background:rgba(255,255,255,.25)}
 .toast{position:fixed;z-index:50;left:50%;bottom:120px;transform:translateX(-50%);padding:12px 18px;border-radius:16px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
 .toast.on{opacity:1}
+.credit{position:fixed;z-index:31;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 4px);text-align:center;font-size:10px;opacity:0;pointer-events:none}
+.sheet.open~.credit{opacity:.5}
 @media (max-height:700px){.row{height:42px}.next{padding:12px 20px}.rb,.pill{height:56px}.rb{width:56px}}
 </style>
 </head>
 <body>
-<svg id="scene" viewBox="0 0 390 844" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
- <defs>
-  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="sky1"/><stop offset=".75" class="sky2"/></linearGradient>
-  <radialGradient id="sunG"><stop offset="0" stop-color="#fffbe8"/><stop offset=".35" stop-color="#ffe9a8" stop-opacity=".9"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
-  <linearGradient id="mt1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fb4d6" stop-opacity=".75"/><stop offset="1" stop-color="#c8d6ea" stop-opacity=".4"/></linearGradient>
-  <linearGradient id="dome" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0b6f86"/><stop offset=".38" stop-color="#22b8c9"/><stop offset=".55" stop-color="#1aa0b6"/><stop offset="1" stop-color="#094e66"/></linearGradient>
-  <radialGradient id="domeHi" cx=".35" cy=".3" r=".55"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a86a12"/><stop offset=".45" stop-color="#ffe08a"/><stop offset="1" stop-color="#9a5e0f"/></linearGradient>
-  <linearGradient id="sand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2c08c"/><stop offset="1" stop-color="#b9894f"/></linearGradient>
-  <linearGradient id="sandSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c99b62"/><stop offset=".5" stop-color="#e6c896"/><stop offset="1" stop-color="#b8874e"/></linearGradient>
-  <pattern id="tiles" width="22" height="22" patternUnits="userSpaceOnUse">
-   <rect width="22" height="22" fill="#0d5f8a"/>
-   <path d="M11 1l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#f4f1e6"/>
-   <circle cx="11" cy="11" r="2.2" fill="#e8b84a"/>
-   <path d="M0 0l4 4M22 0l-4 4M0 22l4-4M22 22l-4-4" stroke="#3fb3d6" stroke-width="2"/>
-  </pattern>
-  <pattern id="tiles2" width="14" height="14" patternUnits="userSpaceOnUse">
-   <rect width="14" height="14" fill="#1b7fa6"/><path d="M7 0L14 7 7 14 0 7z" fill="#0b4f73"/><circle cx="7" cy="7" r="2" fill="#f2e6c4"/>
-  </pattern>
-  <pattern id="bricks" width="24" height="12" patternUnits="userSpaceOnUse">
-   <path d="M0 11.5h24M12 0v6M0 6h24M0 6v5.5M24 6v5.5" stroke="#8f6337" stroke-opacity=".28" stroke-width="1" fill="none"/>
-  </pattern>
-  <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
- </defs>
- <rect width="390" height="844" fill="url(#sky)"/>
- <g id="stars">
-  <g fill="#fff">
-   <circle cx="40" cy="70" r="1.2" class="tw"/><circle cx="90" cy="140" r="1"/><circle cx="150" cy="60" r="1.4" class="tw" style="animation-delay:.6s"/><circle cx="230" cy="110" r="1"/><circle cx="300" cy="50" r="1.3" class="tw" style="animation-delay:1.2s"/><circle cx="350" cy="150" r="1"/><circle cx="60" cy="230" r="1"/><circle cx="330" cy="240" r="1.2" class="tw" style="animation-delay:1.8s"/><circle cx="200" cy="30" r="1"/><circle cx="120" cy="200" r=".9"/><circle cx="270" cy="190" r=".9"/><circle cx="20" cy="170" r="1"/><circle cx="375" cy="95" r="1"/>
-  </g>
- </g>
- <g id="sun"><circle r="70" fill="url(#sunG)"/><circle r="22" fill="#fff8de"/></g>
- <g id="moon"><circle r="46" fill="#fff" opacity=".12" filter="url(#soft)"/><path d="M8-20a22 22 0 1 0 14 34A18 18 0 1 1 8-20z" fill="#fdf3d0"/></g>
- <g fill="#fff" opacity=".55" filter="url(#soft)">
-  <g class="cloud"><ellipse cx="40" cy="200" rx="50" ry="12"/><ellipse cx="70" cy="192" rx="30" ry="12"/></g>
-  <g class="cloud c2"><ellipse cx="0" cy="120" rx="44" ry="10"/><ellipse cx="25" cy="113" rx="26" ry="10"/></g>
- </g>
- <!-- Фарғона тоғлари -->
- <path d="M0 430L40 395 75 410 120 372 165 400 205 380 250 405 300 368 345 398 390 380V600H0z" fill="url(#mt1)"/>
- <path d="M0 470l55-30 50 18 60-34 55 26 60-22 55 28 55-20V600H0z" fill="#b9c7dd" opacity=".55"/>
- <!-- Миноралар -->
- <g id="minL">
-  <rect x="10" y="300" width="34" height="560" fill="url(#sandSide)"/>
-  <rect x="10" y="300" width="34" height="560" fill="url(#bricks)"/>
-  <rect x="10" y="360" width="34" height="16" fill="url(#tiles2)"/><rect x="10" y="440" width="34" height="10" fill="url(#tiles2)"/><rect x="10" y="520" width="34" height="16" fill="url(#tiles2)"/>
-  <path d="M2 300h50l-6-16H8z" fill="#d7b27a"/><rect x="4" y="290" width="46" height="8" fill="url(#tiles2)"/>
-  <rect x="15" y="250" width="24" height="40" fill="url(#sandSide)"/><path d="M15 262h24" stroke="#0d5f8a" stroke-width="5"/>
-  <path d="M13 250q14-34 28 0z" fill="url(#dome)"/><rect x="26" y="200" width="2.5" height="16" fill="#e9b949"/><circle cx="27" cy="214" r="3" fill="#ffd66b"/>
- </g>
- <use href="#minL" transform="translate(390 0) scale(-1 1)"/>
- <!-- Гумбаз -->
- <g id="domeG">
-  <g transform="translate(0 16)">
-  <rect x="193" y="152" width="4" height="62" rx="2" fill="#e9b949"/>
-  <circle cx="195" cy="200" r="7" fill="url(#gold)"/><circle cx="195" cy="184" r="5" fill="url(#gold)"/>
-  <ellipse cx="195" cy="214" rx="9" ry="4" fill="url(#gold)"/>
-  <path d="M203 150a13 13 0 1 1-4-17 10 10 0 1 0 4 17z" fill="#ffd66b"/>
-  </g>
-  <path d="M60 470C18 370 80 262 182 238Q195 222 208 238C310 262 372 370 330 470Z" fill="url(#dome)"/>
-  <g fill="none" stroke="#063f55" stroke-opacity=".45" stroke-width="1.6">
-   <path d="M195 236Q120 330 85 470"/><path d="M195 236Q145 330 120 470"/><path d="M195 236Q172 330 157 470"/><path d="M195 236V470"/><path d="M195 236Q218 330 233 470"/><path d="M195 236Q245 330 270 470"/><path d="M195 236Q270 330 305 470"/>
-  </g>
-  <path d="M60 470C18 370 80 262 182 238Q195 222 208 238C310 262 372 370 330 470Z" fill="url(#domeHi)"/>
-  <rect x="48" y="468" width="294" height="12" fill="url(#gold)"/>
-  <rect x="52" y="480" width="286" height="70" fill="url(#tiles)"/>
-  <rect x="52" y="480" width="286" height="70" fill="#000" opacity=".08"/>
-  <rect x="48" y="550" width="294" height="8" fill="url(#gold)"/>
-  <rect x="56" y="558" width="278" height="160" fill="url(#sandSide)"/><rect x="56" y="558" width="278" height="160" fill="url(#bricks)"/>
- </g>
- <!-- Девор ва равоқлар -->
- <g id="wall">
-  <path id="kung" d="M0 690h390v-10" fill="none"/>
-  <g fill="#e6c693">
-   <path d="M0 704V690h10v-8l6-6 6 6v8h12v-8l6-6 6 6v8h12v-8l6-6 6 6v8h12v-8l6-6 6 6v8h12v-8l6-6 6 6v8h12v-8l6-6 6 6v8h12v-8l6-6 6 6v8h12v-8l6-6 6 6v8h12v-8l6-6 6 6v8h12v-8l6-6 6 6v8h12v-8l6-6 6 6v8h12v-8l6-6 6 6v8h12v-8l6-6 6 6v8h12v-8l6-6 6 6v8h12v-8l6-6 6 6v8h10v14z"/>
-  </g>
-  <rect x="0" y="704" width="390" height="140" fill="url(#sand)"/>
-  <rect x="0" y="704" width="390" height="140" fill="url(#bricks)"/>
-  <rect x="0" y="704" width="390" height="10" fill="url(#tiles2)"/>
-  <g id="arches">
-   <g id="arch"><path d="M8 844V770q0-30 26-44q26 14 26 44v74z" fill="url(#tiles2)"/><path d="M14 844V772q0-24 20-36q20 12 20 36v72z" fill="#5a3a22"/><path d="M14 844V772q0-24 20-36q20 12 20 36v72z" fill="#000" opacity=".25"/></g>
-   <use href="#arch" x="66"/><use href="#arch" x="132"/><use href="#arch" x="198"/><use href="#arch" x="264"/><use href="#arch" x="330"/>
-  </g>
- </g>
- <rect id="tint" width="390" height="844"/>
-</svg>
+<div id="bg">
+ <div class="ph" id="ph1"></div><div class="ph" id="ph2"></div>
+ <div class="tint" id="tint"></div>
+ <div class="rays"></div>
+ <canvas id="fx"></canvas>
+ <div class="vign"></div>
+</div>
 
 <div class="app">
  <div class="top">
@@ -199,9 +131,9 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
  </div>
  <div class="prog" id="prog"></div>
  <div class="bottom">
-  <button class="rb glass" aria-label="Қибла" onclick="toast('Қибла компаси')"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><circle cx="12" cy="12" r="9.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="#fff"/></svg></button>
+  <button class="rb glass" aria-label="Қибла" onclick="toast('Қибла компаси')"><img class="i3b" src="i3d/compass.png" alt=""></button>
   <button class="rb glass" aria-label="Меню" id="menuBtn"><svg viewBox="0 0 24 24" fill="#fff"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg></button>
-  <button class="pill glass" onclick="toast('Тасбеҳ')">ТАСБЕҲ</button>
+  <button class="pill glass" onclick="toast('Тасбеҳ')"><img class="i3s" src="i3d/beads.png" alt="">ТАСБЕҲ</button>
  </div>
 </div>
 
@@ -213,22 +145,23 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 <div class="sheet" id="sheet">
  <div class="sh"><h2>Созламалар</h2><button class="x" id="closeS"><svg viewBox="0 0 24 24" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
  <div class="grp">
-  <button class="it"><span class="ic" style="background:linear-gradient(135deg,#3b82f6,#1d4ed8)"><svg viewBox="0 0 24 24" fill="#fff"><path d="M21 3L3 10.5l7.2 2.3L12.5 20z"/></svg></span><span class="tx"><small>Шаҳар</small><b>Қўқон</b></span><svg class="chev" viewBox="0 0 9 15"><path d="M1 1l6 6.5L1 14" stroke="#fff" stroke-width="2" fill="none"/></svg></button>
-  <button class="it"><span class="ic" style="background:linear-gradient(135deg,#14b8a6,#0f766e)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg></span><span class="tx"><small>Тил</small><b>Ўзбекча (кирилл)</b></span><svg class="chev" viewBox="0 0 9 15"><path d="M1 1l6 6.5L1 14" stroke="#fff" stroke-width="2" fill="none"/></svg></button>
+  <button class="it"><img class="i3" src="i3d/pin.png" alt=""><span class="tx"><small>Шаҳар</small><b>Қўқон</b></span><svg class="chev" viewBox="0 0 9 15"><path d="M1 1l6 6.5L1 14" stroke="#fff" stroke-width="2" fill="none"/></svg></button>
+  <button class="it"><img class="i3" src="i3d/globe.png" alt=""><span class="tx"><small>Тил</small><b>Ўзбекча (кирилл)</b></span><svg class="chev" viewBox="0 0 9 15"><path d="M1 1l6 6.5L1 14" stroke="#fff" stroke-width="2" fill="none"/></svg></button>
  </div>
  <div class="grp">
-  <div class="it"><span class="ic" style="background:linear-gradient(135deg,#f59e0b,#d97706)"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 22a2.5 2.5 0 0 0 2.5-2.5h-5A2.5 2.5 0 0 0 12 22zm7-6V11a7 7 0 0 0-5.5-6.8V3.5a1.5 1.5 0 0 0-3 0v.7A7 7 0 0 0 5 11v5l-2 2v1h18v-1z"/></svg></span><span class="tx"><b>Намоз эслатмалари</b></span><span class="sw on"></span></div>
-  <div class="it"><span class="ic" style="background:linear-gradient(135deg,#ef4444,#b91c1c)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="9"/></svg></span><span class="tx"><b>Ўқимагунча эслатиб турсин</b><small>ҳар 15 дақиқада</small></span><span class="sw on"></span></div>
-  <div class="it"><span class="ic" style="background:linear-gradient(135deg,#22c55e,#15803d)"><svg viewBox="0 0 24 24" fill="#fff"><path d="M5 21V10l7-6 7 6v11h-5v-6h-4v6z"/></svg></span><span class="tx"><b>Жума эслатмаси</b><small>жума куни 10:00 да</small></span><span class="sw"></span></div>
+  <div class="it"><img class="i3" src="i3d/bell.png" alt=""><span class="tx"><b>Намоз эслатмалари</b></span><span class="sw on"></span></div>
+  <div class="it"><img class="i3" src="i3d/alarm.png" alt=""><span class="tx"><b>Ўқимагунча эслатиб турсин</b><small>ҳар 15 дақиқада</small></span><span class="sw on"></span></div>
+  <div class="it"><img class="i3" src="i3d/mosque.png" alt=""><span class="tx"><b>Жума эслатмаси</b><small>жума куни 10:00 да</small></span><span class="sw"></span></div>
  </div>
  <div class="grp">
-  <button class="it"><span class="ic" style="background:linear-gradient(135deg,#a855f7,#7e22ce)"><svg viewBox="0 0 24 24" fill="#fff"><path d="M9 18V6l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span><span class="tx"><b>Азон овози</b></span><svg class="chev" viewBox="0 0 9 15"><path d="M1 1l6 6.5L1 14" stroke="#fff" stroke-width="2" fill="none"/></svg></button>
-  <button class="it"><span class="ic" style="background:linear-gradient(135deg,#64748b,#334155)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></span><span class="tx"><b>Захира нусха</b></span><svg class="chev" viewBox="0 0 9 15"><path d="M1 1l6 6.5L1 14" stroke="#fff" stroke-width="2" fill="none"/></svg></button>
+  <button class="it"><img class="i3" src="i3d/speaker.png" alt=""><span class="tx"><b>Азон овози</b></span><svg class="chev" viewBox="0 0 9 15"><path d="M1 1l6 6.5L1 14" stroke="#fff" stroke-width="2" fill="none"/></svg></button>
+  <button class="it"><img class="i3" src="i3d/disk.png" alt=""><span class="tx"><b>Захира нусха</b></span><svg class="chev" viewBox="0 0 9 15"><path d="M1 1l6 6.5L1 14" stroke="#fff" stroke-width="2" fill="none"/></svg></button>
  </div>
 </div>
 
 <div class="demo glass" id="demo"></div>
 <div class="toast glass" id="toast"></div>
+<div class="credit">Суратлар: Unsplash · Белгилар: Microsoft Fluent Emoji</div>
 
 <script src="core.js"></script>
 <script>
@@ -244,17 +177,35 @@ function pad(n){return(n<10?"0":"")+n}
 function now(){var d=new Date(Date.now()+TZ*3600000);return{y:d.getUTCFullYear(),m:d.getUTCMonth()+1,d:d.getUTCDate(),wd:d.getUTCDay(),min:d.getUTCHours()*60+d.getUTCMinutes(),s:d.getUTCSeconds()}}
 function $(i){return document.getElementById(i)}
 var demoPh=null;
-var SKY={night:{s1:"#070d26",s2:"#28356a",stars:1,tint:"#0a1030",tintA:.5},dawn:{s1:"#24346a",s2:"#f0a982",stars:.35,tint:"#3a2a60",tintA:.22},
- day:{s1:"#2f78c4",s2:"#b9def5",stars:0,tint:"#000",tintA:0},aft:{s1:"#3d7fc0",s2:"#f3d6a0",stars:0,tint:"#7a4a10",tintA:.08},dusk:{s1:"#2a2457",s2:"#f2875a",stars:.4,tint:"#5a2040",tintA:.25}};
+var U="https://images.unsplash.com/";
+var PH={day:[["photo-1715540335640-d9e2c7e60aaf","Alexander Gluschenko"],["photo-1715540335598-2577d6f7c493","Alexander Gluschenko"],["photo-1795807118129-0b9aacb31ff9","Unsplash"],["photo-1763144967763-2a8a98cb8431","Unsplash"]],
+ night:[["photo-1677156811762-842312963ecd","Sultonbek Ikromov"],["photo-1719143648737-585bf80a5bdf","Alessio Roversi"],["photo-1719144065955-89a4dadaba41","Alessio Roversi"]]};
+var pick={day:+(localStorage.getItem("nd-pday")||0),night:+(localStorage.getItem("nd-pnight")||0)};
+var SKY={night:{set:"night",s1:"#070d26",s2:"#28356a",tg:"linear-gradient(180deg,#1a2a6c,#0b1030)",ta:.5,dark:.28,rays:0,stars:1,dust:"255,214,140"},
+ dawn:{set:"day",s1:"#24346a",s2:"#f0a982",tg:"linear-gradient(180deg,#5b4b9a,#ff9a7a 70%,#ffd0a0)",ta:.85,dark:.22,rays:.5,stars:.25,dust:"255,220,200"},
+ day:{set:"day",s1:"#2f78c4",s2:"#b9def5",tg:"linear-gradient(180deg,#bfe3ff,#fff)",ta:.2,dark:.08,rays:.8,stars:0,dust:"255,255,240"},
+ aft:{set:"day",s1:"#3d7fc0",s2:"#f3d6a0",tg:"linear-gradient(180deg,#ffd08a,#ff9e4a)",ta:.55,dark:.1,rays:1,stars:0,dust:"255,226,170"},
+ dusk:{set:"day",s1:"#2a2457",s2:"#f2875a",tg:"linear-gradient(180deg,#3b2a7a,#ff6a3d 65%,#ffb36b)",ta:1,dark:.3,rays:.35,stars:.45,dust:"255,190,140"}};
 function phase(tt,mn){if(mn<tt.fajr||mn>=tt.isha)return"night";if(mn<tt.sun+40)return"dawn";if(mn<tt.asr)return"day";if(mn<tt.magh-30)return"aft";return"dusk"}
-function setSky(p,tt,mn){var s=SKY[p],r=document.documentElement.style;r.setProperty("--s1",s.s1);r.setProperty("--s2",s.s2);r.setProperty("--stars",s.stars);r.setProperty("--tint",s.tint);r.setProperty("--tintA",s.tintA);
-  var sun=$("sun"),moon=$("moon");var day=p!=="night";
-  var f=Math.max(0,Math.min(1,(mn-tt.sun)/(tt.magh-tt.sun)));if(demoPh)f={dawn:.04,day:.4,aft:.75,dusk:.97}[p]||.5;
-  var x=40+f*310,y=330-Math.sin(f*Math.PI)*250;sun.setAttribute("transform","translate("+x+" "+y+")");sun.style.opacity=day?1:0;moon.setAttribute("transform","translate(300 110)");moon.style.opacity=day?0:1;
-  document.querySelector('meta[name=theme-color]').content=s.s1}
+var curUrl="",layer=0,fxCfg=SKY.day;
+function showPhoto(url){if(url===curUrl)return;curUrl=url;var im=new Image();im.onload=function(){if(curUrl!==url)return;var a=$(layer?"ph1":"ph2"),b=$(layer?"ph2":"ph1");a.style.backgroundImage="url("+url+")";a.classList.add("on");b.classList.remove("on");layer=1-layer};im.src=url}
+function photoUrl(set){var l=PH[set],p=l[pick[set]%l.length];return U+p[0]+"?auto=format&fit=crop&w="+Math.min(1200,Math.round(innerWidth*Math.min(devicePixelRatio||1,2.5)))+"&h="+Math.min(2600,Math.round(innerHeight*Math.min(devicePixelRatio||1,2.5)))+"&q=72&crop=entropy"}
+function setSky(p){var s=SKY[p],r=document.documentElement.style;fxCfg=s;r.setProperty("--s1",s.s1);r.setProperty("--s2",s.s2);r.setProperty("--tintG",s.tg);r.setProperty("--tintA",s.ta);r.setProperty("--dark",s.dark);r.setProperty("--rays",s.rays);
+  showPhoto(photoUrl(s.set));document.querySelector('meta[name=theme-color]').content=s.s1}
+/* Юлдузлар ва нур заррачалари */
+(function(){var c=$("fx"),x=c.getContext("2d"),W,H,dpr,stars=[],dust=[];
+  function size(){dpr=Math.min(devicePixelRatio||1,2);W=c.width=innerWidth*dpr;H=c.height=innerHeight*dpr}size();addEventListener("resize",size);
+  for(var i=0;i<90;i++)stars.push({x:Math.random(),y:Math.pow(Math.random(),1.6)*.5,r:Math.random()*1.3+.3,p:Math.random()*6.28,s:.6+Math.random()*1.6});
+  for(i=0;i<26;i++)dust.push({x:Math.random(),y:Math.random(),r:Math.random()*2.6+.8,v:.008+Math.random()*.02,p:Math.random()*6.28,a:.25+Math.random()*.5});
+  var last=0,st=0;function f(t){requestAnimationFrame(f);if(document.hidden||t-last<33)return;var dt=Math.min(.1,(t-last)/1000);last=t;
+    st+=(fxCfg.stars-st)*.03;x.clearRect(0,0,W,H);
+    if(st>.02)for(var i=0;i<stars.length;i++){var q=stars[i],a=st*(.55+.45*Math.sin(t/1000*q.s+q.p));x.globalAlpha=a;x.fillStyle="#fff";x.beginPath();x.arc(q.x*W,q.y*H,q.r*dpr,0,6.28);x.fill()}
+    for(i=0;i<dust.length;i++){var d=dust[i];d.y-=d.v*dt;d.x+=Math.sin(t/2400+d.p)*.0004;if(d.y<-.02){d.y=1.02;d.x=Math.random()}
+      var g=x.createRadialGradient(d.x*W,d.y*H,0,d.x*W,d.y*H,d.r*4*dpr);g.addColorStop(0,"rgba("+fxCfg.dust+","+(d.a*(.6+.4*Math.sin(t/900+d.p)))+")");g.addColorStop(1,"rgba("+fxCfg.dust+",0)");x.globalAlpha=1;x.fillStyle=g;x.beginPath();x.arc(d.x*W,d.y*H,d.r*4*dpr,0,6.28);x.fill()}
+    x.globalAlpha=1}requestAnimationFrame(f)})();
 var last="";
 function render(){var n=now(),dk=n.y+"-"+pad(n.m)+"-"+pad(n.d),tt=C.calc(n.y,n.m,n.d,40.38,71.04),mn=n.min;
-  var ph=demoPh||phase(tt,mn);setSky(ph,tt,mn);
+  var ph=demoPh||phase(tt,mn);setSky(ph);
   var cur=null,nxt=null;KEYS.forEach(function(k){if(tt[k]<=mn)cur=k});KEYS.forEach(function(k){if(!nxt&&tt[k]>mn)nxt=k});
   var nxtT=nxt?tt[nxt]:null;if(!nxt){var tm=new Date(Date.UTC(n.y,n.m-1,n.d+1)),t2=C.calc(tm.getUTCFullYear(),tm.getUTCMonth()+1,tm.getUTCDate(),40.38,71.04);nxt="fajr";nxtT=t2.fajr+1440}
   var dl=(nxtT-mn)*60-n.s;$("cd").textContent=pad(Math.floor(dl/3600))+":"+pad(Math.floor(dl%3600/60))+":"+pad(dl%60);
@@ -272,17 +223,9 @@ function render(){var n=now(),dk=n.y+"-"+pad(n.m)+"-"+pad(n.d),tt=C.calc(n.y,n.m
 render();setInterval(render,1000);
 
 /* Меню */
-var MI=[["Намоз ўрганиш","#f5b13d,#e07b16",'<path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM20 5.5c0-.8-.7-1.5-1.5-1.5H13v16h5.5c.8 0 1.5-.7 1.5-1.5z" fill="#fff"/>'],
- ["Қисқа суралар","#34d399,#059669",'<path d="M6 3h9l4 4v14H6z" fill="#fff"/><path d="M9 11h7M9 14.5h7M9 18h4" stroke="#059669" stroke-width="1.8" stroke-linecap="round"/>'],
- ["Тонг-кеч зикрлари","#818cf8,#4f46e5",'<path d="M15 3a8 8 0 1 0 6 13A7 7 0 0 1 15 3z" fill="#fff"/><path d="M18 4l.8 1.8L20.6 6.6 18.8 7.4 18 9.2 17.2 7.4 15.4 6.6 17.2 5.8z" fill="#ffe08a"/>'],
- ["Аллоҳнинг 99 исми","#f472b6,#be185d",'<text x="12" y="17" font-size="14" text-anchor="middle" fill="#fff" font-weight="700">٩٩</text>'],
- ["Масжидлар","#22d3ee,#0e7490",'<path d="M12 3.5c-3.6 2-5.5 4.5-5.5 7.5h11c0-3-1.9-5.5-5.5-7.5zM5 21v-9h14v9h-4.5v-3.5a2.5 2.5 0 0 0-5 0V21z" fill="#fff"/>',1],
- ["Қазо режаси","#fb7185,#e11d48",'<rect x="4" y="5" width="16" height="15" rx="3" fill="#fff"/><path d="M8.5 13l2.5 2.5 4.5-5" stroke="#e11d48" stroke-width="2.2" fill="none" stroke-linecap="round"/>',1],
- ["Тақвим ва Рамазон","#60a5fa,#1d4ed8",'<rect x="4" y="5" width="16" height="15" rx="3" fill="#fff"/><path d="M4 9.5h16" stroke="#1d4ed8" stroke-width="2"/><circle cx="12" cy="14.5" r="2" fill="#1d4ed8"/>'],
- ["Закот ҳисоби","#facc15,#ca8a04",'<circle cx="12" cy="12" r="8" fill="#fff"/><path d="M12 7.5v9M9.5 9.5h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4" stroke="#ca8a04" stroke-width="1.8" fill="none" stroke-linecap="round"/>'],
- ["Созламалар","#94a3b8,#475569",'<circle cx="12" cy="12" r="3" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>']];
+var MI=[["Намоз ўрганиш","kaaba"],["Қисқа суралар","quran"],["Тонг-кеч зикрлари","sunrise"],["Дуолар","dua"],["Аллоҳнинг 99 исми","names"],["Масжидлар","mosque",1],["Қазо режаси","hourglass",1],["Тақвим ва Рамазон","calendar"],["Закот ҳисоби","zakat"],["Статистика","stats"],["Созламалар","gear"]];
 var ml=$("mlist");MI.forEach(function(m,i){var b=document.createElement("button");b.className="mi";b.style.transitionDelay=(i*35)+"ms";
-  b.innerHTML='<span class="ic" style="background:linear-gradient(135deg,'+m[1]+')"><svg viewBox="0 0 24 24">'+m[2]+'</svg></span><span>'+m[0]+'</span>'+(m[3]?'<em>ЯНГИ</em>':'');
+  b.innerHTML='<img class="i3" src="i3d/'+m[1]+'.png" alt=""><span>'+m[0]+'</span>'+(m[2]?'<em>ЯНГИ</em>':'');
   b.onclick=function(){if(m[0]==="Созламалар"){$("sheet").classList.add("open")}else toast(m[0]+" — намуна")};ml.appendChild(b)});
 $("menuBtn").onclick=function(){$("menu").classList.add("open")};$("closeM").onclick=function(){$("menu").classList.remove("open")};
 $("closeS").onclick=function(){$("sheet").classList.remove("open")};
@@ -290,8 +233,9 @@ Array.prototype.forEach.call(document.querySelectorAll(".sw"),function(s){s.pare
 $("cityBtn").onclick=function(){$("menu").classList.add("open");setTimeout(function(){$("sheet").classList.add("open")},150)};
 var tmr;window.toast=function(t){var e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(tmr);tmr=setTimeout(function(){e.classList.remove("on")},1400)};
 /* Намуна: вақтни алмаштириб кўриш */
-var dm=$("demo");[["","Ҳозир"],["dawn","Тонг"],["day","Кун"],["dusk","Шом"],["night","Тун"]].forEach(function(p){var b=document.createElement("button");b.textContent=p[1];if(!p[0])b.className="on";
-  b.onclick=function(){demoPh=p[0]||null;Array.prototype.forEach.call(dm.children,function(x){x.className=x===b?"on":""});last="";render()};dm.appendChild(b)});
+var dm=$("demo");var pb=document.createElement("button");pb.textContent="Сурат ↻";pb.onclick=function(){var set=SKY[demoPh||phase(C.calc(now().y,now().m,now().d,40.38,71.04),now().min)].set;pick[set]=(pick[set]+1)%PH[set].length;localStorage.setItem("nd-p"+set,pick[set]);last="";render();toast("Сурат "+(pick[set]+1)+" / "+PH[set].length)};
+[["","Ҳозир"],["dawn","Тонг"],["day","Кун"],["dusk","Шом"],["night","Тун"]].forEach(function(p){var b=document.createElement("button");b.textContent=p[1];if(!p[0])b.className="on";
+  b.onclick=function(){demoPh=p[0]||null;Array.prototype.forEach.call(dm.children,function(x){if(x!==pb)x.className=x===b?"on":""});last="";render()};dm.appendChild(b)});dm.appendChild(pb);
 })();
 </script>
 </body>
