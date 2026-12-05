@@ -99,8 +99,52 @@ main.on-times .hero{height:58%;max-height:none}
 .hero .cd small{font-size:15px;color:rgba(255,255,255,.92);letter-spacing:.3px}
 .hero .cd h1{margin:0;font-size:64px;line-height:1.05;letter-spacing:-1px;font-weight:200}
 .hero .cd strong{font-size:13px;font-weight:500;opacity:.85}
-main:not(.on-times) .hero .cd h1{font-size:40px;font-weight:300}
-main:not(.on-times) .hero .cd strong{display:none}
+main:not(.on-times) .hero{height:auto;min-height:0}
+main:not(.on-times) .hero svg.arc,main:not(.on-times) .hero .cd{display:none}
+.phead{display:none;align-items:center;justify-content:space-between;gap:10px;padding:6px 18px 34px;min-height:120px}
+main:not(.on-times) .phead{display:flex}
+.phead .pt{min-width:0;animation:phin .5s cubic-bezier(.2,.8,.2,1) both}
+.phead h2{margin:0;font-size:28px;font-weight:700;letter-spacing:-.3px;text-shadow:0 2px 12px rgba(0,0,0,.2)}
+.phead h2:empty{display:none}
+.phead h2:empty+#ph-c{font-size:17px;margin-top:0}
+.phead h2:empty+#ph-c b{display:block;font-size:34px;font-weight:300;letter-spacing:-.5px}
+.phead #ph-c{display:block;margin-top:4px;font-size:14px;opacity:.9;font-variant-numeric:tabular-nums}
+.phead #ph-c b{font-weight:700}
+.pa{flex:none;width:104px;height:104px;animation:phpop .6s cubic-bezier(.3,1.5,.5,1) both}
+.pa svg{width:100%;height:100%;overflow:visible}
+@keyframes phin{from{opacity:0;transform:translateX(-14px)}}
+@keyframes phpop{from{opacity:0;transform:scale(.6) rotate(-12deg)}}
+.pa .spin{transform-origin:50px 50px;animation:spin 24s linear infinite}
+.pa .spinr{transform-origin:50px 50px;animation:spin 18s linear infinite reverse}
+.pa .g1{transform-origin:38px 56px;animation:spin 8s linear infinite}
+.pa .g2{transform-origin:70px 34px;animation:spin 6s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pa .wob{transform-origin:50px 50px;animation:wob 4s ease-in-out infinite}
+@keyframes wob{0%,100%{transform:rotate(-18deg)}50%{transform:rotate(14deg)}}
+.pa .tw{animation:tw 2.4s ease-in-out infinite}.pa .tw2{animation:tw 2.4s .8s ease-in-out infinite}.pa .tw3{animation:tw 2.4s 1.6s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.2;transform:scale(.7)}50%{opacity:1;transform:scale(1)}}
+.pa .tw,.pa .tw2,.pa .tw3{transform-box:fill-box;transform-origin:center}
+.pa .glow{animation:glow 3s ease-in-out infinite}
+@keyframes glow{0%,100%{opacity:.35}50%{opacity:1}}
+.pa .phase{animation:phase 8s ease-in-out infinite}
+@keyframes phase{0%{transform:translateX(-44px)}50%{transform:translateX(0)}100%{transform:translateX(44px)}}
+.pa .bar1{transform-box:fill-box;transform-origin:bottom;animation:bar 2.6s ease-in-out infinite}
+.pa .bar2{transform-box:fill-box;transform-origin:bottom;animation:bar 2.6s .3s ease-in-out infinite}
+.pa .bar3{transform-box:fill-box;transform-origin:bottom;animation:bar 2.6s .6s ease-in-out infinite}
+.pa .bar4{transform-box:fill-box;transform-origin:bottom;animation:bar 2.6s .9s ease-in-out infinite}
+@keyframes bar{0%,100%{transform:scaleY(.45)}50%{transform:scaleY(1)}}
+.pa .drop{animation:drop 2.2s cubic-bezier(.5,0,.8,.6) infinite}
+@keyframes drop{0%{transform:translateY(-34px);opacity:0}20%{opacity:1}70%{transform:translateY(0);opacity:1}100%{transform:translateY(0);opacity:0}}
+.pa .flip{transform-origin:50px 50px;animation:flip 6s ease-in-out infinite}
+@keyframes flip{0%,42%{transform:rotate(0)}50%,92%{transform:rotate(180deg)}100%{transform:rotate(360deg)}}
+.pa .sand{animation:sand 3s linear infinite}
+@keyframes sand{0%{stroke-dashoffset:0}100%{stroke-dashoffset:-20}}
+.pa .line1{animation:ln 3s ease-in-out infinite}.pa .line2{animation:ln 3s .5s ease-in-out infinite}.pa .line3{animation:ln 3s 1s ease-in-out infinite}
+@keyframes ln{0%,100%{opacity:.25}40%{opacity:1}}
+.pa .float{animation:fl 3.5s ease-in-out infinite}
+@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.pa .sunmoon{transform-origin:50px 74px;animation:sm 8s ease-in-out infinite}
+@keyframes sm{0%,40%{transform:rotate(0)}50%,90%{transform:rotate(180deg)}100%{transform:rotate(360deg)}}
 @media (max-height:700px){main.on-times .hero .cd h1{font-size:52px}}
 </style>
 <header class="hero">
@@ -110,6 +154,7 @@ main:not(.on-times) .hero .cd strong{display:none}
     <div class="date"><b id="d-greg"></b><span id="d-hijri"></span></div>
   </div>
   <svg class="arc" id="arc" aria-hidden="true"></svg>
+  <div class="phead" id="phead"><div class="pt"><h2 id="ph-t"></h2><span id="ph-c"></span></div><div class="pa" id="ph-a" aria-hidden="true"></div></div>
   <div class="cd">
     <small id="n-label"></small>
     <h1 id="n-left"></h1>
@@ -684,7 +729,24 @@ function renderStatic(){
   if(SUBS.indexOf(tab)>=0&&tab!=="set")showTab(tab);
   renderMonth();renderRam();renderEvents();tick(true)}
 var SUBS=["learn","suras","azkar","names","zakat","stats","set"];
-function showTab(t){tab=t;$("main").classList.toggle("on-times",t==="times");setTimeout(function(){lastKey="";tick(true)},470);["times","month","tasbeh","qibla","more"].concat(SUBS).forEach(function(x){$("v-"+x).hidden=x!==t});
+var PA={
+ month:'<defs><radialGradient id="pm"><stop offset="0" stop-color="#fff6d6"/><stop offset="1" stop-color="#ffd98a"/></radialGradient><clipPath id="mc"><circle cx="50" cy="50" r="30"/></clipPath></defs><circle cx="50" cy="50" r="40" fill="#fff" opacity=".12" class="glow"/><circle cx="50" cy="50" r="30" fill="url(#pm)"/><g clip-path="url(#mc)"><circle class="phase" cx="50" cy="50" r="31" fill="#1b2350" opacity=".85"/></g><circle class="tw" cx="14" cy="20" r="2.5" fill="#fff"/><circle class="tw2" cx="88" cy="16" r="2" fill="#fff"/><circle class="tw3" cx="90" cy="84" r="2.5" fill="#fff"/>',
+ tasbeh:'<g class="spin">'+(function(){var o="";for(var i=0;i<16;i++){var a=i/16*6.283;o+='<circle cx="'+(50+Math.cos(a)*36).toFixed(1)+'" cy="'+(50+Math.sin(a)*36).toFixed(1)+'" r="'+(i?5.2:7.5)+'" fill="'+(i?"#fff":"#ffd36b")+'" opacity="'+(i?.85:1)+'"/>'}return o})()+'</g><circle cx="50" cy="50" r="36" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1.5"/><text x="50" y="58" text-anchor="middle" font-size="22" font-weight="700" fill="#fff">33</text>',
+ qibla:'<circle cx="50" cy="50" r="42" fill="#fff" fill-opacity=".1" stroke="#fff" stroke-opacity=".5" stroke-width="2"/><g class="spin" opacity=".6">'+(function(){var o="";for(var i=0;i<36;i++){var a=i/36*6.283,r1=i%9?37:32;o+='<line x1="'+(50+Math.cos(a)*r1).toFixed(1)+'" y1="'+(50+Math.sin(a)*r1).toFixed(1)+'" x2="'+(50+Math.cos(a)*40).toFixed(1)+'" y2="'+(50+Math.sin(a)*40).toFixed(1)+'" stroke="#fff" stroke-width="'+(i%9?1:2)+'"/>'}return o})()+'</g><g class="wob"><path d="M50 14L57 50H43z" fill="#ffd36b"/><path d="M50 86L57 50H43z" fill="#fff" opacity=".7"/><rect x="44" y="6" width="12" height="11" rx="1.5" fill="#1b1b24" stroke="#ffd36b" stroke-width="1.5"/></g><circle cx="50" cy="50" r="5" fill="#fff"/>',
+ more:'<path d="M60 22a28 28 0 1 0 14 48A23 23 0 1 1 60 22z" fill="#fff3c4" class="float"/><path class="tw" d="M78 26l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#ffd36b"/><path class="tw2" d="M22 70l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fff"/><path class="tw3" d="M84 74l2 4 4 2-4 2-2 4-2-4-4-2 4-2z" fill="#fff"/>',
+ learn:'<ellipse cx="50" cy="66" rx="42" ry="14" fill="none" stroke="#fff" stroke-opacity=".35" stroke-dasharray="2 5"/><path d="M30 40l20-9 20 9v28l-20 9-20-9z" fill="#22222c"/><path d="M30 40l20 9 20-9" fill="none" stroke="#3a3a48"/><path d="M50 49v28" stroke="#3a3a48"/><path d="M30 47l20 9 20-9" fill="none" stroke="#e8b54a" stroke-width="3"/>'+[0,1,2,3,4].map(function(i){return '<circle r="3" fill="#fff"><animateMotion dur="6s" begin="-'+(i*1.2)+'s" repeatCount="indefinite" path="M92 66a42 14 0 1 1-84 0a42 14 0 1 1 84 0"/></circle>'}).join(""),
+ suras:'<path d="M50 30C40 24 24 24 14 28v46c10-4 26-4 36 2z" fill="#fff" opacity=".95"/><path d="M50 30c10-6 26-6 36-2v46c-10-4-26-4-36 2z" fill="#fff" opacity=".8"/><path d="M50 30v46" stroke="#cfd6e8" stroke-width="1.5"/><g stroke="#1f7a55" stroke-width="2.4" stroke-linecap="round"><path class="line1" d="M58 40h20"/><path class="line2" d="M58 48h20"/><path class="line3" d="M58 56h14"/><path class="line1" d="M22 40h20"/><path class="line2" d="M22 48h20"/><path class="line3" d="M26 56h16"/></g><circle class="tw" cx="86" cy="18" r="3" fill="#ffd36b"/>',
+ azkar:'<path d="M8 74h84" stroke="#fff" stroke-opacity=".5" stroke-width="2"/><g class="sunmoon"><circle cx="50" cy="44" r="14" fill="#ffd36b"/><g stroke="#ffd36b" stroke-width="2.5" stroke-linecap="round"><path d="M50 22v-6M50 72v-6M28 44h-6M78 44h-6M34 28l-4-4M66 28l4-4"/></g><path d="M58 104a12 12 0 1 1-6-22 10 10 0 1 0 6 22z" fill="#fff3c4" transform="rotate(180 50 74)"/></g>',
+ names:'<g class="spin"><path d="M50 10l9 21 21-9-9 21 21 9-21 9 9 21-21-9-9 21-9-21-21 9 9-21-21-9 21-9-9-21 21 9z" fill="none" stroke="#ffd36b" stroke-width="2"/></g><g class="spinr"><rect x="28" y="28" width="44" height="44" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.5"/><rect x="28" y="28" width="44" height="44" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.5" transform="rotate(45 50 50)"/></g><text x="50" y="58" text-anchor="middle" font-size="22" font-weight="700" fill="#fff">99</text>',
+ zakat:'<g fill="#ffd36b" stroke="#c98a1f" stroke-width="1.5"><ellipse cx="50" cy="80" rx="22" ry="6"/><ellipse cx="50" cy="73" rx="22" ry="6"/><ellipse cx="50" cy="66" rx="22" ry="6"/><g class="drop"><ellipse cx="50" cy="59" rx="22" ry="6"/></g></g><circle class="tw" cx="20" cy="30" r="3" fill="#fff"/><circle class="tw2" cx="82" cy="24" r="2.5" fill="#fff"/>',
+ stats:'<g fill="#fff"><rect class="bar1" x="16" y="30" width="12" height="54" rx="4" opacity=".7"/><rect class="bar2" x="34" y="20" width="12" height="64" rx="4" fill="#ffd36b"/><rect class="bar3" x="52" y="38" width="12" height="46" rx="4" opacity=".7"/><rect class="bar4" x="70" y="26" width="12" height="58" rx="4" fill="#7fe3c4"/></g><path d="M10 86h80" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>',
+ set:'<g class="g1" fill="#fff" opacity=".9"><path d="M38 34l4 0 1.5 6 5 2 5-3.5 3 3-3.5 5 2 5 6 1.5v4l-6 1.5-2 5 3.5 5-3 3-5-3.5-5 2-1.5 6h-4l-1.5-6-5-2-5 3.5-3-3 3.5-5-2-5-6-1.5v-4l6-1.5 2-5-3.5-5 3-3 5 3.5 5-2z"/><circle cx="38" cy="56" r="7" fill="#1d2a5a"/></g><g class="g2" fill="#ffd36b"><path d="M68 18h4l1 4 3.5 1.5 3.5-2.5 2.5 2.5-2.5 3.5 1.5 3.5 4 1v4l-4 1-1.5 3.5 2.5 3.5-2.5 2.5-3.5-2.5-3.5 1.5-1 4h-4l-1-4-3.5-1.5-3.5 2.5-2.5-2.5 2.5-3.5-1.5-3.5-4-1v-4l4-1 1.5-3.5-2.5-3.5 2.5-2.5 3.5 2.5 3.5-1.5z"/><circle cx="70" cy="34" r="5" fill="#1d2a5a"/></g>',
+ qplan:'<g class="flip"><path d="M30 14h40M30 86h40" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M34 16c0 18 32 18 32 34S34 66 34 84h32c0-18-32-18-32-34s32-16 32-34z" fill="#fff" fill-opacity=".15" stroke="#fff" stroke-width="2"/><path d="M40 78q10-10 20 0z" fill="#ffd36b"/><path d="M42 24h16q-8 10-8 18-0-8-8-18z" fill="#ffd36b"/><path class="sand" d="M50 44v32" stroke="#ffd36b" stroke-width="2" stroke-dasharray="2 3"/></g>'};
+function updPhead(t){var L=T[lang],i=["times","month","tasbeh","qibla","more"].indexOf(t),pa=$("ph-a");
+  $("ph-t").textContent=i>=0?L.nav[i]:"";
+  pa.innerHTML='<svg viewBox="0 0 100 100">'+(PA[t]||PA.more)+'</svg>';
+  var pt=document.querySelector(".phead .pt");[pt,pa].forEach(function(e){e.style.animation="none";void e.offsetWidth;e.style.animation=""})}
+function showTab(t){tab=t;if(t!=="times")updPhead(t);$("main").classList.toggle("on-times",t==="times");setTimeout(function(){lastKey="";tick(true)},470);["times","month","tasbeh","qibla","more"].concat(SUBS).forEach(function(x){$("v-"+x).hidden=x!==t});
   if(t==="month")showSub(msub);
   if(t==="learn")renderLearn();if(t==="suras")renderSuras();if(t==="azkar")renderAzkar();if(t==="names")renderNames();if(t==="zakat")renderZakat();if(t==="stats")renderStats();if(t==="mosques")renderMosques();if(t==="qplan")renderQplan();
   var nv=SUBS.indexOf(t)>=0?"more":t;
@@ -746,6 +808,7 @@ function tick(force){
     if(notifyOn&&!pushOn){var so=settingsObj(),nt=C.makeNote(so,Date.now(),0)||C.nagNote(so,Date.now(),true);if(nt){var id=dkey(n)+"-"+nt.tag;if(load("nv-lastnote","")!==id){save("nv-lastnote",id);showNote(nt.title,nt.body,nt.tag)}}}}
   var left=Math.max(0,Math.round(nextMin*60-n.sec));
   $("n-left").textContent=pad(Math.floor(left/3600))+":"+pad(Math.floor(left%3600/60))+":"+pad(left%60);
+  $("ph-c").innerHTML=esc(fill(L.gacha,{p:L.names[nextK]}))+" <b>"+$("n-left").textContent+"</b>";
   var key=[n.y,n.m,n.d,cityI,lang,nextK,cur,selOff,Math.floor(nowMin)].join("|");
   if(!force&&key===lastKey)return;lastKey=key;
   $("n-label").textContent=fill(L.gacha,{p:L.names[nextK]});$("n-at").textContent=fill(L.enters,{p:L.names[nextK],t:hm(nextMin)});
@@ -1316,7 +1379,7 @@ function renderQplan(){var L=T[lang],n=nowTk(),dk=dkey(n);if(qp.d!==dk){qp.d=dk;
 /* ---------- Бошқарув ---------- */
 function setCity(e){cityI=parseInt(e.target.value,10)||0;save("nv-city",String(cityI));$("loc-st").hidden=true;renderStatic();syncPush()}
 $("city").addEventListener("change",setCity);$("city2").addEventListener("change",setCity);
-Array.prototype.forEach.call(document.querySelectorAll("#lang-seg button"),function(b){b.addEventListener("click",function(){lang=b.getAttribute("data-l");save("nv-lang",lang);renderStatic();syncPush()})});
+Array.prototype.forEach.call(document.querySelectorAll("#lang-seg button"),function(b){b.addEventListener("click",function(){lang=b.getAttribute("data-l");save("nv-lang",lang);renderStatic();if(tab!=="times")updPhead(tab);syncPush()})});
 $("m-prev").addEventListener("click",function(){view.m--;if(view.m<1){view.m=12;view.y--}renderMonth()});
 $("m-next").addEventListener("click",function(){view.m++;if(view.m>12){view.m=1;view.y++}renderMonth()});
 $("qz-p").addEventListener("click",function(){qaza++;save("nv-qaza",String(qaza));$("s-qz").textContent=qaza});
