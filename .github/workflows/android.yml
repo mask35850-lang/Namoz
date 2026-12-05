@@ -21,11 +21,15 @@ jobs:
         with: { gradle-version: '8.9' }
       - name: Kalit (keystore) keshdan
         id: ks
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with: { path: android/release.jks, key: namoz-keystore-v1 }
       - name: Yangi kalit
         if: steps.ks.outputs.cache-hit != 'true'
         run: keytool -genkeypair -keystore android/release.jks -alias namoz -keyalg RSA -keysize 2048 -validity 10000 -storepass "$KSPASS" -keypass "$KSPASS" -dname "CN=Namoz Vaqtlari, O=Namoz, C=UZ"
+      - name: Kalitni saqlash
+        if: steps.ks.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with: { path: android/release.jks, key: namoz-keystore-v1 }
       - name: assetlinks.json
         run: |
           FP=$(keytool -list -v -keystore android/release.jks -alias namoz -storepass "$KSPASS" | grep 'SHA256:' | head -1 | sed 's/.*SHA256: *//' | tr -d ' ')
@@ -41,7 +45,15 @@ jobs:
           git diff --cached --quiet || (git commit -m "assetlinks: APK kaliti" && git pull --rebase && git push)
       - name: APK yig'ish
         working-directory: android
-        run: gradle assembleRelease -PversionCode=${{ github.run_number }} --no-daemon
+        run: |
+          set -o pipefail
+          gradle assembleRelease -PversionCode=${{ github.run_number }} --no-daemon --stacktrace 2>&1 | tee ../build.log
+      - name: Xato logi
+        if: failure()
+        run: |
+          git fetch origin ci-logs || true
+          mkdir -p /tmp/l && cp build.log /tmp/l/build.log; (echo "--- platforms"; ls $ANDROID_HOME/platforms; ls $ANDROID_HOME/build-tools) >> /tmp/l/build.log
+          git checkout --orphan ci-logs-tmp && git rm -rf . -q && cp /tmp/l/build.log build.log && git add build.log && git commit -qm "log ${{ github.run_number }}" && git push -f origin HEAD:ci-logs
       - run: cp android/app/build/outputs/apk/release/app-release.apk namoz.apk
       - uses: softprops/action-gh-release@v2
         with:
