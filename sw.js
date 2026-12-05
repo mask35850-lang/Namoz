@@ -1,5 +1,5 @@
 // Намоз вақтлари — service worker: офлайн ишлаш ва билдиришномалар
-const CACHE = "namoz-v5";
+const CACHE = "namoz-v6";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/badge.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => {
@@ -18,7 +18,8 @@ self.addEventListener("fetch", e => {
     return;
   }
   if (u.origin !== location.origin) return;
-  e.respondWith(fetch(e.request).then(r => { const cp = r.clone(); caches.open(CACHE).then(c => c.put(e.request, cp)); return r; })
+  // GitHub 10 дақиқа сақлаб туради: ҳар сафар энг янгисини сўраймиз
+  e.respondWith(fetch(u.href, { cache: "no-cache" }).then(r => { const cp = r.clone(); caches.open(CACHE).then(c => c.put(e.request, cp)); return r; })
     .catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match("index.html"))));
 });
 // ---- Сервердан келадиган билдиришнома (илова ёпиқ бўлса ҳам) ----
