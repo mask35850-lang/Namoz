@@ -103,7 +103,7 @@ h1,h2,h3{margin:0;text-wrap:balance}
     <circle class="tr" id="sun" cx="195" cy="236" r="52" style="fill:#ffd166"/>
     <path class="tr" id="hill" d="M-200 304V262H0Q60 240 120 258T250 256T390 250H590V304Z" style="fill:#4a2350"/>
     <g class="tr" id="mosque" style="fill:#1d1233"><path d="M0 290V270H30V236L36 222L42 236V270H70V262Q92 238 114 262V270H128V258Q195 210 262 258V270H276V262Q298 238 320 262V270H348V236L354 222L360 236V270H390V290Z"/>
-    <rect x="-200" y="288" width="790" height="16"/><path d="M193.5 196h3v16h-3z"/><circle cx="195" cy="194" r="4"/></g>
+    <rect x="-200" y="288" width="790" height="16"/></g>
     <g class="tr" id="wins" fill="#ffd166" style="opacity:0"><rect x="150" y="274" width="6" height="10" rx="3"/><rect x="171" y="274" width="6" height="10" rx="3"/><rect x="192" y="274" width="6" height="10" rx="3"/><rect x="213" y="274" width="6" height="10" rx="3"/><rect x="234" y="274" width="6" height="10" rx="3"/></g>
   </svg>
   <div class="bar">
@@ -263,7 +263,8 @@ tbody tr.today td:first-child{color:var(--on-plum)}
 </div>
 
 <style>
-.set{overflow-y:auto;-webkit-overflow-scrolling:touch}
+.set{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.set>*{flex-shrink:0}
 .set .lbl{font-size:13px;color:var(--muted);margin-top:4px}
 .set select{width:100%;min-height:48px;padding:0 12px;border:1px solid var(--line);border-radius:14px;background:var(--soft);font-size:17px}
 #nt-box{flex:none;display:flex;flex-direction:column;gap:8px}
@@ -316,6 +317,7 @@ tbody tr.today td:first-child{color:var(--on-plum)}
 .mgrid button{min-height:76px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:6px;padding:12px;border-radius:16px;border:1px solid var(--line);background:var(--soft);cursor:pointer;text-align:left;font-weight:700;font-size:14px;line-height:1.2}
 .mgrid button svg{width:24px;height:24px;fill:none;stroke:var(--rose);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .sub{overflow:hidden}
+.sub.set{overflow-y:auto}
 .subh{flex:none;display:flex;align-items:center;gap:8px}
 .subh h2{font-size:18px;flex:1;min-width:0}
 .back{width:40px;height:40px;flex:none;border-radius:12px;border:1px solid var(--line);background:var(--soft);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
