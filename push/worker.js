@@ -2,7 +2,9 @@
 // Ҳар дақиқада ишлайди: кимнинг намоз вақти (ёки «15 дақиқа қолди» вақти) келган бўлса,
 // ўша телефонга уведомление юборади. Илова ёпиқ бўлса ҳам келади.
 //
-// Керак: KV боғлама (binding) номи SUBS, Cron trigger: * * * * *
+// Созламалар wrangler.jsonc'да: ҳар дақиқалик соат ва маълумот омбори (Durable Object).
+// Cloudflare'да GitHub'дан ўзи олиб ўрнатади.
+import { DurableObject } from "cloudflare:workers";
 
 const TZ = 5; // Ўзбекистон, UTC+5
 const OFFS = [0, 10, 15, 20, 30];
@@ -80,6 +82,20 @@ function validSub(b) {
   return { endpoint: s.endpoint, city, offs: offs.length ? offs : [0], at: Date.now() };
 }
 
+// ---------- Маълумот омбори ----------
+export class Store extends DurableObject {
+  async getVal(k) { const v = await this.ctx.storage.get(k); return v === undefined ? null : v; }
+  async setVal(k, v) { await this.ctx.storage.put(k, v); }
+}
+function withDb(env) {
+  if (env.SUBS) return env; // эски усул (KV) ҳам ишлайверади
+  const stub = env.STORE.get(env.STORE.idFromName("main"));
+  return { SUBS: {
+    async get(k, type) { const v = await stub.getVal(k); return v == null ? null : (type === "json" ? JSON.parse(v) : v); },
+    async put(k, v) { await stub.setVal(k, v); },
+  } };
+}
+
 // ---------- Ҳар дақиқалик текширув ----------
 export async function runMinute(env, nowMs = Date.now()) {
   const subs = await loadSubs(env);
@@ -107,7 +123,8 @@ export async function runMinute(env, nowMs = Date.now()) {
 }
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, rawEnv) {
+    const env = withDb(rawEnv);
     const url = new URL(req.url);
     if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
     if (req.method === "GET" && url.pathname === "/vapid") return json({ key: (await vapid(env)).pub });
@@ -129,7 +146,7 @@ export default {
     }
     return json({ error: "not found" }, 404);
   },
-  async scheduled(event, env, ctx) {
-    ctx.waitUntil(runMinute(env, event.scheduledTime || Date.now()));
+  async scheduled(event, rawEnv, ctx) {
+    ctx.waitUntil(runMinute(withDb(rawEnv), event.scheduledTime || Date.now()));
   },
 };
