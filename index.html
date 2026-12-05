@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2b1a4f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Намоз">
+<title>Намоз вақтлари</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: sunset illustration with the countdown on top, a rounded sheet below holding the active view, tab bar at the bottom of the sheet. */
+:root{
+  --sheet:#ffffff; --ink:#221538; --muted:#5c5470; --line:#e4dcee; --soft:#f6f2fa;
+  --plum:#2b1a4f; --on-plum:#ffffff; --rose:#a8324a; --on-rose:#ffffff;
+  --body:"Onest","Segoe UI",Roboto,Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --sheet:#17102a; --ink:#efeaf7; --muted:#b1a7c7; --line:#33284d; --soft:#221838;
+  --plum:#e3d9f3; --on-plum:#1d1233; --rose:#f08aa0; --on-rose:#1d1233; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --sheet:#17102a; --ink:#efeaf7; --muted:#b1a7c7; --line:#33284d; --soft:#221838;
+  --plum:#e3d9f3; --on-plum:#1d1233; --rose:#f08aa0; --on-rose:#1d1233; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{overflow:hidden;margin:0;background:var(--sheet);color:var(--ink);font:16px/1.4 var(--body);font-variant-numeric:tabular-nums}
+main{max-width:480px;height:100%;margin:0 auto;display:flex;flex-direction:column}
+button,select{font:inherit;color:inherit}
+h1,h2{margin:0;text-wrap:balance}
+:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+[hidden]{display:none!important}
+.act{flex:none;min-height:46px;border:0;border-radius:14px;background:var(--plum);color:var(--on-plum);font-weight:700;padding:0 16px;cursor:pointer}
+.act.ghost{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.act.on{background:var(--rose);color:var(--on-rose)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+.hero{position:relative;flex:0 0 auto;height:38%;min-height:176px;max-height:calc(304px + env(safe-area-inset-top));color:#fff;background:#2b1a4f;overflow:hidden;container-type:size;display:flex;flex-direction:column}
+.hero svg.sky{position:absolute;inset:0;width:100%;height:100%}
+.hero .bar{position:relative;padding:calc(14px + env(safe-area-inset-top)) 16px 0;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.hero select{min-height:40px;padding:0 34px 0 16px;border:1px solid #8f7bbd;border-radius:22px;background:#2b1a4f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center;color:#fff;font-weight:700;font-size:16px;appearance:none;-webkit-appearance:none;max-width:56%}
+.hero .date{font-size:12px;text-align:right;line-height:1.3;color:#e3d9f3}
+.hero .date b{display:block;font-size:13px;color:#fff}
+.hero .cd{position:relative;display:flex;flex-direction:column;align-items:center;margin-top:2cqh}
+.hero .cd small{font-size:clamp(12px,5cqh,14px);color:#e3d9f3}
+.hero .cd h1{font-size:clamp(30px,16cqh,50px);line-height:1.05;letter-spacing:-1px;font-weight:700}
+.hero .cd strong{font-size:clamp(12px,5cqh,15px)}
+@container (max-height:250px){.hero .cd strong{display:none}}
+</style>
+<header class="hero">
+  <svg class="sky" viewBox="0 0 390 304" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+    <rect x="-200" width="790" height="120" fill="#2b1a4f"/><rect x="-200" y="120" width="790" height="56" fill="#6b2a63"/><rect x="-200" y="176" width="790" height="44" fill="#b33f5c"/><rect x="-200" y="220" width="790" height="84" fill="#ef8354"/>
+    <g fill="#fff"><circle cx="22" cy="75" r="1.2"/><circle cx="48" cy="98" r="1"/><circle cx="84" cy="32" r="1.4"/><circle cx="70" cy="75" r="1"/><circle cx="110" cy="15" r="1"/><circle cx="100" cy="93" r="1.2"/><circle cx="300" cy="18" r="1.3"/><circle cx="332" cy="35" r="1"/><circle cx="356" cy="60" r="1.4"/><circle cx="310" cy="75" r="1"/><circle cx="372" cy="90" r="1"/><circle cx="338" cy="98" r="1.2"/><circle cx="16" cy="45" r="1"/><circle cx="376" cy="20" r="1"/></g>
+    <circle cx="195" cy="236" r="52" fill="#ffd166"/>
+    <path d="M-200 304V262H0Q60 240 120 258T250 256T390 250H590V304Z" fill="#4a2350"/>
+    <path d="M0 290V270H30V236L36 222L42 236V270H70V262Q92 238 114 262V270H128V258Q195 210 262 258V270H276V262Q298 238 320 262V270H348V236L354 222L360 236V270H390V290Z" fill="#1d1233"/>
+    <rect x="-200" y="288" width="790" height="16" fill="#1d1233"/>
+    <path d="M195 196V212" stroke="#1d1233" stroke-width="3" stroke-linecap="round"/><circle cx="195" cy="194" r="4" fill="#1d1233"/>
+  </svg>
+  <div class="bar">
+    <select id="city" aria-label="Шаҳар"></select>
+    <div class="date"><b id="d-greg"></b><span id="d-hijri"></span></div>
+  </div>
+  <div class="cd">
+    <small id="n-label"></small>
+    <h1 id="n-left"></h1>
+    <strong id="n-at"></strong>
+  </div>
+</header>
+
+<style>
+.sheet{position:relative;flex:1 1 0;min-height:0;margin-top:-22px;padding:14px 16px calc(12px + env(safe-area-inset-bottom));background:var(--sheet);border-radius:26px 26px 0 0;display:flex;flex-direction:column;gap:8px}
+.view{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:8px}
+.week{flex:none;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.week button{height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;border-radius:13px;border:1px solid var(--line);background:var(--sheet);color:var(--muted);cursor:pointer;padding:0}
+.week button span{font-size:11px}.week button b{font-size:15px}
+.week button.today{border-color:var(--rose);color:var(--rose)}
+.week button[aria-pressed="true"]{background:var(--rose);border-color:var(--rose);color:var(--on-rose)}
+.rows{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:4px;margin:0;padding:0;list-style:none}
+.rows li{flex:1 1 0;min-height:28px;max-height:54px;padding:0 16px 0 14px;display:flex;align-items:center;gap:12px;border-radius:13px;background:var(--soft)}
+.rows li svg{flex:none;width:22px;height:22px;stroke:var(--plum)}
+.rows li .nm{flex:1;font-weight:700;display:flex;align-items:center;gap:8px;min-width:0}
+.rows li .t{font-size:19px;font-weight:700}
+.rows li.sun{color:var(--muted)}.rows li.sun .nm{font-weight:400}.rows li.sun svg{stroke:var(--muted)}
+.rows li .tag{font-size:11px;font-weight:500;padding:1px 8px;border-radius:9px;border:1px solid currentColor;white-space:nowrap}
+.rows li.now{color:var(--rose)}.rows li.now svg{stroke:var(--rose)}
+.rows li.next{background:var(--plum);color:var(--on-plum)}.rows li.next svg{stroke:var(--on-plum)}
+.stats{flex:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.stats div{padding:5px 14px;border-radius:13px;border:1px solid var(--line);display:flex;flex-direction:column}
+.stats span{font-size:11px;color:var(--muted)}.stats b{font-size:14px}
+@media (max-height:600px){.stats{display:none}}
+@media (max-height:520px){.week{display:none}}
+</style>
+<section class="sheet">
+<div class="view" id="v-times">
+  <div class="week" id="week"></div>
+  <ul class="rows" id="list"></ul>
+  <div class="stats"><div><span id="t-daylen">Кун узунлиги</span><b id="s-daylen"></b></div><div><span id="t-qibla1">Қибла йўналиши</span><b id="s-qibla"></b></div></div>
+</div>
+
+<style>
+.mhead{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mhead h2{font-size:18px;text-align:center;flex:1}
+.mhead button{width:44px;height:40px;border:1px solid var(--line);border-radius:13px;background:var(--soft);font-size:20px;cursor:pointer}
+.scroll{flex:1 1 0;min-height:0;overflow:auto;margin:0 -8px;border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:7px 3px;text-align:center;white-space:nowrap}
+th{position:sticky;top:0;background:var(--sheet);font-size:11px;color:var(--muted);font-weight:700;box-shadow:inset 0 -1px 0 var(--line)}
+td:first-child,th:first-child{padding-left:10px;text-align:left;color:var(--muted)}
+tbody tr:nth-child(even){background:var(--soft)}
+tbody tr.fri td:first-child{color:var(--rose);font-weight:700}
+tbody tr.today{background:var(--plum);color:var(--on-plum);font-weight:700}
+tbody tr.today td:first-child{color:var(--on-plum)}
+</style>
+<div class="view" id="v-month" hidden>
+  <div class="mhead"><button id="m-prev" type="button" aria-label="Олдинги ой">‹</button><h2 id="m-title"></h2><button id="m-next" type="button" aria-label="Кейинги ой">›</button></div>
+  <div class="scroll"><table><thead><tr id="m-head"></tr></thead><tbody id="m-body"></tbody></table></div>
+</div>
+
+<style>
+.qb{align-items:center;text-align:center;justify-content:center}
+.qb svg{flex:1 1 0;min-height:0;max-height:220px;width:100%}
+.qb .deg{font-size:40px;font-weight:700;color:var(--rose);line-height:1.1}
+.qb p{margin:0;color:var(--muted);font-size:14px;max-width:34ch}
+.qb p.ok{color:var(--rose);font-weight:700}
+.qb .act{align-self:stretch}
+</style>
+<div class="view qb" id="v-qibla" hidden>
+  <svg viewBox="0 0 200 200" role="img" aria-label="Қибла йўналиши">
+    <path id="cmp-top" d="M100 0l7 11h-14z" fill="var(--plum)" hidden/>
+    <g id="dial"><circle cx="100" cy="100" r="88" fill="var(--soft)" stroke="var(--line)" stroke-width="2"/>
+    <g fill="var(--muted)" font-size="13" font-weight="700" text-anchor="middle" font-family="sans-serif"><text x="100" y="26" id="c-n">Ш</text><text x="172" y="105" id="c-e">Шқ</text><text x="100" y="188" id="c-s">Ж</text><text x="26" y="105" id="c-w">Ғ</text></g>
+    <g id="q-arrow"><path d="M100 30L112 100L100 90L88 100Z" fill="var(--rose)"/><path d="M100 100V150" stroke="var(--line)" stroke-width="5" stroke-linecap="round"/></g></g>
+    <circle cx="100" cy="100" r="6" fill="var(--plum)"/>
+  </svg>
+  <div class="deg" id="q-deg"></div>
+  <p id="t-qnote"></p>
+  <button id="cmp-btn" class="act" type="button" hidden></button>
+</div>
+
+<style>
+.set label,.set .lbl{font-size:13px;color:var(--muted)}
+.set select{width:100%;min-height:48px;padding:0 12px;border:1px solid var(--line);border-radius:14px;background:var(--soft);font-size:17px}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;border-radius:16px;background:var(--soft);border:1px solid var(--line)}
+.seg button{min-height:44px;border:0;border-radius:12px;background:transparent;color:var(--muted);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--plum);color:var(--on-plum);font-weight:700}
+.set{overflow-y:auto}
+#nt-box{flex:none;display:flex;flex-direction:column;gap:8px}
+.set p{margin:6px 0 0;font-size:13px;color:var(--muted)}
+</style>
+<div class="view set" id="v-set" hidden>
+  <label for="city2" id="t-city">Шаҳар</label>
+  <select id="city2"></select>
+  <span class="lbl" id="t-script">Алифбо</span>
+  <div class="seg"><button id="btn-cyr" type="button" aria-pressed="true">Кирилл</button><button id="btn-lat" type="button" aria-pressed="false">Lotin</button></div>
+  <div id="nt-box" hidden>
+    <span class="lbl" id="t-notif"></span>
+    <button id="nt-btn" class="act" type="button" hidden></button>
+    <button id="nt-test" class="act ghost" type="button" hidden></button>
+    <p id="nt-st" style="margin:0"></p>
+    <button id="inst-btn" class="act ghost" type="button" hidden></button>
+    <p id="inst-st" style="margin:0" hidden></p>
+  </div>
+  <p id="t-foot"></p>
+</div>
+
+<style>
+.nav{flex:none;margin-top:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;border-radius:18px;background:var(--soft);border:1px solid var(--line)}
+.nav button{min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;border-radius:14px;background:transparent;color:var(--muted);font-size:11px;cursor:pointer}
+.nav button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav button[aria-pressed="true"]{background:var(--plum);color:var(--on-plum);font-weight:700}
+</style>
+<nav class="nav" aria-label="Бўлимлар">
+  <button type="button" data-v="times" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="t-n1">Вақтлар</span></button>
+  <button type="button" data-v="month" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span id="t-n2">Жадвал</span></button>
+  <button type="button" data-v="qibla" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span id="t-n3">Қибла</span></button>
+  <button type="button" data-v="set" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg><span id="t-n4">Созлама</span></button>
+</nav>
+</section>
+
+</main>
+<script>
+(function(){
+"use strict";
+/* ---------- Ҳисоб: Бомдод 15.5°, Хуфтон 15° (+3 дақ), Шом +4 дақ, Аср ҳанафий ---------- */
+var D=Math.PI/180, TZ=5;
+var P={fajr:15.5,isha:15,off:{magh:4,isha:3}};
+function julian(y,m,d){if(m<=2){y--;m+=12}var A=Math.floor(y/100),B=2-A+Math.floor(A/4);
+  return Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+d+B-1524.5}
+function sunPos(jd){var d=jd-2451545.0,g=(357.529+0.98560028*d)%360,q=(280.459+0.98564736*d)%360,
+  L=(q+1.915*Math.sin(g*D)+0.020*Math.sin(2*g*D))%360,e=23.439-0.00000036*d;
+  var RA=Math.atan2(Math.cos(e*D)*Math.sin(L*D),Math.cos(L*D))/D/15;RA=((RA%24)+24)%24;
+  return{decl:Math.asin(Math.sin(e*D)*Math.sin(L*D))/D,eqt:q/15-RA}}
+function calc(y,m,d,lat,lng){
+  var jd=julian(y,m,d)-lng/360;
+  function fix(h){return((h%24)+24)%24}
+  function mid(t){return fix(12-sunPos(jd+t).eqt)}
+  function sat(ang,t,dir){var dc=sunPos(jd+t).decl;
+    var x=(-Math.sin(ang*D)-Math.sin(dc*D)*Math.sin(lat*D))/(Math.cos(dc*D)*Math.cos(lat*D));
+    var v=Math.acos(Math.max(-1,Math.min(1,x)))/D/15;return mid(t)+(dir<0?-v:v)}
+  function asr(f,t){var dc=sunPos(jd+t).decl;return sat(-Math.atan(1/(f+Math.tan(Math.abs(lat-dc)*D)))/D,t,1)}
+  var r={fajr:sat(P.fajr,5/24,-1),sun:sat(0.833,6/24,-1),dhuhr:mid(12/24),asr:asr(2,13/24),magh:sat(0.833,18/24,1),isha:sat(P.isha,18/24,1)};
+  var adj=TZ-lng/15,out={};
+  for(var k in r){out[k]=Math.round((r[k]+adj)*60+(P.off[k]||0))}
+  return out}
+function pad(n){return(n<10?"0":"")+n}
+function hm(min){min=((min%1440)+1440)%1440;return pad(Math.floor(min/60))+":"+pad(min%60)}
+
+/* ---------- Маълумот ---------- */
+var CITIES=[
+ ["Тошкент","Toshkent",41.311,69.279],["Қўқон","Qo‘qon",40.528,70.943],["Самарқанд","Samarqand",39.654,66.959],
+ ["Бухоро","Buxoro",39.775,64.428],["Андижон","Andijon",40.783,72.344],["Наманган","Namangan",41.001,71.672],
+ ["Фарғона","Farg‘ona",40.384,71.789],["Марғилон","Marg‘ilon",40.471,71.724],["Жиззах","Jizzax",40.116,67.842],
+ ["Гулистон","Guliston",40.490,68.784],["Навоий","Navoiy",40.084,65.379],["Қарши","Qarshi",38.861,65.789],
+ ["Термиз","Termiz",37.224,67.278],["Урганч","Urganch",41.550,60.631],["Хива","Xiva",41.378,60.364],["Нукус","Nukus",42.461,59.617]];
+var KEYS=["fajr","sun","dhuhr","asr","magh","isha"];
+var ICON={
+ fajr:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+ sun:'<path d="M3 18h18M6 18a6 6 0 0 1 12 0M12 4v4M9.5 6.5L12 4l2.5 2.5"/>',
+ dhuhr:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+ asr:'<circle cx="12" cy="11" r="4"/><path d="M12 3v2M4 11h2M18 11h2M6 5l1.4 1.4M18 5l-1.4 1.4M4 20h16"/>',
+ magh:'<path d="M3 18h18M6 18a6 6 0 0 1 12 0M12 9V4M9.5 6.5L12 9l2.5-2.5"/>',
+ isha:'<path d="M19 15A8 8 0 1 1 9 5a6.5 6.5 0 0 0 10 10z"/><path d="M17 3v4M15 5h4"/>'};
+var T={
+ cyr:{title:"Намоз вақтлари",city:"Шаҳар",script:"Алифбо",gacha:"гача қолди",enters:" да киради",now:"ҳозир",next:"кейинги",
+  daylen:"Кун узунлиги",qibla:"Қибла йўналиши",h:"соат",mn:"дақиқа",
+  qnote:"Шимолдан соат мили бўйича ҳисобланади. Телефон компасида шу градусни топинг.",compass:["Ш","Шқ","Ж","Ғ"],
+  names:{fajr:"Бомдод",sun:"Қуёш",dhuhr:"Пешин",asr:"Аср",magh:"Шом",isha:"Хуфтон"},day:"Кун",hijri:"ҳ.",
+  nav:["Вақтлар","Жадвал","Қибла","Созлама"],
+  months:["январь","февраль","март","апрель","май","июнь","июль","август","сентябрь","октябрь","ноябрь","декабрь"],
+  wd:["якшанба","душанба","сешанба","чоршанба","пайшанба","жума","шанба"],wds:["Як","Ду","Се","Чо","Па","Жу","Ша"],
+  hm:["Муҳаррам","Сафар","Рабиул аввал","Рабиул охир","Жумодул аввал","Жумодул охир","Ражаб","Шаъбон","Рамазон","Шаввол","Зулқаъда","Зулҳижжа"],
+  foot:"Вақтлар астрономик ҳисоб билан чиқарилган (аср ҳанафий мазҳаби бўйича) ва расмий тақвимдан 1–2 дақиқа фарқ қилиши мумкин. Аниқ вақт учун Ўзбекистон мусулмонлари идораси тақвимига қаранг.",
+  cmpOn:"Компасни ёқиш",cmpOff:"Компасни ўчириш",cmpHint:"Телефонни текис ушлаб буринг. Стрелка тепага қараса, Қибла рўпарангизда.",cmpOk:"Қиблага қараб турибсиз",
+  cmpDenied:"Компасга рухсат берилмади. Телефон созламаларидан рухсат беринг.",cmpNone:"Бу қурилмада компас датчиги топилмади.",
+  notif:"Эслатма",ntOn:"Намоз вақти эслатмасини ёқиш",ntOff:"Эслатма ёқилган · ўчириш",ntTest:"Синаб кўриш",
+  ntDenied:"Билдиришномага рухсат берилмаган. Телефон созламаларидан рухсат беринг.",
+  ntIos:"iPhone’да эслатма ишлаши учун аввал иловани экранга қўшинг: Safari’да «Улашиш» → «Экранга қўшиш».",
+  ntNone:"Бу браузер билдиришномани қўлламайди.",ntNote:"Ҳозирча эслатма илова очиқ турганда келади.",
+  entered:" вақти кирди",testBody:"Эслатма ишлаяпти",inst:"Иловани телефонга ўрнатиш",
+  instIos:"Экранга қўшиш: Safari’да «Улашиш» тугмаси → «Экранга қўшиш»."},
+ lat:{title:"Namoz vaqtlari",city:"Shahar",script:"Alifbo",gacha:"gacha qoldi",enters:" da kiradi",now:"hozir",next:"keyingi",
+  daylen:"Kun uzunligi",qibla:"Qibla yo‘nalishi",h:"soat",mn:"daqiqa",
+  qnote:"Shimoldan soat mili bo‘yicha hisoblanadi. Telefon kompasida shu gradusni toping.",compass:["Sh","Shq","J","G‘"],
+  names:{fajr:"Bomdod",sun:"Quyosh",dhuhr:"Peshin",asr:"Asr",magh:"Shom",isha:"Xufton"},day:"Kun",hijri:"h.",
+  nav:["Vaqtlar","Jadval","Qibla","Sozlama"],
+  months:["yanvar","fevral","mart","aprel","may","iyun","iyul","avgust","sentabr","oktabr","noyabr","dekabr"],
+  wd:["yakshanba","dushanba","seshanba","chorshanba","payshanba","juma","shanba"],wds:["Ya","Du","Se","Ch","Pa","Ju","Sh"],
+  hm:["Muharram","Safar","Rabiul avval","Rabiul oxir","Jumodul avval","Jumodul oxir","Rajab","Sha’bon","Ramazon","Shavvol","Zulqa’da","Zulhijja"],
+  foot:"Vaqtlar astronomik hisob bilan chiqarilgan (asr hanafiy mazhabi bo‘yicha) va rasmiy taqvimdan 1–2 daqiqa farq qilishi mumkin. Aniq vaqt uchun O‘zbekiston musulmonlari idorasi taqvimiga qarang.",
+  cmpOn:"Kompasni yoqish",cmpOff:"Kompasni o‘chirish",cmpHint:"Telefonni tekis ushlab buring. Strelka tepaga qarasa, Qibla ro‘parangizda.",cmpOk:"Qiblaga qarab turibsiz",
+  cmpDenied:"Kompasga ruxsat berilmadi. Telefon sozlamalaridan ruxsat bering.",cmpNone:"Bu qurilmada kompas datchigi topilmadi.",
+  notif:"Eslatma",ntOn:"Namoz vaqti eslatmasini yoqish",ntOff:"Eslatma yoqilgan · o‘chirish",ntTest:"Sinab ko‘rish",
+  ntDenied:"Bildirishnomaga ruxsat berilmagan. Telefon sozlamalaridan ruxsat bering.",
+  ntIos:"iPhone’da eslatma ishlashi uchun avval ilovani ekranga qo‘shing: Safari’da «Ulashish» → «Ekranga qo‘shish».",
+  ntNone:"Bu brauzer bildirishnomani qo‘llamaydi.",ntNote:"Hozircha eslatma ilova ochiq turganda keladi.",
+  entered:" vaqti kirdi",testBody:"Eslatma ishlayapti",inst:"Ilovani telefonga o‘rnatish",
+  instIos:"Ekranga qo‘shish: Safari’da «Ulashish» tugmasi → «Ekranga qo‘shish»."}};
+
+/* ---------- Ҳолат ---------- */
+function load(k,d){try{var v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+var lang=load("nv-lang","cyr")==="lat"?"lat":"cyr";
+var cityI=Math.min(CITIES.length-1,Math.max(0,parseInt(load("nv-city","0"),10)||0));
+var $=function(id){return document.getElementById(id)};
+function nowTk(){var d=new Date(Date.now()+TZ*3600000);
+  return{y:d.getUTCFullYear(),m:d.getUTCMonth()+1,d:d.getUTCDate(),wd:d.getUTCDay(),sec:d.getUTCHours()*3600+d.getUTCMinutes()*60+d.getUTCSeconds()}}
+function addDay(y,m,d,n){var x=new Date(Date.UTC(y,m-1,d+n));return{y:x.getUTCFullYear(),m:x.getUTCMonth()+1,d:x.getUTCDate(),wd:x.getUTCDay()}}
+function times(o){var c=CITIES[cityI];return calc(o.y,o.m,o.d,c[2],c[3])}
+var view=(function(){var n=nowTk();return{y:n.y,m:n.m}})();
+var TOP=(function(){try{return window.self===window.top}catch(e){return false}})();
+var STANDALONE=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;
+var IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+var swReg=null;
+if(TOP&&"serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(function(r){swReg=r}).catch(function(){})}
+var qiblaDeg=0,cmpActive=false,cmpGot=false,cmpMsg="",heading=null;
+var notifyOn=load("nv-notify","0")==="1",installEvt=null;
+var selOff=null; /* ҳафта қаторида танланган кун (бугунга нисбатан), null = бугун */
+var tab="times";
+
+/* ---------- Чизиш ---------- */
+function fillCities(sel){sel.innerHTML="";CITIES.forEach(function(c,i){var o=document.createElement("option");o.value=i;o.textContent=c[lang==="lat"?1:0];sel.appendChild(o)});sel.value=cityI}
+function renderStatic(){
+  var L=T[lang];document.documentElement.lang=lang==="lat"?"uz-Latn":"uz-Cyrl";document.title=L.title;
+  $("t-city").textContent=L.city;$("t-script").textContent=L.script;$("t-daylen").textContent=L.daylen;$("t-qibla1").textContent=L.qibla;
+  $("t-qnote").textContent=L.qnote;$("t-foot").textContent=L.foot;
+  ["c-n","c-e","c-s","c-w"].forEach(function(id,i){$(id).textContent=L.compass[i]});
+  ["t-n1","t-n2","t-n3","t-n4"].forEach(function(id,i){$(id).textContent=L.nav[i]});
+  $("btn-cyr").setAttribute("aria-pressed",lang==="cyr");$("btn-lat").setAttribute("aria-pressed",lang==="lat");
+  fillCities($("city"));fillCities($("city2"));
+  var c=CITIES[cityI],k=[21.4225,39.8262],dl=(k[1]-c[3])*D;
+  var q=Math.atan2(Math.sin(dl),Math.cos(c[2]*D)*Math.tan(k[0]*D)-Math.sin(c[2]*D)*Math.cos(dl))/D;q=(q+360)%360;
+  $("q-deg").textContent=Math.round(q)+"°";$("s-qibla").textContent=Math.round(q)+"°";
+  $("q-arrow").setAttribute("transform","rotate("+q.toFixed(1)+" 100 100)");qiblaDeg=q;
+  $("t-notif").textContent=L.notif;drawCompass();renderNotif();
+  renderMonth();tick(true)}
+function showTab(t){tab=t;["times","month","qibla","set"].forEach(function(x){$("v-"+x).hidden=x!==t});
+  if(t==="month"){var tr=document.querySelector("#m-body tr.today");if(tr){var sc=tr.closest(".scroll");sc.scrollTop=Math.max(0,tr.offsetTop-sc.clientHeight/2)}}
+  Array.prototype.forEach.call(document.querySelectorAll(".nav button"),function(b){b.setAttribute("aria-pressed",b.getAttribute("data-v")===t)})}
+var lastKey="";
+function tick(force){
+  var L=T[lang],n=nowTk(),t=times(n),nowMin=n.sec/60;
+  var order=["fajr","dhuhr","asr","magh","isha"],nextK=null,nextMin=0;
+  for(var i=0;i<order.length;i++){if(t[order[i]]>nowMin){nextK=order[i];nextMin=t[nextK];break}}
+  if(!nextK){nextK="fajr";nextMin=times(addDay(n.y,n.m,n.d,1)).fajr+1440}
+  var cur=null;
+  if(nowMin>=t.isha)cur="isha";else if(nowMin>=t.magh)cur="magh";else if(nowMin>=t.asr)cur="asr";else if(nowMin>=t.dhuhr)cur="dhuhr";
+  else if(nowMin>=t.fajr&&nowMin<t.sun)cur="fajr";else if(nowMin<t.fajr)cur="isha";
+  if(notifyOn){order.forEach(function(k){if(nowMin>=t[k]&&nowMin<t[k]+1){var id=[n.y,n.m,n.d,k].join("-");
+    if(load("nv-last","")!==id){save("nv-last",id);showNote(L.names[k]+L.entered,hm(t[k])+" · "+CITIES[cityI][lang==="lat"?1:0],"namoz-"+k)}}})}
+  var left=Math.max(0,Math.round(nextMin*60-n.sec));
+  $("n-left").textContent=pad(Math.floor(left/3600))+":"+pad(Math.floor(left%3600/60))+":"+pad(left%60);
+  var key=[n.y,n.m,n.d,cityI,lang,nextK,cur,selOff].join("|");
+  if(!force&&key===lastKey)return;lastKey=key;
+  $("n-label").textContent=L.names[nextK]+L.gacha;$("n-at").textContent=L.names[nextK]+" "+hm(nextMin)+L.enters;
+  $("d-greg").textContent=n.d+" "+L.months[n.m-1]+", "+L.wd[n.wd];$("d-hijri").textContent=hijri(n,L);
+  /* ҳафта қатори: душанбадан якшанбагача */
+  var mon=-((n.wd+6)%7),w=$("week");w.innerHTML="";
+  for(var j=0;j<7;j++){(function(off){var dd=addDay(n.y,n.m,n.d,off),b=document.createElement("button");b.type="button";
+    var isSel=(selOff===null?0:selOff)===off;if(off===0)b.className="today";b.setAttribute("aria-pressed",isSel);
+    b.innerHTML="<span></span><b></b>";b.firstChild.textContent=L.wds[dd.wd];b.lastChild.textContent=dd.d;
+    b.addEventListener("click",function(){selOff=off===0?null:off;tick(true)});w.appendChild(b)})(mon+j)}
+  /* танланган куннинг вақтлари */
+  var off=selOff===null?0:selOff,sd=addDay(n.y,n.m,n.d,off),st=off===0?t:times(sd),ul=$("list");ul.innerHTML="";
+  KEYS.forEach(function(k){var li=document.createElement("li"),cls=k==="sun"?"sun":"";
+    if(off===0){if(k===cur)cls="now";if(k===nextK&&nextMin<1440)cls="next"}
+    li.className=cls;
+    li.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICON[k]+'</svg><span class="nm"></span><span class="t"></span>';
+    var nm=li.querySelector(".nm");nm.textContent=L.names[k];
+    if(cls==="now"||cls==="next"){var tg=document.createElement("span");tg.className="tag";tg.textContent=cls==="now"?L.now:L.next;nm.appendChild(tg)}
+    li.querySelector(".t").textContent=hm(st[k]);ul.appendChild(li)});
+  var dl=st.magh-(P.off.magh||0)-st.sun;$("s-daylen").textContent=Math.floor(dl/60)+" "+L.h+" "+(dl%60)+" "+L.mn;
+  if(view.y===n.y&&view.m===n.m)renderMonth()}
+function hijri(n,L){try{
+  var f=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn",{day:"numeric",month:"numeric",year:"numeric",timeZone:"UTC"});
+  var p={};f.formatToParts(new Date(Date.UTC(n.y,n.m-1,n.d,12))).forEach(function(x){p[x.type]=x.value});
+  var mi=parseInt(p.month,10)-1;if(!(mi>=0&&mi<12))return"";
+  return parseInt(p.day,10)+" "+L.hm[mi]+" "+parseInt(p.year,10)}catch(e){return""}}
+function renderMonth(){
+  var L=T[lang],n=nowTk(),mn=L.months[view.m-1];$("m-title").textContent=mn.charAt(0).toUpperCase()+mn.slice(1)+" "+view.y;
+  var h=$("m-head");h.innerHTML="";[L.day].concat(KEYS.map(function(k){return L.names[k]})).forEach(function(x){var th=document.createElement("th");th.textContent=x;h.appendChild(th)});
+  var b=$("m-body");b.innerHTML="";var days=new Date(Date.UTC(view.y,view.m,0)).getUTCDate();
+  for(var d=1;d<=days;d++){var t=times({y:view.y,m:view.m,d:d}),tr=document.createElement("tr");
+    if(new Date(Date.UTC(view.y,view.m-1,d)).getUTCDay()===5)tr.className="fri";
+    if(view.y===n.y&&view.m===n.m&&d===n.d)tr.className="today";
+    var c=document.createElement("td");c.textContent=d;tr.appendChild(c);
+    KEYS.forEach(function(k){var td=document.createElement("td");td.textContent=hm(t[k]);tr.appendChild(td)});b.appendChild(tr)}}
+
+/* ---------- Компас ---------- */
+function drawCompass(){
+  var L=T[lang],live=cmpActive&&heading!==null,b=$("cmp-btn"),p=$("t-qnote");
+  $("dial").setAttribute("transform",live?"rotate("+(-heading).toFixed(1)+" 100 100)":"");
+  $("cmp-top").hidden=!live;
+  b.hidden=!(TOP&&"DeviceOrientationEvent" in window);b.textContent=cmpActive?L.cmpOff:L.cmpOn;b.className="act"+(cmpActive?" ghost":"");
+  var ok=false,txt=L.qnote;
+  if(cmpMsg)txt=L[cmpMsg];else if(cmpActive){var d=((qiblaDeg-(heading||0)+540)%360)-180;ok=live&&Math.abs(d)<5;txt=ok?L.cmpOk:L.cmpHint}
+  p.textContent=txt;p.className=ok?"ok":""}
+function onOri(e){var h=null;
+  if(typeof e.webkitCompassHeading==="number")h=e.webkitCompassHeading;
+  else if(e.absolute===true&&typeof e.alpha==="number")h=360-e.alpha;
+  if(h===null||isNaN(h)||!cmpActive)return;cmpGot=true;
+  if(heading===null)heading=h;else{var d=((h-heading+540)%360)-180;heading=(heading+d*0.3+360)%360}
+  drawCompass()}
+function stopCompass(msg){cmpActive=false;heading=null;cmpMsg=msg||"";
+  window.removeEventListener("deviceorientationabsolute",onOri,true);window.removeEventListener("deviceorientation",onOri,true);drawCompass()}
+function startCompass(){
+  function listen(){cmpActive=true;cmpGot=false;cmpMsg="";heading=null;
+    window.addEventListener("deviceorientationabsolute",onOri,true);window.addEventListener("deviceorientation",onOri,true);drawCompass();
+    setTimeout(function(){if(cmpActive&&!cmpGot)stopCompass("cmpNone")},3000)}
+  var DO=window.DeviceOrientationEvent;
+  if(DO&&typeof DO.requestPermission==="function"){DO.requestPermission().then(function(s){if(s==="granted")listen();else stopCompass("cmpDenied")}).catch(function(){stopCompass("cmpDenied")})}
+  else listen()}
+$("cmp-btn").addEventListener("click",function(){if(cmpActive)stopCompass();else startCompass()});
+
+/* ---------- Билдиришнома ва ўрнатиш ---------- */
+function ntSupported(){return TOP&&"Notification" in window&&"serviceWorker" in navigator}
+function showNote(title,body,tag){
+  if(!ntSupported()||Notification.permission!=="granted")return;
+  var opt={body:body,tag:tag,icon:"icons/icon-192.png",badge:"icons/badge.png"};
+  (swReg?Promise.resolve(swReg):navigator.serviceWorker.ready).then(function(r){return r.showNotification(title,opt)})
+    .catch(function(){try{new Notification(title,opt)}catch(e){}})}
+function renderNotif(){
+  var L=T[lang],box=$("nt-box"),b=$("nt-btn"),ts=$("nt-test"),st=$("nt-st"),ib=$("inst-btn"),is=$("inst-st");
+  box.hidden=!TOP;if(!TOP)return;
+  b.hidden=true;ts.hidden=true;st.textContent="";
+  if(!ntSupported())st.textContent=(IOS&&!STANDALONE)?L.ntIos:L.ntNone;
+  else if(Notification.permission==="denied")st.textContent=L.ntDenied;
+  else{var on=notifyOn&&Notification.permission==="granted";b.hidden=false;b.textContent=on?L.ntOff:L.ntOn;b.className="act"+(on?" on":"");
+    ts.hidden=!on;ts.textContent=L.ntTest;if(on)st.textContent=L.ntNote}
+  ib.hidden=!installEvt;ib.textContent=L.inst;
+  var showIos=IOS&&!STANDALONE&&ntSupported();is.hidden=!showIos;is.textContent=L.instIos}
+$("nt-btn").addEventListener("click",function(){
+  if(notifyOn&&Notification.permission==="granted"){notifyOn=false;save("nv-notify","0");renderNotif();return}
+  var done=function(p){if(p==="granted"){notifyOn=true;save("nv-notify","1")}renderNotif()};
+  try{var r=Notification.requestPermission(done);if(r&&r.then)r.then(done)}catch(e){renderNotif()}});
+$("nt-test").addEventListener("click",function(){var L=T[lang];showNote(L.title,L.testBody,"namoz-test")});
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();installEvt=e;renderNotif()});
+window.addEventListener("appinstalled",function(){installEvt=null;renderNotif()});
+$("inst-btn").addEventListener("click",function(){if(installEvt){installEvt.prompt();installEvt=null;renderNotif()}});
+
+/* ---------- Бошқарув ---------- */
+function setCity(e){cityI=parseInt(e.target.value,10)||0;save("nv-city",String(cityI));renderStatic()}
+$("city").addEventListener("change",setCity);$("city2").addEventListener("change",setCity);
+$("btn-cyr").addEventListener("click",function(){lang="cyr";save("nv-lang",lang);renderStatic()});
+$("btn-lat").addEventListener("click",function(){lang="lat";save("nv-lang",lang);renderStatic()});
+$("m-prev").addEventListener("click",function(){view.m--;if(view.m<1){view.m=12;view.y--}renderMonth()});
+$("m-next").addEventListener("click",function(){view.m++;if(view.m>12){view.m=1;view.y++}renderMonth()});
+Array.prototype.forEach.call(document.querySelectorAll(".nav button"),function(b){b.addEventListener("click",function(){showTab(b.getAttribute("data-v"))})});
+renderStatic();setInterval(function(){tick(false)},1000);
+})();
+</script>
+</body>
+</html>
