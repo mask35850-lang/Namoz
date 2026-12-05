@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="Намоз">
 <title>Намоз вақтлари</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Onest:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 /* Кутиш экрани: биринчи кадрдан кўринади, илова тайёр бўлгач сўнади */
 html{background:#2b1a4f}
@@ -196,6 +196,7 @@ tbody tr.today td:first-child{color:var(--on-plum)}
   </div>
   <div class="view" id="m-ram" hidden>
     <div class="rinfo"><h2 id="r-title"></h2><span id="r-left"></span></div>
+    <div class="stats" id="r-stats"><div><div class="lab"><span id="t-rk"></span><b id="s-rk"></b></div></div><div><div class="lab"><span id="t-rq"></span><b id="s-rq"></b></div><div class="qz"><button id="rq-m" type="button" aria-label="−1">−</button><button id="rq-p" type="button" aria-label="+1">+</button></div></div></div>
     <div class="scroll" id="r-scroll"><table><thead><tr id="r-head"></tr></thead><tbody id="r-body"></tbody></table>
       <div class="dua"><b id="t-dsah"></b><span id="dsah"></span></div>
       <div class="dua"><b id="t-dift"></b><span id="dift"></span></div>
@@ -274,8 +275,12 @@ tbody tr.today td:first-child{color:var(--on-plum)}
 .tog i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:10px;background:#fff;transition:transform .2s;box-shadow:0 1px 2px rgba(0,0,0,.25)}
 .tog[aria-pressed="true"] i{background:var(--ok)}.tog[aria-pressed="true"] i::after{transform:translateX(18px)}
 .set p{margin:0;font-size:13px;color:var(--muted)}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.filebtn{display:flex;align-items:center;justify-content:center;text-align:center;font-size:14px}
+.set textarea{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:var(--ink);font:12px/1.35 ui-monospace,Menlo,monospace;padding:8px;resize:none}
 </style>
-<div class="view set" id="v-set" hidden>
+<div class="view set sub" id="v-set" hidden>
+  <div class="subh"><button type="button" class="back" aria-label="‹"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 data-k="set"></h2></div>
   <span class="lbl" id="t-city"></span>
   <select id="city2"></select>
   <button id="loc-btn" class="act ghost" type="button" hidden></button>
@@ -293,7 +298,99 @@ tbody tr.today td:first-child{color:var(--on-plum)}
     <button id="inst-btn" class="act ghost" type="button" hidden></button>
     <p id="inst-st" hidden></p>
   </div>
+  <span class="lbl" id="t-azan"></span>
+  <button id="azan-tog" class="tog" type="button" aria-pressed="false"><span id="t-azan-on"></span><i aria-hidden="true"></i></button>
+  <div class="row2"><label class="act ghost filebtn" for="azan-file"><span id="t-azan-file"></span></label><input id="azan-file" type="file" accept="audio/*" hidden><button id="azan-test" class="act ghost" type="button"></button></div>
+  <p id="azan-st"></p>
+  <span class="lbl" id="t-bk"></span>
+  <div class="row2"><button id="bk-make" class="act ghost" type="button"></button><button id="bk-load" class="act ghost" type="button"></button></div>
+  <textarea id="bk-code" rows="3" hidden spellcheck="false" autocapitalize="off"></textarea>
+  <div class="row2" id="bk-acts" hidden><button id="bk-copy" class="act ghost" type="button"></button><button id="bk-apply" class="act" type="button"></button></div>
+  <p id="bk-st"></p>
   <p id="t-foot"></p>
+</div>
+
+<style>
+.more{overflow-y:auto}
+.mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mgrid button{min-height:76px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:6px;padding:12px;border-radius:16px;border:1px solid var(--line);background:var(--soft);cursor:pointer;text-align:left;font-weight:700;font-size:14px;line-height:1.2}
+.mgrid button svg{width:24px;height:24px;fill:none;stroke:var(--rose);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sub{overflow:hidden}
+.subh{flex:none;display:flex;align-items:center;gap:8px}
+.subh h2{font-size:18px;flex:1;min-width:0}
+.back{width:40px;height:40px;flex:none;border-radius:12px;border:1px solid var(--line);background:var(--soft);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.back svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.sc{flex:1 1 0;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:8px;padding-bottom:6px}
+.card{padding:10px 12px;border-radius:14px;background:var(--soft);display:flex;flex-direction:column;gap:4px}
+.card h3{font-size:15px}
+.card .tr{font-size:15px;line-height:1.5}
+.card .mn{font-size:13px;color:var(--muted);line-height:1.45}
+.card .src{font-size:11px;color:var(--muted)}
+.ar{font-family:"Amiri","Geeza Pro","Noto Naskh Arabic",serif;font-size:24px;line-height:2;direction:rtl;text-align:right}
+.cnt{align-self:flex-start;font-size:12px;font-weight:700;color:var(--on-rose);background:var(--rose);padding:2px 9px;border-radius:9px}
+.rk{width:100%;border-collapse:separate;border-spacing:0 4px;font-size:14px}
+.rk td{padding:6px 8px;background:var(--soft);text-align:left;white-space:normal}
+.rk td:first-child{border-radius:10px 0 0 10px;font-weight:700;color:var(--ink);width:30%}
+.rk td:last-child{border-radius:0 10px 10px 0}
+.pill{display:inline-block;margin:2px 3px 2px 0;padding:2px 8px;border-radius:9px;font-size:12px;font-weight:700;border:1px solid var(--line);background:var(--sheet)}
+.pill.f{background:var(--plum);color:var(--on-plum);border-color:var(--plum)}
+.pill.v{background:var(--rose);color:var(--on-rose);border-color:var(--rose)}
+.pill.o{color:var(--muted);font-weight:500}
+.steps{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;counter-reset:st}
+.steps li{counter-increment:st;display:flex;gap:10px;padding:10px 12px;border-radius:14px;background:var(--soft);font-size:14px;line-height:1.45}
+.steps li::before{content:counter(st);flex:none;width:24px;height:24px;border-radius:12px;background:var(--plum);color:var(--on-plum);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block}
+.sec{font-size:13px;font-weight:700;color:var(--muted);margin:6px 2px 0}
+.slist{display:flex;flex-direction:column;gap:6px}
+.slist button{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 12px;border-radius:14px;border:0;background:var(--soft);cursor:pointer;text-align:left}
+.slist button b{flex:1}.slist button span{font-size:12px;color:var(--muted)}
+.slist button i{font-style:normal;width:30px;height:30px;flex:none;border-radius:15px;background:var(--plum);color:var(--on-plum);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.ngrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.ngrid div{padding:8px 10px;border-radius:12px;background:var(--soft);display:flex;flex-direction:column;gap:1px}
+.ngrid .ar{font-size:22px;line-height:1.5}
+.ngrid b{font-size:13px}.ngrid span{font-size:12px;color:var(--muted);line-height:1.3}
+.ngrid i{font-style:normal;font-size:11px;color:var(--rose);font-weight:700}
+.zf{display:flex;flex-direction:column;gap:6px}
+.zf label{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px}
+.zf input,.zf select{width:52%;min-height:42px;padding:0 10px;border:1px solid var(--line);border-radius:12px;background:var(--sheet);color:var(--ink);font:inherit;font-size:16px;text-align:right}
+.zres{padding:12px;border-radius:14px;background:var(--plum);color:var(--on-plum);display:flex;flex-direction:column;gap:2px}
+.zres b{font-size:24px}.zres span{font-size:13px;opacity:.9}
+.bars{display:flex;flex-direction:column;gap:8px}
+.bars div{display:grid;grid-template-columns:76px 1fr 44px;align-items:center;gap:8px;font-size:13px}
+.bars u{display:block;height:12px;border-radius:6px;background:var(--line);overflow:hidden;text-decoration:none}
+.bars u s{display:block;height:100%;background:var(--ok)}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.big div{padding:10px;border-radius:14px;background:var(--soft);display:flex;flex-direction:column}
+.big b{font-size:22px}.big span{font-size:11px;color:var(--muted)}
+.ld{font-size:13px;color:var(--muted);padding:8px 2px}
+</style>
+<div class="view more" id="v-more" hidden>
+  <div class="mgrid" id="mgrid"></div>
+</div>
+<div class="view sub" id="v-learn" hidden>
+  <div class="subh"><button type="button" class="back" aria-label="‹"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 data-k="learn"></h2></div>
+  <div class="sc" id="learn-sc"></div>
+</div>
+<div class="view sub" id="v-suras" hidden>
+  <div class="subh"><button type="button" class="back" id="sura-back" aria-label="‹"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="sura-h" data-k="suras"></h2></div>
+  <div class="sc" id="suras-sc"></div>
+</div>
+<div class="view sub" id="v-azkar" hidden>
+  <div class="subh"><button type="button" class="back" aria-label="‹"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 data-k="azkar"></h2></div>
+  <div class="seg" id="az-seg"><button type="button" data-a="m"></button><button type="button" data-a="e"></button></div>
+  <div class="sc" id="azkar-sc"></div>
+</div>
+<div class="view sub" id="v-names" hidden>
+  <div class="subh"><button type="button" class="back" aria-label="‹"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 data-k="n99"></h2></div>
+  <div class="sc"><div class="ngrid" id="names-g"></div></div>
+</div>
+<div class="view sub" id="v-zakat" hidden>
+  <div class="subh"><button type="button" class="back" aria-label="‹"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 data-k="zakat"></h2></div>
+  <div class="sc" id="zakat-sc"></div>
+</div>
+<div class="view sub" id="v-stats" hidden>
+  <div class="subh"><button type="button" class="back" aria-label="‹"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 data-k="stats"></h2></div>
+  <div class="sc" id="stats-sc"></div>
 </div>
 
 <style>
@@ -307,12 +404,13 @@ tbody tr.today td:first-child{color:var(--on-plum)}
   <button type="button" data-v="month" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span></span></button>
   <button type="button" data-v="tasbeh" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.5" r="1.6"/><circle cx="17.3" cy="6.7" r="1.6"/><circle cx="19.5" cy="12" r="1.6"/><circle cx="17.3" cy="17.3" r="1.6"/><circle cx="6.7" cy="6.7" r="1.6"/><circle cx="4.5" cy="12" r="1.6"/><circle cx="6.7" cy="17.3" r="1.6"/><path d="M12 18v4M10.5 21h3"/></svg><span></span></button>
   <button type="button" data-v="qibla" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span></span></button>
-  <button type="button" data-v="set" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg><span></span></button>
+  <button type="button" data-v="more" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg><span></span></button>
 </nav>
 </section>
 
 </main>
 <script src="core.js"></script>
+<script src="content.js"></script>
 <script>
 (function(){
 "use strict";
@@ -355,7 +453,7 @@ var TARGETS=[33,99,100,0];
 var T={
  cyr:{title:"Намоз вақтлари",city:"Шаҳар",lang:"Тил",gacha:"{p}гача қолди",enters:"{p} {t} да киради",now:"ҳозир",next:"кейинги",
   names:{fajr:"Бомдод",sun:"Қуёш",dhuhr:"Пешин",asr:"Аср",magh:"Шом",isha:"Хуфтон"},day:"Кун",date:"Сана",
-  nav:["Вақтлар","Жадвал","Тасбеҳ","Қибла","Созлама"],
+  nav:["Вақтлар","Жадвал","Тасбеҳ","Қибла","Яна"],
   months:["январь","февраль","март","апрель","май","июнь","июль","август","сентябрь","октябрь","ноябрь","декабрь"],
   wd:["якшанба","душанба","сешанба","чоршанба","пайшанба","жума","шанба"],wds:["Як","Ду","Се","Чо","Па","Жу","Ша"],
   hm:["Муҳаррам","Сафар","Рабиул аввал","Рабиул охир","Жумодул аввал","Жумодул охир","Ражаб","Шаъбон","Рамазон","Шаввол","Зулқаъда","Зулҳижжа"],
@@ -387,7 +485,7 @@ var T={
   foot:"Вақтлар Ўзбекистон мусулмонлари идораси тақвимига мосланган (аср ҳанафий мазҳаби бўйича). Баъзи кунларда 1 дақиқа фарқ бўлиши мумкин."},
  lat:{title:"Namoz vaqtlari",city:"Shahar",lang:"Til",gacha:"{p}gacha qoldi",enters:"{p} {t} da kiradi",now:"hozir",next:"keyingi",
   names:{fajr:"Bomdod",sun:"Quyosh",dhuhr:"Peshin",asr:"Asr",magh:"Shom",isha:"Xufton"},day:"Kun",date:"Sana",
-  nav:["Vaqtlar","Jadval","Tasbeh","Qibla","Sozlama"],
+  nav:["Vaqtlar","Jadval","Tasbeh","Qibla","Yana"],
   months:["yanvar","fevral","mart","aprel","may","iyun","iyul","avgust","sentabr","oktabr","noyabr","dekabr"],
   wd:["yakshanba","dushanba","seshanba","chorshanba","payshanba","juma","shanba"],wds:["Ya","Du","Se","Ch","Pa","Ju","Sh"],
   hm:["Muharram","Safar","Rabiul avval","Rabiul oxir","Jumodul avval","Jumodul oxir","Rajab","Sha’bon","Ramazon","Shavvol","Zulqa’da","Zulhijja"],
@@ -419,7 +517,7 @@ var T={
   foot:"Vaqtlar O‘zbekiston musulmonlari idorasi taqvimiga moslangan (asr hanafiy mazhabi bo‘yicha). Ba’zi kunlarda 1 daqiqa farq bo‘lishi mumkin."},
  ru:{title:"Время намаза",city:"Город",lang:"Язык",gacha:"До {p} осталось",enters:"{p} в {t}",now:"сейчас",next:"следующий",
   names:{fajr:"Фаджр",sun:"Восход",dhuhr:"Зухр",asr:"Аср",magh:"Магриб",isha:"Иша"},day:"День",date:"Дата",
-  nav:["Время","Таблица","Тасбих","Кибла","Настройки"],
+  nav:["Время","Таблица","Тасбих","Кибла","Ещё"],
   months:["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"],
   mnom:["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"],
   wd:["воскресенье","понедельник","вторник","среда","четверг","пятница","суббота"],wds:["Вс","Пн","Вт","Ср","Чт","Пт","Сб"],
@@ -500,11 +598,17 @@ function renderStatic(){
   var q=Math.atan2(Math.sin(dl),Math.cos(c[5]*D)*Math.tan(k[0]*D)-Math.sin(c[5]*D)*Math.cos(dl))/D;q=(q+360)%360;
   $("q-deg").textContent=Math.round(q)+"°";
   $("q-arrow").setAttribute("transform","rotate("+q.toFixed(1)+" 100 100)");qiblaDeg=q;
-  $("t-notif").textContent=L.notif;drawCompass();renderNotif();renderTasbeh();
+  $("t-notif").textContent=L.notif;drawCompass();renderNotif();renderTasbeh();renderMore();renderAzan();
+  $("t-rk").textContent=L.rk2;$("t-rq").textContent=L.rq;$("s-rq").textContent=qruza;
+  if(SUBS.indexOf(tab)>=0&&tab!=="set")showTab(tab);
   renderMonth();renderRam();renderEvents();tick(true)}
-function showTab(t){tab=t;["times","month","tasbeh","qibla","set"].forEach(function(x){$("v-"+x).hidden=x!==t});
+var SUBS=["learn","suras","azkar","names","zakat","stats","set"];
+function showTab(t){tab=t;["times","month","tasbeh","qibla","more"].concat(SUBS).forEach(function(x){$("v-"+x).hidden=x!==t});
   if(t==="month")showSub(msub);
-  Array.prototype.forEach.call(document.querySelectorAll(".nav button"),function(b){b.setAttribute("aria-pressed",b.getAttribute("data-v")===t)})}
+  if(t==="learn")renderLearn();if(t==="suras")renderSuras();if(t==="azkar")renderAzkar();if(t==="names")renderNames();if(t==="zakat")renderZakat();if(t==="stats")renderStats();
+  var nv=SUBS.indexOf(t)>=0?"more":t;
+  Array.prototype.forEach.call(document.querySelectorAll(".nav button"),function(b){b.setAttribute("aria-pressed",b.getAttribute("data-v")===nv)})}
+Array.prototype.forEach.call(document.querySelectorAll(".subh .back"),function(b){b.addEventListener("click",function(){showTab("more")})});
 function showSub(s){msub=s;["month","ram","ev"].forEach(function(x){$("m-"+x).hidden=x!==s});
   Array.prototype.forEach.call(document.querySelectorAll("#mseg button"),function(b){b.setAttribute("aria-pressed",b.getAttribute("data-m")===s)});
   var tr=document.querySelector("#m-"+s+" tr.today");if(tr){var sc=tr.closest(".scroll");sc.scrollTop=Math.max(0,tr.offsetTop-sc.clientHeight/2)}}
@@ -534,7 +638,7 @@ function tick(force){
   var cur=null;
   if(nowMin>=t.isha)cur="isha";else if(nowMin>=t.magh)cur="magh";else if(nowMin>=t.asr)cur="asr";else if(nowMin>=t.dhuhr)cur="dhuhr";
   else if(nowMin>=t.fajr&&nowMin<t.sun)cur="fajr";else if(nowMin<t.fajr)cur="isha";
-  if(minNow!==lastMin){lastMin=minNow;setSky(phaseOf(t,nowMin));
+  if(minNow!==lastMin){lastMin=minNow;setSky(phaseOf(t,nowMin));azanTick(n,t);
     if(notifyOn&&!pushOn){var nt=C.makeNote(settingsObj(),Date.now(),0);if(nt){var id=dkey(n)+"-"+nt.tag;if(load("nv-lastnote","")!==id){save("nv-lastnote",id);showNote(nt.title,nt.body,nt.tag)}}}}
   var left=Math.max(0,Math.round(nextMin*60-n.sec));
   $("n-left").textContent=pad(Math.floor(left/3600))+":"+pad(Math.floor(left%3600/60))+":"+pad(left%60);
@@ -589,14 +693,19 @@ function findRamadan(){var n=nowTk();var first=null,last=null,hy=0;
   return first===null?null:{start:first,end:last,y:hy}}
 function renderRam(){
   var L=T[lang],n=nowTk(),r=findRamadan(),b=$("r-body"),hd=$("r-head");b.innerHTML="";hd.innerHTML="";
-  if(!r){$("r-title").textContent=L.mseg[1];$("r-left").textContent=L.noHijri;return}
-  $("r-title").textContent=fill(L.ramT,{y:r.y});
+  if(!r){$("r-title").textContent=L.mseg[1];$("r-left").textContent=L.noHijri;$("r-stats").hidden=true;return}
+  $("r-title").textContent=fill(L.ramT,{y:r.y});$("r-stats").hidden=r.start>0;
   $("r-left").textContent=r.start>0?fill(L.ramIn,{n:r.start}):r.start===0?L.ramToday:fill(L.ramNow,{n:1-r.start});
-  [L.day,L.date,L.sahar,L.iftar].forEach(function(x){var th=document.createElement("th");th.textContent=x;hd.appendChild(th)});
-  for(var i=r.start;i<=r.end;i++){var dd=addDay(n.y,n.m,n.d,i),t=times(dd),tr=document.createElement("tr");
-    if(i===0)tr.className="today";else if(dd.wd===5)tr.className="fri";
+  [L.day,L.date,L.sahar,L.iftar,L.fast].forEach(function(x){var th=document.createElement("th");th.textContent=x;hd.appendChild(th)});
+  var kept=0;
+  for(var i=r.start;i<=r.end;i++){(function(i){var dd=addDay(n.y,n.m,n.d,i),t=times(dd),tr=document.createElement("tr"),k=dkey(dd);
+    if(i===0)tr.className="today";else if(dd.wd===5)tr.className="fri";if(ruza[k])kept++;
     [String(i-r.start+1),dd.d+" "+L.months[dd.m-1].slice(0,3)+".",hm(t.fajr),hm(t.magh)].forEach(function(x){var td=document.createElement("td");td.textContent=x;tr.appendChild(td)});
-    b.appendChild(tr)}}
+    var td=document.createElement("td");if(i<=0){var cb=document.createElement("button");cb.type="button";cb.className="chk";cb.style.cssText="width:34px;height:30px;margin:0 auto;color:inherit";cb.innerHTML="<span></span>";
+      cb.setAttribute("aria-pressed",!!ruza[k]);cb.setAttribute("aria-label",L.fast+" "+(i-r.start+1));
+      cb.addEventListener("click",function(){if(ruza[k])delete ruza[k];else ruza[k]=1;saveJ("nv-ruza",ruza);renderRam()});td.appendChild(cb)}
+    tr.appendChild(td);b.appendChild(tr)})(i)}
+  $("s-rk").textContent=kept+" / "+(r.end-r.start+1);$("s-rq").textContent=qruza}
 
 /* ---------- Муборак кунлар ---------- */
 function renderEvents(){
@@ -739,6 +848,218 @@ function stopPush(){
     if(!sub)return;var ep=sub.endpoint;
     if(PUSH_URL)fetch(PUSH_URL+"/unsubscribe",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({endpoint:ep})}).catch(function(){});
     return sub.unsubscribe()}).catch(function(){})}
+
+/* ---------- «Яна» бўлими ---------- */
+var CT=window.NamozContent;
+var T2={
+ cyr:{more:"Яна",learn:"Намоз ўрганиш",suras:"Қисқа суралар",azkar:"Тонг-кеч зикрлари",n99:"Аллоҳнинг 99 исми",zakat:"Закот ҳисоби",stats:"Статистика",set:"Созлама",share:"Улашиш",
+  rkT:"Ракатлар сони",juma:"Жума",rk:{s:"суннат",f:"фарз",v:"витр",o:"суннат (ихтиёрий)"},stepsT:"Намоз ўқиш тартиби",textsT:"Намозда ўқиладиган дуолар",
+  srcLearn:"Манба: islom.uz «Намоз ўқиш тартиби». Ҳанафий мазҳаби бўйича. Саволлар бўлса, маҳалла имомига мурожаат қилинг.",
+  loading:"Юкланяпти…",offline:"Арабча матн интернетга уланганда юкланади ва кейин интернетсиз ҳам кўринади.",arSrc:"Арабча матн: api.alquran.cloud (Усмоний расм).",
+  meaning:"Мазмуни",azM:"Тонгда",azE:"Кечқурун",times:"{n} марта",azNote:"Тонг зикрлари Бомдоддан қуёш чиққунча, кеч зикрлари Асрдан Шомгача айтилади.",
+  zTot:"Жами мол-мулк",zNis:"Нисоб ({y})",zOk:"Нисобга етди: закот берилади",zNo:"Нисобга етмади: закот фарз эмас",zAmt:"Закот (2,5%)",
+  zF:[["cash","Нақд пул"],["bank","Банк ва картадаги пул"],["gold","Олтин ва кумуш (қиймати)"],["trade","Савдо моли (қиймати)"],["lent","Қайтиши аниқ бўлган қарзлар"],["debt","Сизнинг қарзингиз (айирилади)"]],
+  zNote:"Нисоб 85 грамм 585 пробали олтин қиймати. 2026 йил учун Ўзбекистон мусулмонлари идораси Фатво маркази белгилаган. Мол нисобга етган кундан бир йил ўтгач закот фарз бўлади. Аниқ ҳолатингиз бўйича имомдан сўранг.",
+  fitrT:"Фитр садақаси",fitrN:"Оила аъзолари сони",fitrK:"Нимадан",fitrS:"Жами фитр",stDays:"Охирги 30 кун",stFull:"Тўлиқ кунлар",stStreak:"Кетма-кет",stPct:"Ўқилган",stNone:"Ҳали белгиланган намоз йўқ. «Вақтлар» бўлимида ўқилган намозларни белгиланг.",
+  rk2:"Тутилган рўза",rq:"Қазо рўза",fast:"Рўза",
+  azan:"Азон овози",azanOn:"Вақт кирганда азон ўқилсин (илова очиқ бўлса)",azanFile:"Овоз файлини танлаш",azanTest:"Эшитиб кўриш",azanNo:"Овоз файли танланмаган.",azanOk:"Файл: {f}",azanNote:"Илова ёпиқ бўлса, уведомление телефоннинг оддий овози билан келади.",
+  bk:"Маълумотлар нусхаси",bkMake:"Нусха олиш",bkLoad:"Нусхани тиклаш",bkCopy:"Нусхалаш",bkApply:"Тиклаш",bkMade:"Шу кодни сақлаб қўйинг ёки янги телефонга юборинг.",bkPaste:"Кодни шу ерга қўйиб, «Тиклаш»ни босинг.",bkDone:"Маълумотлар тикланди.",bkBad:"Код нотўғри.",bkCopied:"Нусхаланди.",
+  shareT:"Намоз вақтлари иловаси",shareTx:"Намоз вақтлари, қибла, тасбеҳ ва эслатмалар:",shareCopied:"Ҳавола нусхаланди: {u}"},
+ lat:{more:"Yana",learn:"Namoz o‘rganish",suras:"Qisqa suralar",azkar:"Tong-kech zikrlari",n99:"Allohning 99 ismi",zakat:"Zakot hisobi",stats:"Statistika",set:"Sozlama",share:"Ulashish",
+  rkT:"Rakatlar soni",juma:"Juma",rk:{s:"sunnat",f:"farz",v:"vitr",o:"sunnat (ixtiyoriy)"},stepsT:"Namoz o‘qish tartibi",textsT:"Namozda o‘qiladigan duolar",
+  srcLearn:"Manba: islom.uz «Namoz o‘qish tartibi». Hanafiy mazhabi bo‘yicha. Savollar bo‘lsa, mahalla imomiga murojaat qiling.",
+  loading:"Yuklanyapti…",offline:"Arabcha matn internetga ulanganda yuklanadi va keyin internetsiz ham ko‘rinadi.",arSrc:"Arabcha matn: api.alquran.cloud (Usmoniy rasm).",
+  meaning:"Mazmuni",azM:"Tongda",azE:"Kechqurun",times:"{n} marta",azNote:"Tong zikrlari Bomdoddan quyosh chiqquncha, kech zikrlari Asrdan Shomgacha aytiladi.",
+  zTot:"Jami mol-mulk",zNis:"Nisob ({y})",zOk:"Nisobga yetdi: zakot beriladi",zNo:"Nisobga yetmadi: zakot farz emas",zAmt:"Zakot (2,5%)",
+  zF:[["cash","Naqd pul"],["bank","Bank va kartadagi pul"],["gold","Oltin va kumush (qiymati)"],["trade","Savdo moli (qiymati)"],["lent","Qaytishi aniq bo‘lgan qarzlar"],["debt","Sizning qarzingiz (ayiriladi)"]],
+  zNote:"Nisob 85 gramm 585 probali oltin qiymati. 2026-yil uchun O‘zbekiston musulmonlari idorasi Fatvo markazi belgilagan. Mol nisobga yetgan kundan bir yil o‘tgach zakot farz bo‘ladi. Aniq holatingiz bo‘yicha imomdan so‘rang.",
+  fitrT:"Fitr sadaqasi",fitrN:"Oila a’zolari soni",fitrK:"Nimadan",fitrS:"Jami fitr",stDays:"Oxirgi 30 kun",stFull:"To‘liq kunlar",stStreak:"Ketma-ket",stPct:"O‘qilgan",stNone:"Hali belgilangan namoz yo‘q. «Vaqtlar» bo‘limida o‘qilgan namozlarni belgilang.",
+  rk2:"Tutilgan ro‘za",rq:"Qazo ro‘za",fast:"Ro‘za",
+  azan:"Azon ovozi",azanOn:"Vaqt kirganda azon o‘qilsin (ilova ochiq bo‘lsa)",azanFile:"Ovoz faylini tanlash",azanTest:"Eshitib ko‘rish",azanNo:"Ovoz fayli tanlanmagan.",azanOk:"Fayl: {f}",azanNote:"Ilova yopiq bo‘lsa, bildirishnoma telefonning oddiy ovozi bilan keladi.",
+  bk:"Ma’lumotlar nusxasi",bkMake:"Nusxa olish",bkLoad:"Nusxani tiklash",bkCopy:"Nusxalash",bkApply:"Tiklash",bkMade:"Shu kodni saqlab qo‘ying yoki yangi telefonga yuboring.",bkPaste:"Kodni shu yerga qo‘yib, «Tiklash»ni bosing.",bkDone:"Ma’lumotlar tiklandi.",bkBad:"Kod noto‘g‘ri.",bkCopied:"Nusxalandi.",
+  shareT:"Namoz vaqtlari ilovasi",shareTx:"Namoz vaqtlari, qibla, tasbeh va eslatmalar:",shareCopied:"Havola nusxalandi: {u}"},
+ ru:{more:"Ещё",learn:"Как совершать намаз",suras:"Короткие суры",azkar:"Утренние и вечерние азкары",n99:"99 имён Аллаха",zakat:"Расчёт закята",stats:"Статистика",set:"Настройки",share:"Поделиться",
+  rkT:"Количество ракаатов",juma:"Джума",rk:{s:"сунна",f:"фарз",v:"витр",o:"сунна (желательно)"},stepsT:"Порядок намаза",textsT:"Что читается в намазе",
+  srcLearn:"Источник: islom.uz «Порядок совершения намаза». По ханафитскому мазхабу. С вопросами обращайтесь к имаму мечети.",
+  loading:"Загрузка…",offline:"Арабский текст загрузится при подключении к интернету и потом будет доступен без него.",arSrc:"Арабский текст: api.alquran.cloud (османский шрифт).",
+  meaning:"Смысл",azM:"Утром",azE:"Вечером",times:"{n} раз",azNote:"Утренние азкары читают от Фаджра до восхода, вечерние — от Асра до Магриба.",
+  zTot:"Всё имущество",zNis:"Нисаб ({y})",zOk:"Нисаб достигнут: закят обязателен",zNo:"Нисаб не достигнут: закят не обязателен",zAmt:"Закят (2,5%)",
+  zF:[["cash","Наличные"],["bank","Деньги в банке и на картах"],["gold","Золото и серебро (стоимость)"],["trade","Товар для торговли (стоимость)"],["lent","Долги, которые точно вернут"],["debt","Ваши долги (вычитаются)"]],
+  zNote:"Нисаб — стоимость 85 г золота 585 пробы. На 2026 год установлен Фетва-центром Управления мусульман Узбекистана. Закят обязателен, когда с момента достижения нисаба прошёл год. По своей ситуации уточните у имама.",
+  fitrT:"Закят аль-фитр",fitrN:"Членов семьи",fitrK:"Из чего",fitrS:"Всего фитр",stDays:"Последние 30 дней",stFull:"Полных дней",stStreak:"Подряд",stPct:"Прочитано",stNone:"Пока нет отмеченных намазов. Отмечайте прочитанные намазы в разделе «Время».",
+  rk2:"Держал пост",rq:"Пропущенные посты",fast:"Пост",
+  azan:"Звук азана",azanOn:"Играть азан в начале намаза (когда приложение открыто)",azanFile:"Выбрать аудиофайл",azanTest:"Прослушать",azanNo:"Аудиофайл не выбран.",azanOk:"Файл: {f}",azanNote:"Если приложение закрыто, уведомление придёт со стандартным звуком.",
+  bk:"Резервная копия",bkMake:"Создать копию",bkLoad:"Восстановить",bkCopy:"Копировать",bkApply:"Восстановить",bkMade:"Сохраните этот код или отправьте на новый телефон.",bkPaste:"Вставьте код сюда и нажмите «Восстановить».",bkDone:"Данные восстановлены.",bkBad:"Неверный код.",bkCopied:"Скопировано.",
+  shareT:"Приложение «Время намаза»",shareTx:"Время намаза, кибла, тасбих и напоминания:",shareCopied:"Ссылка скопирована: {u}"}};
+for(var lk in T2)for(var kk in T2[lk])T[lk][kk]=T2[lk][kk];
+
+/* Ўзбек лотин → кирилл */
+function toCyr(s){var out="",i=0,low,n=s.length;
+  var M={a:"а",b:"б",d:"д",e:"е",f:"ф",g:"г",h:"ҳ",i:"и",j:"ж",k:"к",l:"л",m:"м",n:"н",o:"о",p:"п",q:"қ",r:"р",s:"с",t:"т",u:"у",v:"в",x:"х",y:"й",z:"з",c:"с",w:"в"};
+  function up(c,ref){return ref===ref.toUpperCase()&&ref!==ref.toLowerCase()?c.toUpperCase():c}
+  function isL(c){return !!c&&/[A-Za-z‘ʻ]/.test(c)}
+  while(i<n){var c=s[i],c2=s[i+1]||"",lc=c.toLowerCase(),prev=s[i-1];
+    if((lc==="o"||lc==="g")&&(c2==="‘"||c2==="ʻ"||c2==="`")){out+=up(lc==="o"?"ў":"ғ",c);i+=2;continue}
+    if(lc==="s"&&c2.toLowerCase()==="h"){out+=up("ш",c);i+=2;continue}
+    if(lc==="c"&&c2.toLowerCase()==="h"){out+=up("ч",c);i+=2;continue}
+    if(lc==="y"&&"aoue".indexOf(c2.toLowerCase())>=0&&c2){var m={a:"я",o:"ё",u:"ю",e:"е"}[c2.toLowerCase()];out+=up(m,c);i+=2;continue}
+    if(lc==="e"&&!isL(prev)){out+=up("э",c);i++;continue}
+    if(c==="'"||c==="’"){out+=isL(prev)?"ъ":"";i++;continue}
+    if(M[lc]){out+=up(M[lc],c);i++;continue}
+    out+=c;i++}
+  return out}
+function tx(lat){return lang==="lat"?lat.replace(/'/g,"’"):toCyr(lat)}
+function mn(uz,ru){return lang==="ru"?ru:tx(uz)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+var MORE=[["learn",'<path d="M4 19V6a2 2 0 0 1 2-2h12v15H6a2 2 0 0 0-2 2zM4 19a2 2 0 0 0 2 2h12"/><path d="M9 8h6M9 11h4"/>'],
+ ["suras",'<path d="M3 7l9-3 9 3v11l-9 3-9-3z"/><path d="M12 4v17"/>'],
+ ["azkar",'<path d="M12 3a6 6 0 0 0 0 12 5 5 0 0 1 0-12z"/><path d="M17 4l.6 1.6L19 6l-1.4.4L17 8l-.6-1.6L15 6l1.4-.4z"/><path d="M5 20h14"/>'],
+ ["names",'<path d="M12 3l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 15.4 7.2 17.9l.9-5.4L4.2 8.7l5.4-.8z"/>'],
+ ["zakat",'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>'],
+ ["stats",'<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>'],
+ ["set",'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>'],
+ ["share",'<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/>']];
+function renderMore(){var L=T[lang],g=$("mgrid");g.innerHTML="";
+  MORE.forEach(function(m){var b=document.createElement("button");b.type="button";b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+m[1]+'</svg><span></span>';b.lastChild.textContent=L[m[0]==="names"?"n99":m[0]];
+    b.addEventListener("click",function(){if(m[0]==="share")doShare();else showTab(m[0])});g.appendChild(b)});
+  Array.prototype.forEach.call(document.querySelectorAll(".subh h2[data-k]"),function(h){if(h.id!=="sura-h"||!curSura)h.textContent=L[h.getAttribute("data-k")]})}
+
+/* Намоз ўрганиш */
+function renderLearn(){var L=T[lang],sc=$("learn-sc"),h="";
+  h+='<div class="sec">'+esc(L.rkT)+'</div><table class="rk"><tbody>';
+  CT.RAKAT.forEach(function(r){var nm=r[0]==="juma"?L.juma:L.names[r[0]];h+="<tr><td>"+esc(nm)+"</td><td>";
+    r[1].forEach(function(p){h+='<span class="pill '+p[0]+'">'+p[1]+" "+esc(L.rk[p[0]])+"</span>"});h+="</td></tr>"});
+  h+='</tbody></table><div class="sec">'+esc(L.stepsT)+'</div><ol class="steps">';
+  var st=lang==="ru"?CT.STEPS.ru:CT.STEPS.uz;
+  st.forEach(function(s){h+="<li><div><b>"+esc(lang==="ru"?s[0]:tx(s[0]))+"</b>"+esc(lang==="ru"?s[1]:tx(s[1]))+"</div></li>"});
+  h+='</ol><div class="sec">'+esc(L.textsT)+'</div>';
+  CT.TEXTS.forEach(function(t){h+='<div class="card"><h3>'+esc(tx(t[0]))+'</h3><div class="tr">'+esc(tx(t[1]))+'</div><div class="mn">'+esc(mn(t[2],t[3]))+'</div></div>'});
+  h+='<p class="ld">'+esc(L.srcLearn)+'</p>';sc.innerHTML=h}
+
+/* Қуръон матни (арабча) — api.alquran.cloud, телефонда сақланади */
+function getAyahs(key){var ck="nv-q-"+key,c=loadJ(ck,null);if(c)return Promise.resolve(c);
+  var url=key==="kursi"?"https://api.alquran.cloud/v1/ayah/2:255/quran-uthmani":"https://api.alquran.cloud/v1/surah/"+key+"/quran-uthmani";
+  return fetch(url).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(j){
+    var a=key==="kursi"?[j.data.text]:j.data.ayahs.map(function(x){return x.text});
+    if(key!=="kursi"&&key!==1&&a.length){var tk=a[0].split(" ");if(tk.length>4&&tk[0].charAt(0)==="ب"&&tk[0].length<=8)a[0]=tk.slice(4).join(" ")}
+    saveJ(ck,a);return a})}
+function arBlock(key,el){var L=T[lang];el.textContent=L.loading;
+  getAyahs(key).then(function(a){el.innerHTML="";a.forEach(function(t,i){var sp=document.createElement("span");sp.textContent=t+" ﴿"+(key==="kursi"?"٢٥٥":String(i+1).replace(/\d/g,function(d){return"٠١٢٣٤٥٦٧٨٩"[d]}))+"﴾ ";el.appendChild(sp)})})
+   .catch(function(){el.classList.remove("ar");el.className="ld";el.textContent=L.offline})}
+var curSura=null;
+function renderSuras(){var L=T[lang],sc=$("suras-sc");sc.innerHTML="";sc.scrollTop=0;
+  if(curSura===null){$("sura-h").textContent=L.suras;
+    var list=document.createElement("div");list.className="slist";
+    var items=[["kursi",tx(CT.KURSI[0]),"2:255"]].concat(CT.SURAS.map(function(s){return[s[0],tx(s[1]),String(s[0])]}));
+    items.forEach(function(it){var b=document.createElement("button");b.type="button";b.innerHTML="<i></i><b></b><span></span>";
+      b.querySelector("i").textContent=it[0]==="kursi"?"★":it[0];b.querySelector("b").textContent=it[1];b.querySelector("span").textContent=it[2];
+      b.addEventListener("click",function(){curSura=it[0];renderSuras()});list.appendChild(b)});
+    sc.appendChild(list);return}
+  var s=curSura==="kursi"?[null,CT.KURSI[0],CT.KURSI[1],CT.KURSI[2],CT.KURSI[3]]:CT.SURAS.filter(function(x){return x[0]===curSura})[0];
+  $("sura-h").textContent=tx(s[1]);
+  var c1=document.createElement("div");c1.className="card";
+  if(curSura!==1&&curSura!=="kursi"){var bs=document.createElement("div");bs.className="ar";bs.style.textAlign="center";bs.textContent="بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ";c1.appendChild(bs)}
+  var ar=document.createElement("div");ar.className="ar";c1.appendChild(ar);sc.appendChild(c1);arBlock(curSura,ar);
+  var c2=document.createElement("div");c2.className="card";c2.innerHTML='<div class="tr"></div>';c2.firstChild.textContent=tx(s[2]);sc.appendChild(c2);
+  var c3=document.createElement("div");c3.className="card";c3.innerHTML='<h3></h3><div class="mn"></div>';c3.firstChild.textContent=L.meaning;c3.lastChild.textContent=mn(s[3],s[4]);sc.appendChild(c3);
+  var p=document.createElement("p");p.className="ld";p.textContent=L.arSrc;sc.appendChild(p)}
+$("sura-back").addEventListener("click",function(e){if(curSura!==null){e.stopImmediatePropagation();curSura=null;renderSuras()}},true);
+
+/* Зикрлар */
+var azSel=(function(){var n=nowTk();return n.sec<13*3600?"m":"e"})();
+function renderAzkar(){var L=T[lang],sc=$("azkar-sc");sc.innerHTML="";
+  Array.prototype.forEach.call(document.querySelectorAll("#az-seg button"),function(b){var a=b.getAttribute("data-a");b.textContent=a==="m"?L.azM:L.azE;b.setAttribute("aria-pressed",a===azSel)});
+  CT.AZKAR.forEach(function(z){if(z[0]!=="b"&&z[0]!==azSel)return;var c=document.createElement("div");c.className="card";
+    var cnt=document.createElement("span");cnt.className="cnt";cnt.textContent=fill(L.times,{n:z[1]});c.appendChild(cnt);
+    if(z[2]==="@kursi"){var h=document.createElement("h3");h.textContent=tx(CT.KURSI[0]);c.appendChild(h);var ar=document.createElement("div");ar.className="ar";c.appendChild(ar);arBlock("kursi",ar);
+      var t=document.createElement("div");t.className="tr";t.textContent=tx(CT.KURSI[1]);c.appendChild(t)}
+    else if(z[2].charAt(0)==="@"){var h2=document.createElement("h3");h2.textContent=z[2].slice(1).split(",").map(function(n){return tx(CT.SURAS.filter(function(x){return x[0]===+n})[0][1])}).join(", ");c.appendChild(h2);
+      var m0=document.createElement("div");m0.className="mn";m0.textContent=mn(z[3],z[4]);c.appendChild(m0)}
+    else{var t2=document.createElement("div");t2.className="tr";t2.textContent=tx(z[2]);c.appendChild(t2);var m=document.createElement("div");m.className="mn";m.textContent=mn(z[3],z[4]);c.appendChild(m)}
+    var src=document.createElement("div");src.className="src";src.textContent=tx(z[5]);c.appendChild(src);sc.appendChild(c)});
+  var p=document.createElement("p");p.className="ld";p.textContent=L.azNote;sc.appendChild(p)}
+Array.prototype.forEach.call(document.querySelectorAll("#az-seg button"),function(b){b.addEventListener("click",function(){azSel=b.getAttribute("data-a");renderAzkar()})});
+
+/* 99 исм */
+function renderNames(){var g=$("names-g"),h="";
+  CT.NAMES.forEach(function(x,i){h+='<div><i>'+(i+1)+'</i><span class="ar">'+esc(x[0])+'</span><b>'+esc(tx(x[1]))+'</b><span>'+esc(mn(x[2],x[3]))+'</span></div>'});g.innerHTML=h}
+
+/* Закот */
+var zk=loadJ("nv-zakat",{nis:CT.ZAKAT.nisob,v:{},fam:1,fk:0});
+function money(n){return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g," ")}
+function num(s){return parseFloat(String(s).replace(/[^\d.]/g,""))||0}
+function renderZakat(){var L=T[lang],sc=$("zakat-sc"),h='<div class="card zf">';
+  L.zF.forEach(function(f){h+='<label><span>'+esc(f[1])+'</span><input inputmode="numeric" data-z="'+f[0]+'" value="'+(zk.v[f[0]]?money(zk.v[f[0]]):"")+'" placeholder="0"></label>'});
+  h+='<label><span>'+esc(fill(L.zNis,{y:CT.ZAKAT.year}))+'</span><input inputmode="numeric" data-z="nis" value="'+money(zk.nis)+'"></label></div>';
+  h+='<div class="zres" id="z-res"></div><p class="ld">'+esc(L.zNote)+'</p>';
+  h+='<div class="sec">'+esc(L.fitrT)+' ('+CT.ZAKAT.year+')</div><div class="card zf"><label><span>'+esc(L.fitrN)+'</span><input inputmode="numeric" data-z="fam" value="'+zk.fam+'"></label><label><span>'+esc(L.fitrK)+'</span><select id="z-fk">';
+  CT.ZAKAT.fitr.forEach(function(f,i){h+='<option value="'+i+'"'+(i===zk.fk?" selected":"")+'>'+esc(lang==="ru"?f[1]:tx(f[0]))+" "+f[2]+(lang==="ru"?" кг":" kg")+" — "+money(f[3])+'</option>'});
+  h+='</select></label></div><div class="zres" id="f-res"></div>';
+  sc.innerHTML=h.replace(/ kg/g,lang==="lat"?" kg":lang==="ru"?" кг":" кг");
+  Array.prototype.forEach.call(sc.querySelectorAll("input[data-z]"),function(inp){inp.addEventListener("input",function(){var k=inp.getAttribute("data-z"),v=num(inp.value);
+    if(k==="nis")zk.nis=v;else if(k==="fam")zk.fam=Math.max(0,Math.round(v));else zk.v[k]=v;saveJ("nv-zakat",zk);calcZakat()});
+    inp.addEventListener("blur",function(){var k=inp.getAttribute("data-z");if(k!=="fam"&&inp.value)inp.value=money(num(inp.value))})});
+  $("z-fk").addEventListener("change",function(e){zk.fk=+e.target.value;saveJ("nv-zakat",zk);calcZakat()});calcZakat()}
+function calcZakat(){var L=T[lang],v=zk.v,tot=(v.cash||0)+(v.bank||0)+(v.gold||0)+(v.trade||0)+(v.lent||0)-(v.debt||0);if(tot<0)tot=0;
+  var ok=tot>=zk.nis&&zk.nis>0,cur=lang==="ru"?" сум":lang==="lat"?" so‘m":" сўм";
+  $("z-res").innerHTML="<span>"+esc(L.zTot)+": "+money(tot)+cur+"</span><span>"+esc(ok?L.zOk:L.zNo)+"</span><span>"+esc(L.zAmt)+"</span><b>"+money(ok?tot*0.025:0)+cur+"</b>";
+  var f=CT.ZAKAT.fitr[zk.fk]||CT.ZAKAT.fitr[0];$("f-res").innerHTML="<span>"+esc(L.fitrS)+"</span><b>"+money(f[3]*zk.fam)+cur+"</b>"}
+
+/* Статистика */
+function renderStats(){var L=T[lang],n=nowTk(),t=times(n),nowMin=n.sec/60,sc=$("stats-sc"),per={},full=0,tot=0,poss=0,streak=0,run=true;
+  PR.forEach(function(k){per[k]=0});
+  for(var i=0;i<30;i++){var dd=addDay(n.y,n.m,n.d,-i),a=done[dkey(dd)]||[];a.forEach(function(k){if(per[k]!=null)per[k]++});tot+=a.length;
+    var avail=i===0?PR.filter(function(k){return t[k]<=nowMin}).length:5;poss+=avail;
+    if(a.length>=5)full++;
+    if(run){if(a.length>=5)streak++;else if(i!==0)run=false}}
+  var h='<div class="big"><div><b>'+(poss?Math.round(tot*100/poss):0)+'%</b><span>'+esc(L.stPct)+'</span></div><div><b>'+full+'</b><span>'+esc(L.stFull)+'</span></div><div><b>'+streak+'</b><span>'+esc(L.stStreak)+'</span></div></div>';
+  h+='<div class="sec">'+esc(L.stDays)+'</div><div class="card bars">';
+  PR.forEach(function(k){var p=Math.round(per[k]*100/30);h+='<div><span>'+esc(L.names[k])+'</span><u><s style="width:'+p+'%"></s></u><span>'+per[k]+'/30</span></div>'});
+  h+='</div>';if(!tot)h+='<p class="ld">'+esc(L.stNone)+'</p>';sc.innerHTML=h}
+
+/* Рўза (Рамазон жадвалида) */
+var ruza=loadJ("nv-ruza",{}),qruza=parseInt(load("nv-qruza","0"),10)||0;
+$("rq-p").addEventListener("click",function(){qruza++;save("nv-qruza",String(qruza));$("s-rq").textContent=qruza});
+$("rq-m").addEventListener("click",function(){if(qruza>0)qruza--;save("nv-qruza",String(qruza));$("s-rq").textContent=qruza});
+
+/* Улашиш */
+function doShare(){var L=T[lang],u="https://mask35850-lang.github.io/Namoz/";
+  if(navigator.share){navigator.share({title:L.shareT,text:L.shareTx,url:u}).catch(function(){})}
+  else if(navigator.clipboard){navigator.clipboard.writeText(u).then(function(){alertBox(fill(L.shareCopied,{u:u}))},function(){alertBox(u)})}else alertBox(u)}
+function alertBox(msg){var d=document.createElement("div");d.textContent=msg;d.style.cssText="position:fixed;left:16px;right:16px;bottom:calc(90px + env(safe-area-inset-bottom));z-index:50;padding:12px 14px;border-radius:14px;background:var(--plum);color:var(--on-plum);font-size:14px;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.25)";
+  document.body.appendChild(d);setTimeout(function(){d.remove()},3200)}
+
+/* Нусха сақлаш */
+var BK=["nv-done","nv-qaza","nv-tz","nv-ruza","nv-qruza","nv-zakat","nv-city","nv-lang","nv-offs","nv-juma"];
+$("bk-make").addEventListener("click",function(){var L=T[lang],o={v:1};BK.forEach(function(k){var v=load(k,null);if(v!==null)o[k]=v});
+  var code=btoa(unescape(encodeURIComponent(JSON.stringify(o))));var ta=$("bk-code");ta.hidden=false;ta.value=code;ta.readOnly=true;
+  $("bk-acts").hidden=false;$("bk-copy").hidden=false;$("bk-apply").hidden=true;$("bk-st").textContent=L.bkMade});
+$("bk-load").addEventListener("click",function(){var L=T[lang],ta=$("bk-code");ta.hidden=false;ta.readOnly=false;ta.value="";ta.focus();
+  $("bk-acts").hidden=false;$("bk-copy").hidden=true;$("bk-apply").hidden=false;$("bk-st").textContent=L.bkPaste});
+$("bk-copy").addEventListener("click",function(){var L=T[lang],ta=$("bk-code");
+  (navigator.clipboard?navigator.clipboard.writeText(ta.value):Promise.reject()).then(function(){$("bk-st").textContent=L.bkCopied},function(){ta.select();try{document.execCommand("copy");$("bk-st").textContent=L.bkCopied}catch(e){}})});
+$("bk-apply").addEventListener("click",function(){var L=T[lang];try{var o=JSON.parse(decodeURIComponent(escape(atob($("bk-code").value.trim()))));if(!o||o.v!==1)throw 0;
+  BK.forEach(function(k){if(typeof o[k]==="string")save(k,o[k])});$("bk-st").textContent=L.bkDone;setTimeout(function(){location.reload()},700)}catch(e){$("bk-st").textContent=L.bkBad}});
+
+/* Азон овози: файл IndexedDB'да сақланади */
+var azanOn=load("nv-azan","0")==="1",azanAudio=null,azanName=load("nv-azan-name","");
+function idb(){return new Promise(function(res,rej){var r=indexedDB.open("namoz",1);r.onupgradeneeded=function(){r.result.createObjectStore("f")};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}})}
+function idbPut(k,v){return idb().then(function(db){return new Promise(function(res,rej){var tx=db.transaction("f","readwrite");tx.objectStore("f").put(v,k);tx.oncomplete=res;tx.onerror=function(){rej(tx.error)}})})}
+function idbGet(k){return idb().then(function(db){return new Promise(function(res,rej){var q=db.transaction("f").objectStore("f").get(k);q.onsuccess=function(){res(q.result)};q.onerror=function(){rej(q.error)}})})}
+function loadAzan(){if(!("indexedDB" in window))return;idbGet("azan").then(function(b){if(b){azanAudio=new Audio(URL.createObjectURL(b));azanAudio.preload="auto"}}).catch(function(){})}
+function renderAzan(){var L=T[lang];$("t-azan").textContent=L.azan;$("t-azan-on").textContent=L.azanOn;$("azan-tog").setAttribute("aria-pressed",azanOn);
+  $("t-azan-file").textContent=L.azanFile;$("azan-test").textContent=L.azanTest;$("azan-st").textContent=(azanName?fill(L.azanOk,{f:azanName}):L.azanNo)+" "+L.azanNote;
+  $("t-bk").textContent=L.bk;$("bk-make").textContent=L.bkMake;$("bk-load").textContent=L.bkLoad;$("bk-copy").textContent=L.bkCopy;$("bk-apply").textContent=L.bkApply}
+$("azan-tog").addEventListener("click",function(){azanOn=!azanOn;save("nv-azan",azanOn?"1":"0");renderAzan()});
+$("azan-file").addEventListener("change",function(e){var f=e.target.files&&e.target.files[0];if(!f)return;
+  idbPut("azan",f).then(function(){azanName=f.name;save("nv-azan-name",f.name);if(azanAudio)URL.revokeObjectURL(azanAudio.src);azanAudio=new Audio(URL.createObjectURL(f));renderAzan()}).catch(function(){})});
+$("azan-test").addEventListener("click",function(){if(!azanAudio){$("azan-st").textContent=T[lang].azanNo;return}
+  if(!azanAudio.paused){azanAudio.pause();azanAudio.currentTime=0;return}azanAudio.currentTime=0;azanAudio.play().catch(function(){})});
+/* iPhone: биринчи босишда овозни «очиб» қўямиз, кейин вақт кирганда ўзи ўйнай олади */
+document.addEventListener("pointerdown",function un(){if(azanAudio&&azanOn){azanAudio.muted=true;azanAudio.play().then(function(){azanAudio.pause();azanAudio.currentTime=0;azanAudio.muted=false}).catch(function(){azanAudio.muted=false})}},{once:true});
+function azanTick(n,t){if(!azanOn||!azanAudio)return;var m=Math.floor(n.sec/60);PR.forEach(function(k){if(t[k]===m){var id=dkey(n)+k;if(load("nv-azan-last","")!==id){save("nv-azan-last",id);azanAudio.currentTime=0;azanAudio.play().catch(function(){})}}})}
+loadAzan();
 
 /* ---------- Бошқарув ---------- */
 function setCity(e){cityI=parseInt(e.target.value,10)||0;save("nv-city",String(cityI));$("loc-st").hidden=true;renderStatic();syncPush()}

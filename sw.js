@@ -1,6 +1,6 @@
 // Намоз вақтлари — service worker: офлайн ишлаш ва билдиришномалар
-const CACHE = "namoz-v9";
-const SHELL = ["./", "index.html", "core.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/badge.png"];
+const CACHE = "namoz-v11";
+const SHELL = ["./", "index.html", "core.js", "content.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/badge.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
@@ -10,7 +10,7 @@ self.addEventListener("fetch", e => {
   const u = new URL(e.request.url);
   if (e.request.method !== "GET") return;
   // Шрифтлар: аввал кэшдан (тез очилсин), орқада янгиланади
-  if (u.hostname === "fonts.googleapis.com" || u.hostname === "fonts.gstatic.com") {
+  if (u.hostname === "fonts.googleapis.com" || u.hostname === "fonts.gstatic.com" || u.hostname === "api.alquran.cloud") {
     e.respondWith(caches.open(CACHE).then(c => c.match(e.request).then(hit => {
       const net = fetch(e.request).then(r => { if (r.ok || r.type === "opaque") c.put(e.request, r.clone()); return r; }).catch(() => hit);
       return hit || net;
