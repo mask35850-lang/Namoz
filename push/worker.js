@@ -5,6 +5,7 @@
 // Созламалар wrangler.jsonc'да: ҳар дақиқалик соат ва маълумот омбори (Durable Object).
 // Cloudflare'да GitHub'дан ўзи олиб ўрнатади.
 import { DurableObject } from "cloudflare:workers";
+import LINKS from "./assetlinks.json";
 
 const TZ = 5; // Ўзбекистон, UTC+5
 const OFFS = [0, 10, 15, 20, 30];
@@ -175,8 +176,9 @@ export default {
     const env = withDb(rawEnv);
     const url = new URL(req.url);
     if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
+    if (url.pathname === "/.well-known/assetlinks.json") return new Response(JSON.stringify(LINKS), { headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" } });
     if (req.method === "GET" && url.pathname === "/vapid") return json({ key: (await vapid(env)).pub });
-    if (req.method === "GET" && url.pathname === "/") return json({ ok: true, name: "namoz-push", subs: Object.keys(await loadSubs(env)).length });
+    if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/status")) return json({ ok: true, name: "namoz-push", subs: Object.keys(await loadSubs(env)).length });
     if (req.method === "POST" && (url.pathname === "/subscribe" || url.pathname === "/unsubscribe")) {
       let b; try { b = await req.json(); } catch (e) { return json({ error: "bad json" }, 400); }
       const subs = await loadSubs(env);
