@@ -336,6 +336,27 @@ tbody tr.today td:first-child{color:var(--on-plum)}
 .set{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .set>*{flex-shrink:0}
 .set .lbl{font-size:13px;color:var(--muted);margin-top:4px}
+.sp{display:none;flex-direction:column;gap:8px}
+#t-city,#t-lang,#t-notif,#t-azan,#t-bk{display:none!important}
+.sp.on{display:flex;animation:spin2 .3s cubic-bezier(.2,.8,.2,1) both}
+@keyframes spin2{from{opacity:0;transform:translateX(18px)}}
+.sp[data-p="menu"].on{animation-name:spback}
+@keyframes spback{from{opacity:0;transform:translateX(-18px)}}
+.sgh{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin:8px 6px 2px}
+.sgrp{border-radius:18px;background:var(--soft);overflow:hidden;display:flex;flex-direction:column}
+.srow{display:flex;align-items:center;gap:12px;min-height:62px;padding:8px 14px;width:100%;border:0;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer;position:relative}
+.srow+.srow::before{content:"";position:absolute;top:0;left:62px;right:0;height:1px;background:var(--line)}
+.srow:active{background:var(--line)}
+.srow img{width:36px;height:36px;flex:none;filter:drop-shadow(0 3px 5px rgba(0,0,0,.18))}
+.srow .tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.srow .tx b{font-size:16px;font-weight:600}
+.srow .tx span{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srow .ch{width:8px;height:14px;flex:none;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.srow .badge{font-size:11px;font-weight:700;padding:3px 8px;border-radius:8px;background:var(--ok);color:#fff}
+.srow .badge.off{background:var(--line);color:var(--muted)}
+.about{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 0 6px}
+.about img{width:84px;height:84px;border-radius:22px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.about b{font-size:20px}.about span{font-size:13px;color:var(--muted)}
 .set select{width:100%;min-height:48px;padding:0 12px;border:1px solid var(--line);border-radius:14px;background:var(--soft);font-size:17px}
 #nt-box{flex:none;display:flex;flex-direction:column;gap:8px}
 .chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
@@ -351,14 +372,15 @@ tbody tr.today td:first-child{color:var(--on-plum)}
 .set textarea{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:var(--ink);font:12px/1.35 ui-monospace,Menlo,monospace;padding:8px;resize:none}
 </style>
 <div class="view set sub" id="v-set" hidden>
-  <div class="subh"><button type="button" class="back" aria-label="‹"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 data-k="set"></h2></div>
-  <span class="lbl" id="t-city"></span>
+  <div class="subh"><button type="button" class="back" id="set-back" aria-label="‹"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 data-k="set" id="set-h"></h2></div>
+  <div class="sp on" data-p="menu" id="set-menu"></div>
+  <div class="sp" data-p="city"><span class="lbl" id="t-city"></span>
   <select id="city2"></select>
   <button id="loc-btn" class="act ghost" type="button" hidden></button>
-  <p id="loc-st" hidden></p>
-  <span class="lbl" id="t-lang"></span>
-  <div class="seg" id="lang-seg"><button type="button" data-l="cyr">Кирилл</button><button type="button" data-l="lat">Lotin</button><button type="button" data-l="ru">Русский</button></div>
-  <div id="nt-box" hidden>
+  <p id="loc-st" hidden></p></div>
+  <div class="sp" data-p="lang"><span class="lbl" id="t-lang"></span>
+  <div class="seg" id="lang-seg"><button type="button" data-l="cyr">Кирилл</button><button type="button" data-l="lat">Lotin</button><button type="button" data-l="ru">Русский</button></div></div>
+  <div class="sp" data-p="notif"><div id="nt-empty" class="ld"></div><div id="nt-box" hidden>
     <span class="lbl" id="t-notif"></span>
     <button id="nt-btn" class="act" type="button" hidden></button>
     <span class="lbl" id="t-before" hidden></span>
@@ -369,17 +391,17 @@ tbody tr.today td:first-child{color:var(--on-plum)}
     <p id="nt-st"></p>
     <button id="inst-btn" class="act ghost" type="button" hidden></button>
     <p id="inst-st" hidden></p>
-  </div>
-  <span class="lbl" id="t-azan"></span>
+  </div></div>
+  <div class="sp" data-p="azan"><span class="lbl" id="t-azan"></span>
   <button id="azan-tog" class="tog" type="button" aria-pressed="false"><span id="t-azan-on"></span><i aria-hidden="true"></i></button>
   <div class="row2"><label class="act ghost filebtn" for="azan-file"><span id="t-azan-file"></span></label><input id="azan-file" type="file" accept="audio/*" hidden><button id="azan-test" class="act ghost" type="button"></button></div>
-  <p id="azan-st"></p>
-  <span class="lbl" id="t-bk"></span>
+  <p id="azan-st"></p></div>
+  <div class="sp" data-p="bk"><span class="lbl" id="t-bk"></span>
   <div class="row2"><button id="bk-make" class="act ghost" type="button"></button><button id="bk-load" class="act ghost" type="button"></button></div>
   <textarea id="bk-code" rows="3" hidden spellcheck="false" autocapitalize="off"></textarea>
   <div class="row2" id="bk-acts" hidden><button id="bk-copy" class="act ghost" type="button"></button><button id="bk-apply" class="act" type="button"></button></div>
-  <p id="bk-st"></p>
-  <p id="t-foot"></p>
+  <p id="bk-st"></p></div>
+  <div class="sp" data-p="about"><div class="about"><img src="icons/icon-192.png" alt=""><b id="ab-name"></b><span id="ab-ver">1.0</span></div><p id="t-foot"></p></div>
 </div>
 
 <style>
@@ -751,9 +773,27 @@ function updPhead(t){var L=T[lang],i=["times","month","tasbeh","qibla","more"].i
   $("ph-t").textContent=i>=0?L.nav[i]:"";
   pa.innerHTML='<svg viewBox="0 0 100 100">'+(PA[t]||PA.more)+'</svg>';
   var pt=document.querySelector(".phead .pt");[pt,pa].forEach(function(e){e.style.animation="none";void e.offsetWidth;e.style.animation=""})}
+var SETP={cyr:{gGen:"Асосий",gNt:"Эслатма ва овоз",gData:"Маълумотлар",about:"Илова ҳақида",on:"Ёқилган",off:"Ўчиқ",bkS:"Белгилар ва созламаларни сақлаш",abS:"Нусха, муаллифлар",ntOff:"Бу телефонда эслатмалар қўллаб-қувватланмайди"},
+ lat:{gGen:"Asosiy",gNt:"Eslatma va ovoz",gData:"Ma’lumotlar",about:"Ilova haqida",on:"Yoqilgan",off:"O‘chiq",bkS:"Belgilar va sozlamalarni saqlash",abS:"Nusxa, mualliflar",ntOff:"Bu telefonda eslatmalar qo‘llab-quvvatlanmaydi"},
+ ru:{gGen:"Основное",gNt:"Уведомления и звук",gData:"Данные",about:"О приложении",on:"Вкл",off:"Выкл",bkS:"Сохранить отметки и настройки",abS:"Версия, авторы",ntOff:"Уведомления на этом телефоне не поддерживаются"}};
+var setPane="menu";
+function renderSetMenu(){var L=T[lang],P=SETP[lang],m=$("set-menu"),chev='<svg class="ch" viewBox="0 0 8 14"><path d="M1 1l6 6-6 6"/></svg>';
+  function row(p,ic,t,sub,badge){return '<button type="button" class="srow" data-go="'+p+'"><img src="i3d/'+ic+'.png" alt=""><span class="tx"><b>'+esc(t)+'</b>'+(sub?'<span>'+esc(sub)+'</span>':'')+'</span>'+(badge!=null?'<span class="badge'+(badge?"":" off")+'">'+(badge?P.on:P.off)+'</span>':'')+chev+'</button>'}
+  var langN={cyr:"Ўзбекча (кирилл)",lat:"O‘zbekcha (lotin)",ru:"Русский"}[lang];
+  m.innerHTML='<div class="sgh">'+esc(P.gGen)+'</div><div class="sgrp">'+row("city","pin",$("t-city").textContent,cname(CITIES[cityI]))+row("lang","globe",$("t-lang").textContent,langN)+'</div>'+
+   '<div class="sgh">'+esc(P.gNt)+'</div><div class="sgrp">'+row("notif","bell",$("t-notif").textContent||L.notif||"",null,notifyOn)+row("azan","speaker",$("t-azan").textContent,azanName||null,azanOn)+'</div>'+
+   '<div class="sgh">'+esc(P.gData)+'</div><div class="sgrp">'+row("bk","disk",$("t-bk").textContent,P.bkS)+row("about","moon",P.about,P.abS)+'</div>';
+  Array.prototype.forEach.call(m.querySelectorAll("[data-go]"),function(b){b.onclick=function(){openPane(b.getAttribute("data-go"))}})}
+function showPane(p){setPane=p;Array.prototype.forEach.call(document.querySelectorAll("#v-set .sp"),function(e){e.classList.toggle("on",e.getAttribute("data-p")===p)});
+  var L=T[lang],P=SETP[lang],h=$("set-h");
+  renderSetMenu();if(p==="menu"){h.textContent=L.set}else{var r=document.querySelector('#set-menu [data-go="'+p+'"] .tx b');h.textContent=r?r.textContent:L.set}
+  if(p==="notif"){var nb=$("nt-box");$("nt-empty").textContent=nb.hidden?P.ntOff:"";$("nt-empty").hidden=!nb.hidden}
+  if(p==="about"){$("ab-name").textContent=L.title||document.title}
+  $("v-set").scrollTop=0}
+function openPane(p){try{history.pushState({t:"set",d:3,p:p},"")}catch(e){}showPane(p)}
 function showTab(t){tab=t;if(t!=="times")updPhead(t);$("main").classList.toggle("on-times",t==="times");setTimeout(function(){lastKey="";tick(true)},470);["times","month","tasbeh","qibla","more"].concat(SUBS).forEach(function(x){$("v-"+x).hidden=x!==t});
   if(t==="month")showSub(msub);
-  if(t==="learn")renderLearn();if(t==="suras")renderSuras();if(t==="azkar")renderAzkar();if(t==="names")renderNames();if(t==="zakat")renderZakat();if(t==="stats")renderStats();if(t==="mosques")renderMosques();if(t==="qplan")renderQplan();
+  if(t==="learn")renderLearn();if(t==="suras")renderSuras();if(t==="azkar")renderAzkar();if(t==="names")renderNames();if(t==="zakat")renderZakat();if(t==="stats")renderStats();if(t==="set"&&!(history.state&&history.state.p))showPane("menu");if(t==="mosques")renderMosques();if(t==="qplan")renderQplan();
   var nv=SUBS.indexOf(t)>=0?"more":t;
   Array.prototype.forEach.call(document.querySelectorAll(".nav button"),function(b){b.setAttribute("aria-pressed",b.getAttribute("data-v")===nv)})}
 /* Орқага: телефоннинг «орқага» тугмаси ва чапдан суриш ҳам ишлайди */
@@ -761,7 +801,8 @@ function lvl(t){return t==="times"?0:(SUBS.indexOf(t)>=0?2:1)}
 function go(t){if(t===tab)return;try{if(lvl(t)>lvl(tab))history.pushState({t:t,d:lvl(t)},"");else history.replaceState({t:t,d:lvl(t)},"")}catch(e){}showTab(t)}
 function goBack(){var st=history.state;if(st&&st.d>0){history.back();setTimeout(function(){if(tab!==st.t)return;showTab(lvl(tab)===2?"more":"times")},350)}else showTab(lvl(tab)===2?"more":"times")}
 try{history.replaceState({t:"times",d:0},"")}catch(e){}
-window.addEventListener("popstate",function(e){var st=e.state;showTab(st&&st.t||"times")});
+window.addEventListener("popstate",function(e){var st=e.state;showTab(st&&st.t||"times");if(st&&st.t==="set")showPane(st.p||"menu")});
+$("set-back").addEventListener("click",function(e){if(setPane!=="menu"){e.stopImmediatePropagation();var st=history.state;if(st&&st.p)history.back();else showPane("menu")}},true);
 Array.prototype.forEach.call(document.querySelectorAll(".subh .back"),function(b){b.addEventListener("click",goBack)});
 function showSub(s){msub=s;["month","ram","ev"].forEach(function(x){$("m-"+x).hidden=x!==s});
   Array.prototype.forEach.call(document.querySelectorAll("#mseg button"),function(b){b.setAttribute("aria-pressed",b.getAttribute("data-m")===s)});
@@ -1384,7 +1425,7 @@ function renderQplan(){var L=T[lang],n=nowTk(),dk=dkey(n);if(qp.d!==dk){qp.d=dk;
 /* ---------- Бошқарув ---------- */
 function setCity(e){cityI=parseInt(e.target.value,10)||0;save("nv-city",String(cityI));$("loc-st").hidden=true;renderStatic();syncPush()}
 $("city").addEventListener("change",setCity);$("city2").addEventListener("change",setCity);
-Array.prototype.forEach.call(document.querySelectorAll("#lang-seg button"),function(b){b.addEventListener("click",function(){lang=b.getAttribute("data-l");save("nv-lang",lang);renderStatic();if(tab!=="times")updPhead(tab);syncPush()})});
+Array.prototype.forEach.call(document.querySelectorAll("#lang-seg button"),function(b){b.addEventListener("click",function(){lang=b.getAttribute("data-l");save("nv-lang",lang);renderStatic();if(tab!=="times")updPhead(tab);if(tab==="set")showPane(setPane);syncPush()})});
 $("m-prev").addEventListener("click",function(){view.m--;if(view.m<1){view.m=12;view.y--}renderMonth()});
 $("m-next").addEventListener("click",function(){view.m++;if(view.m>12){view.m=1;view.y++}renderMonth()});
 $("qz-p").addEventListener("click",function(){qaza++;save("nv-qaza",String(qaza));$("s-qz").textContent=qaza});
