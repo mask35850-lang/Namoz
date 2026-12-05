@@ -156,6 +156,9 @@ tbody tr.today td:first-child{color:var(--on-plum)}
 .seg button[aria-pressed="true"]{background:var(--plum);color:var(--on-plum);font-weight:700}
 .set{overflow-y:auto}
 #nt-box{flex:none;display:flex;flex-direction:column;gap:8px}
+.chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.chips button{min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:var(--muted);font-size:13px;line-height:1.15;cursor:pointer;padding:2px}
+.chips button[aria-pressed="true"]{background:var(--plum);border-color:var(--plum);color:var(--on-plum);font-weight:700}
 .set p{margin:6px 0 0;font-size:13px;color:var(--muted)}
 </style>
 <div class="view set" id="v-set" hidden>
@@ -166,6 +169,8 @@ tbody tr.today td:first-child{color:var(--on-plum)}
   <div id="nt-box" hidden>
     <span class="lbl" id="t-notif"></span>
     <button id="nt-btn" class="act" type="button" hidden></button>
+    <span class="lbl" id="t-before" hidden></span>
+    <div class="chips" id="before" hidden></div>
     <button id="nt-test" class="act ghost" type="button" hidden></button>
     <p id="nt-st" style="margin:0"></p>
     <button id="inst-btn" class="act ghost" type="button" hidden></button>
@@ -247,7 +252,7 @@ var T={
   ntDenied:"Билдиришномага рухсат берилмаган. Телефон созламаларидан рухсат беринг.",
   ntIos:"iPhone’да эслатма ишлаши учун аввал иловани экранга қўшинг: Safari’да «Улашиш» → «Экранга қўшиш».",
   ntNone:"Бу браузер билдиришномани қўлламайди.",ntNote:"Ҳозирча эслатма илова очиқ турганда келади.",
-  entered:" вақти кирди",testBody:"Эслатма ишлаяпти",inst:"Иловани телефонга ўрнатиш",
+  entered:" вақти кирди",before:"Қачон эслатсин (бир нечтасини танлаш мумкин)",atTime:"Кирганда",minS:"дақ.",left1:"гача ",left2:" дақиқа қолди",testBody:"Эслатма ишлаяпти",inst:"Иловани телефонга ўрнатиш",
   instIos:"Экранга қўшиш: Safari’да «Улашиш» тугмаси → «Экранга қўшиш»."},
  lat:{title:"Namoz vaqtlari",city:"Shahar",script:"Alifbo",gacha:"gacha qoldi",enters:" da kiradi",now:"hozir",next:"keyingi",
   daylen:"Kun uzunligi",qibla:"Qibla yo‘nalishi",h:"soat",mn:"daqiqa",
@@ -264,7 +269,7 @@ var T={
   ntDenied:"Bildirishnomaga ruxsat berilmagan. Telefon sozlamalaridan ruxsat bering.",
   ntIos:"iPhone’da eslatma ishlashi uchun avval ilovani ekranga qo‘shing: Safari’da «Ulashish» → «Ekranga qo‘shish».",
   ntNone:"Bu brauzer bildirishnomani qo‘llamaydi.",ntNote:"Hozircha eslatma ilova ochiq turganda keladi.",
-  entered:" vaqti kirdi",testBody:"Eslatma ishlayapti",inst:"Ilovani telefonga o‘rnatish",
+  entered:" vaqti kirdi",before:"Qachon eslatsin (bir nechtasini tanlash mumkin)",atTime:"Kirganda",minS:"daq.",left1:"gacha ",left2:" daqiqa qoldi",testBody:"Eslatma ishlayapti",inst:"Ilovani telefonga o‘rnatish",
   instIos:"Ekranga qo‘shish: Safari’da «Ulashish» tugmasi → «Ekranga qo‘shish»."}};
 
 /* ---------- Ҳолат ---------- */
@@ -285,6 +290,8 @@ var swReg=null;
 if(TOP&&"serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(function(r){swReg=r}).catch(function(){})}
 var qiblaDeg=0,cmpActive=false,cmpGot=false,cmpMsg="",heading=null;
 var notifyOn=load("nv-notify","0")==="1",installEvt=null;
+var OFFS=[0,10,15,20,30];
+var offSel=load("nv-offs","0").split(",").map(Number).filter(function(x){return OFFS.indexOf(x)>=0});
 var selOff=null; /* ҳафта қаторида танланган кун (бугунга нисбатан), null = бугун */
 var tab="times";
 
@@ -316,8 +323,11 @@ function tick(force){
   var cur=null;
   if(nowMin>=t.isha)cur="isha";else if(nowMin>=t.magh)cur="magh";else if(nowMin>=t.asr)cur="asr";else if(nowMin>=t.dhuhr)cur="dhuhr";
   else if(nowMin>=t.fajr&&nowMin<t.sun)cur="fajr";else if(nowMin<t.fajr)cur="isha";
-  if(notifyOn){order.forEach(function(k){if(nowMin>=t[k]&&nowMin<t[k]+1){var id=[n.y,n.m,n.d,k].join("-");
-    if(load("nv-last","")!==id){save("nv-last",id);showNote(L.names[k]+L.entered,hm(t[k])+" · "+CITIES[cityI][lang==="lat"?1:0],"namoz-"+k)}}})}
+  if(notifyOn){var cn=CITIES[cityI][lang==="lat"?1:0];order.forEach(function(k){offSel.forEach(function(o){var at=t[k]-o;
+    if(nowMin>=at&&nowMin<at+1){var id=[n.y,n.m,n.d,k,o].join("-");
+      if(load("nv-last-"+o,"")!==id){save("nv-last-"+o,id);
+        if(o===0)showNote(L.names[k]+L.entered,hm(t[k])+" · "+cn,"namoz-"+k);
+        else showNote(L.names[k]+L.left1+o+L.left2,L.names[k]+" "+hm(t[k])+" · "+cn,"namoz-"+k+"-"+o)}}})})}
   var left=Math.max(0,Math.round(nextMin*60-n.sec));
   $("n-left").textContent=pad(Math.floor(left/3600))+":"+pad(Math.floor(left%3600/60))+":"+pad(left%60);
   var key=[n.y,n.m,n.d,cityI,lang,nextK,cur,selOff].join("|");
@@ -396,7 +406,12 @@ function renderNotif(){
   if(!ntSupported())st.textContent=(IOS&&!STANDALONE)?L.ntIos:L.ntNone;
   else if(Notification.permission==="denied")st.textContent=L.ntDenied;
   else{var on=notifyOn&&Notification.permission==="granted";b.hidden=false;b.textContent=on?L.ntOff:L.ntOn;b.className="act"+(on?" on":"");
-    ts.hidden=!on;ts.textContent=L.ntTest;if(on)st.textContent=L.ntNote}
+    ts.hidden=!on;ts.textContent=L.ntTest;if(on)st.textContent=L.ntNote;
+    $("t-before").hidden=!on;$("before").hidden=!on;$("t-before").textContent=L.before;
+    var bx=$("before");bx.innerHTML="";OFFS.forEach(function(o){var c=document.createElement("button");c.type="button";
+      c.textContent=o===0?L.atTime:(o+" "+L.minS);c.setAttribute("aria-pressed",offSel.indexOf(o)>=0);
+      c.addEventListener("click",function(){var i=offSel.indexOf(o);if(i>=0){if(offSel.length>1)offSel.splice(i,1)}else offSel.push(o);
+        offSel.sort(function(a,b){return a-b});save("nv-offs",offSel.join(","));renderNotif()});bx.appendChild(c)})}
   ib.hidden=!installEvt;ib.textContent=L.inst;
   var showIos=IOS&&!STANDALONE&&ntSupported();is.hidden=!showIos;is.textContent=L.instIos}
 $("nt-btn").addEventListener("click",function(){
