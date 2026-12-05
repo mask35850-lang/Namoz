@@ -291,7 +291,7 @@ if(TOP&&"serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").
 var qiblaDeg=0,cmpActive=false,cmpGot=false,cmpMsg="",heading=null;
 var notifyOn=load("nv-notify","0")==="1",installEvt=null;
 var OFFS=[0,10,15,20,30];
-var PUSH_URL=""; /* эслатма сервери манзили, масалан https://namoz-push.xxx.workers.dev */
+var PUSH_URL="https://namoz-push.mask35850.workers.dev"; /* эслатма сервери манзили, масалан https://namoz-push.xxx.workers.dev */
 var pushOn=load("nv-push","0")==="1";
 var offSel=load("nv-offs","0").split(",").map(Number).filter(function(x){return OFFS.indexOf(x)>=0});
 var selOff=null; /* ҳафта қаторида танланган кун (бугунга нисбатан), null = бугун */

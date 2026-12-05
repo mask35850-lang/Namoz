@@ -1,5 +1,5 @@
 // Намоз вақтлари — service worker: офлайн ишлаш ва билдиришномалар
-const CACHE = "namoz-v3";
+const CACHE = "namoz-v4";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/badge.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => {
