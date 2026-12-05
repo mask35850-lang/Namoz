@@ -65,5 +65,26 @@
     else title = best.o ? fill(leftT, { p: name, n: best.o }) : fill(entT, { p: name });
     return { title: title, body: body, tag: "namoz-" + best.k + (best.o ? "-" + best.o : "") };
   }
-  g.NamozCore = { calc: calc, hijri: hijri, fill: fill, hm: hm, makeNote: makeNote, TZ: TZ };
+  // «Ўқимагунча қўймайди»: намоз ойналари
+  function windows(tt) { return { fajr: [tt.fajr, tt.sun], dhuhr: [tt.dhuhr, tt.asr], asr: [tt.asr, tt.magh], magh: [tt.magh, tt.isha], isha: [tt.isha, Math.min(tt.isha + 150, 1439)] }; }
+  function dkey(t) { var m = t.getUTCMonth() + 1, d = t.getUTCDate(); return t.getUTCFullYear() + "-" + (m < 10 ? "0" : "") + m + "-" + (d < 10 ? "0" : "") + d; }
+  // exact=true: фақат эслатиш дақиқасида (илова очиқ турганда); false: сервер хабари келганда матн танлаш учун
+  function nagNote(s, nowMs, exact) {
+    if (!s || !s.nag || !s.askT) return null;
+    var t = new Date(nowMs + TZ * 3600000), nowMin = t.getUTCHours() * 60 + t.getUTCMinutes(), dk = dkey(t);
+    var tt = calc(t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate(), s.lat, s.lng), W = windows(tt);
+    var done = s.doneD === dk && s.doneL ? s.doneL : [];
+    var ks = ["fajr", "dhuhr", "asr", "magh", "isha"];
+    for (var i = 0; i < ks.length; i++) {
+      var k = ks[i], st = W[k][0], en = W[k][1];
+      if (nowMin <= st || nowMin >= en || done.indexOf(k) >= 0) continue;
+      var el = nowMin - st;
+      if (exact && !((el >= 15 && el % 15 === 0 && nowMin <= en - 10) || nowMin === en - 20)) continue;
+      if (!exact && el < 5) continue;
+      var name = s.names[k], warn = nowMin >= en - 25;
+      return { title: fill(warn ? s.warnT : s.askT, { p: name }), body: fill(warn ? s.warnB : s.askB, { t: hm(en) }), tag: "namoz-nag-" + k, k: k, d: dk, nag: true };
+    }
+    return null;
+  }
+  g.NamozCore = { calc: calc, hijri: hijri, fill: fill, hm: hm, makeNote: makeNote, nagNote: nagNote, TZ: TZ };
 })(typeof self !== "undefined" ? self : this);

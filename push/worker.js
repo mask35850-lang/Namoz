@@ -79,8 +79,28 @@ function validSub(b) {
   const city = Number(b.city);
   if (!Number.isInteger(city) || city < 0 || city >= CITIES.length) return null;
   const offs = Array.isArray(b.offs) ? [...new Set(b.offs.map(Number).filter(o => OFFS.includes(o)))] : [0];
-  return { endpoint: s.endpoint, city, offs: offs.length ? offs : [0], juma: b.juma === true, at: Date.now() };
+  return { endpoint: s.endpoint, city, offs: offs.length ? offs : [0], juma: b.juma === true, nag: b.nag === true, at: Date.now() };
 }
+
+// «Ўқимагунча қўймайди»: намоз ойнаси ичида ҳар 15 дақиқада, вақт тугашига 20 дақиқа қолганда — агар белгиланмаган бўлса
+export function nagDue(tt, nowMin, done) {
+  const W = { fajr: [tt.fajr, tt.sun], dhuhr: [tt.dhuhr, tt.asr], asr: [tt.asr, tt.magh], magh: [tt.magh, tt.isha], isha: [tt.isha, Math.min(tt.isha + 150, 1439)] };
+  for (const k of PRAYERS) {
+    const [s, e] = W[k];
+    if (nowMin <= s || nowMin >= e || (done && done.includes(k))) continue;
+    const el = nowMin - s;
+    if ((el >= 15 && el % 15 === 0 && nowMin <= e - 10) || nowMin === e - 20) return k;
+  }
+  return null;
+}
+function tkDate(t) { return t.getUTCFullYear() + "-" + String(t.getUTCMonth() + 1).padStart(2, "0") + "-" + String(t.getUTCDate()).padStart(2, "0"); }
+
+// ---------- Масжидлар ва жамоат вақтлари ----------
+const JKEYS = ["fajr", "dhuhr", "asr", "magh", "isha", "juma"];
+const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
+function km(a, b, c, d) { const R = Math.PI / 180, x = Math.sin((c - a) * R / 2) ** 2 + Math.cos(a * R) * Math.cos(c * R) * Math.sin((d - b) * R / 2) ** 2; return 12742 * Math.asin(Math.sqrt(x)); }
+function okLL(la, lo) { return typeof la === "number" && typeof lo === "number" && la > 36 && la < 46.5 && lo > 55 && lo < 74; }
+function cleanName(n) { return typeof n === "string" ? n.replace(/[<>\u0000-\u001f]/g, "").trim().slice(0, 60) : ""; }
 
 // ---------- Маълумот омбори ----------
 export class Store extends DurableObject {
@@ -107,7 +127,9 @@ export async function runMinute(env, nowMs = Date.now()) {
   const due = list.filter(s => {
     const tt = times[s.city] || (times[s.city] = calc(t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate(), CITIES[s.city][0], CITIES[s.city][1]));
     if (s.juma && t.getUTCDay() === 5 && nowMin === 600) return true; // жума куни 10:00
-    return PRAYERS.some(k => s.offs.some(o => tt[k] - o === nowMin));
+    if (PRAYERS.some(k => s.offs.some(o => tt[k] - o === nowMin))) return true;
+    if (s.nag) { const d = s.done && s.done.d === tkDate(t) ? s.done.l : []; if (nagDue(tt, nowMin, d)) return true; }
+    return false;
   });
   if (!due.length) return { sent: 0 };
   const v = await vapid(env), cache = {};
@@ -144,6 +166,42 @@ export default {
       subs[s.endpoint] = s;
       await env.SUBS.put("subs", JSON.stringify(subs));
       return json({ ok: true });
+    }
+    if (req.method === "POST" && url.pathname === "/mark") {
+      let b; try { b = await req.json(); } catch (e) { return json({ error: "bad json" }, 400); }
+      const subs = await loadSubs(env), s = b && subs[b.endpoint];
+      if (!s) return json({ ok: false });
+      const l = Array.isArray(b.list) ? b.list.filter(k => PRAYERS.includes(k)) : [];
+      if (typeof b.d !== "string" || !/^\d{4}-\d\d-\d\d$/.test(b.d)) return json({ error: "bad date" }, 400);
+      s.done = { d: b.d, l }; await env.SUBS.put("subs", JSON.stringify(subs));
+      return json({ ok: true });
+    }
+    if (req.method === "GET" && url.pathname === "/mosques") {
+      const la = parseFloat(url.searchParams.get("lat")), lo = parseFloat(url.searchParams.get("lon"));
+      const mq = (await env.SUBS.get("mq", "json")) || {}, out = {};
+      for (const id in mq) { const m = mq[id]; if (!okLL(la, lo) || km(la, lo, m.la, m.lo) <= 30) out[id] = m; }
+      return json({ list: out });
+    }
+    if (req.method === "POST" && (url.pathname === "/mosque" || url.pathname === "/jamoat")) {
+      let b; try { b = await req.json(); } catch (e) { return json({ error: "bad json" }, 400); }
+      const mq = (await env.SUBS.get("mq", "json")) || {};
+      const la = Number(b && b.lat), lo = Number(b && b.lon);
+      if (!okLL(la, lo)) return json({ error: "bad location" }, 400);
+      if (url.pathname === "/mosque") {
+        const n = cleanName(b.name); if (n.length < 2) return json({ error: "bad name" }, 400);
+        if (Object.keys(mq).length >= 5000) return json({ error: "full" }, 503);
+        for (const id in mq) if (mq[id].u && km(la, lo, mq[id].la, mq[id].lo) < 0.03) return json({ error: "exists", id }, 409);
+        const id = "u" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        mq[id] = { n, la, lo, u: 1, t: {}, at: Date.now() };
+        await env.SUBS.put("mq", JSON.stringify(mq)); return json({ ok: true, id, m: mq[id] });
+      }
+      const id = typeof b.id === "string" && /^[nwu][0-9a-z]{1,24}$/.test(b.id) ? b.id : null;
+      if (!id) return json({ error: "bad id" }, 400);
+      if (id[0] === "u" && !mq[id]) return json({ error: "not found" }, 404);
+      const t = {}; for (const k of JKEYS) { const v = b.t && b.t[k]; if (typeof v === "string" && HHMM.test(v)) t[k] = v; }
+      const m = mq[id] || { n: cleanName(b.name), la, lo, t: {} };
+      m.t = t; m.at = Date.now(); if (!m.n) m.n = cleanName(b.name); mq[id] = m;
+      await env.SUBS.put("mq", JSON.stringify(mq)); return json({ ok: true, m });
     }
     return json({ error: "not found" }, 404);
   },

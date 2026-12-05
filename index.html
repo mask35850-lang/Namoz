@@ -294,6 +294,7 @@ tbody tr.today td:first-child{color:var(--on-plum)}
     <span class="lbl" id="t-before" hidden></span>
     <div class="chips" id="before" hidden></div>
     <button id="juma" class="tog" type="button" aria-pressed="false" hidden><span id="t-juma"></span><i aria-hidden="true"></i></button>
+    <button id="nag" class="tog" type="button" aria-pressed="true" hidden><span id="t-nag"></span><i aria-hidden="true"></i></button>
     <button id="nt-test" class="act ghost" type="button" hidden></button>
     <p id="nt-st"></p>
     <button id="inst-btn" class="act ghost" type="button" hidden></button>
@@ -365,6 +366,17 @@ tbody tr.today td:first-child{color:var(--on-plum)}
 .big div{padding:10px;border-radius:14px;background:var(--soft);display:flex;flex-direction:column}
 .big b{font-size:22px}.big span{font-size:11px;color:var(--muted)}
 .ld{font-size:13px;color:var(--muted);padding:8px 2px}
+.mqmap{flex:0 0 38%;min-height:150px;border-radius:16px;overflow:hidden;background:var(--soft);z-index:0}
+.mqmap .leaflet-control-attribution{font-size:9px}
+.mqc{gap:6px}
+.mqh{display:flex;align-items:center;justify-content:space-between;gap:8px;border:0;background:transparent;padding:0;cursor:pointer;text-align:left;width:100%;min-height:30px}
+.mqh b{font-size:15px}.mqh .km{font-size:12px;color:var(--muted);white-space:nowrap}
+.jt{display:flex;flex-wrap:wrap}
+.row3{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:6px}
+.row3 .act,.row2 .act{min-height:42px;font-size:13px;display:flex;align-items:center;justify-content:center;text-decoration:none;padding:0 8px;text-align:center}
+.jed{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.jed label{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--muted)}
+.jed input{min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--sheet);color:var(--ink);font:inherit;font-size:16px;padding:0 8px}
 </style>
 <div class="view more" id="v-more" hidden>
   <div class="mgrid" id="mgrid"></div>
@@ -389,6 +401,16 @@ tbody tr.today td:first-child{color:var(--on-plum)}
 <div class="view sub" id="v-zakat" hidden>
   <div class="subh"><button type="button" class="back" aria-label="‹"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 data-k="zakat"></h2></div>
   <div class="sc" id="zakat-sc"></div>
+</div>
+<div class="view sub" id="v-mosques" hidden>
+  <div class="subh"><button type="button" class="back" aria-label="‹"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 data-k="mosques"></h2><button type="button" class="act" id="mq-add" style="min-height:40px;padding:0 12px;font-size:13px"></button></div>
+  <div id="mq-map" class="mqmap"></div>
+  <p class="ld" id="mq-st" style="margin:0;padding:0 2px"></p>
+  <div class="sc" id="mq-list"></div>
+</div>
+<div class="view sub" id="v-qplan" hidden>
+  <div class="subh"><button type="button" class="back" aria-label="‹"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 data-k="qplan"></h2></div>
+  <div class="sc" id="qplan-sc"></div>
 </div>
 <div class="view sub" id="v-stats" hidden>
   <div class="subh"><button type="button" class="back" aria-label="‹"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 data-k="stats"></h2></div>
@@ -607,7 +629,7 @@ function renderStatic(){
 var SUBS=["learn","suras","azkar","names","zakat","stats","set"];
 function showTab(t){tab=t;["times","month","tasbeh","qibla","more"].concat(SUBS).forEach(function(x){$("v-"+x).hidden=x!==t});
   if(t==="month")showSub(msub);
-  if(t==="learn")renderLearn();if(t==="suras")renderSuras();if(t==="azkar")renderAzkar();if(t==="names")renderNames();if(t==="zakat")renderZakat();if(t==="stats")renderStats();
+  if(t==="learn")renderLearn();if(t==="suras")renderSuras();if(t==="azkar")renderAzkar();if(t==="names")renderNames();if(t==="zakat")renderZakat();if(t==="stats")renderStats();if(t==="mosques")renderMosques();if(t==="qplan")renderQplan();
   var nv=SUBS.indexOf(t)>=0?"more":t;
   Array.prototype.forEach.call(document.querySelectorAll(".nav button"),function(b){b.setAttribute("aria-pressed",b.getAttribute("data-v")===nv)})}
 Array.prototype.forEach.call(document.querySelectorAll(".subh .back"),function(b){b.addEventListener("click",function(){showTab("more")})});
@@ -641,7 +663,7 @@ function tick(force){
   if(nowMin>=t.isha)cur="isha";else if(nowMin>=t.magh)cur="magh";else if(nowMin>=t.asr)cur="asr";else if(nowMin>=t.dhuhr)cur="dhuhr";
   else if(nowMin>=t.fajr&&nowMin<t.sun)cur="fajr";else if(nowMin<t.fajr)cur="isha";
   if(minNow!==lastMin){lastMin=minNow;setSky(phaseOf(t,nowMin));azanTick(n,t);
-    if(notifyOn&&!pushOn){var nt=C.makeNote(settingsObj(),Date.now(),0);if(nt){var id=dkey(n)+"-"+nt.tag;if(load("nv-lastnote","")!==id){save("nv-lastnote",id);showNote(nt.title,nt.body,nt.tag)}}}}
+    if(notifyOn&&!pushOn){var so=settingsObj(),nt=C.makeNote(so,Date.now(),0)||C.nagNote(so,Date.now(),true);if(nt){var id=dkey(n)+"-"+nt.tag;if(load("nv-lastnote","")!==id){save("nv-lastnote",id);showNote(nt.title,nt.body,nt.tag)}}}}
   var left=Math.max(0,Math.round(nextMin*60-n.sec));
   $("n-left").textContent=pad(Math.floor(left/3600))+":"+pad(Math.floor(left%3600/60))+":"+pad(left%60);
   var key=[n.y,n.m,n.d,cityI,lang,nextK,cur,selOff,Math.floor(nowMin)].join("|");
@@ -670,7 +692,7 @@ function tick(force){
       var isDone=dl.indexOf(k)>=0,can=off<0||(off===0&&st[k]<=nowMin);
       cb.setAttribute("aria-pressed",isDone);cb.setAttribute("aria-label",fill(L.mark,{p:L.names[k]}));cb.disabled=!can&&!isDone;
       cb.addEventListener("click",function(){var a=done[dk]||[],i=a.indexOf(k);if(i>=0)a.splice(i,1);else{a.push(k);if(navigator.vibrate)try{navigator.vibrate(15)}catch(e){}}
-        if(a.length)done[dk]=a;else delete done[dk];saveJ("nv-done",done);tick(true)});
+        if(a.length)done[dk]=a;else delete done[dk];saveJ("nv-done",done);tick(true);onMarksChanged()});
       li.appendChild(cb)}
     ul.appendChild(li)});
   if(n.d!==lastDay){lastDay=n.d;renderMonth();renderRam();renderEvents();renderTasbeh()}}
@@ -794,19 +816,21 @@ function showNote(title,body,tag){
 function renderNotif(){
   var L=T[lang],box=$("nt-box"),b=$("nt-btn"),ts=$("nt-test"),st=$("nt-st"),ib=$("inst-btn"),is=$("inst-st"),jb=$("juma");
   box.hidden=!TOP;if(!TOP)return;
-  b.hidden=true;ts.hidden=true;jb.hidden=true;$("t-before").hidden=true;$("before").hidden=true;st.textContent="";
+  b.hidden=true;ts.hidden=true;jb.hidden=true;$("nag").hidden=true;$("t-before").hidden=true;$("before").hidden=true;st.textContent="";
   if(!ntSupported())st.textContent=(IOS&&!STANDALONE)?L.ntIos:L.ntNone;
   else if(Notification.permission==="denied")st.textContent=L.ntDenied;
   else{var on=notifyOn&&Notification.permission==="granted";b.hidden=false;b.textContent=on?L.ntOff:L.ntOn;b.className="act"+(on?" on":"");
     ts.hidden=!on;ts.textContent=L.ntTest;if(on)st.textContent=pushOn?L.ntPush:L.ntNote;
     $("t-before").hidden=!on;$("before").hidden=!on;$("t-before").textContent=L.before;
     jb.hidden=!on;$("t-juma").textContent=L.juma;jb.setAttribute("aria-pressed",jumaOn);
+    $("nag").hidden=!on;$("t-nag").textContent=L.nagTog;$("nag").setAttribute("aria-pressed",nagOn);
     var bx=$("before");bx.innerHTML="";OFFS.forEach(function(o){var c=document.createElement("button");c.type="button";
       c.textContent=o===0?L.atTime:(o+" "+L.minS);c.setAttribute("aria-pressed",offSel.indexOf(o)>=0);
       c.addEventListener("click",function(){var i=offSel.indexOf(o);if(i>=0){if(offSel.length>1)offSel.splice(i,1)}else offSel.push(o);
         offSel.sort(function(a,b){return a-b});save("nv-offs",offSel.join(","));renderNotif();syncPush()});bx.appendChild(c)})}
   ib.hidden=!installEvt;ib.textContent=L.inst;
   var showIos=IOS&&!STANDALONE&&ntSupported();is.hidden=!showIos;is.textContent=L.instIos}
+$("nag").addEventListener("click",function(){nagOn=!nagOn;save("nv-nag",nagOn?"1":"0");renderNotif();syncPush()});
 $("juma").addEventListener("click",function(){jumaOn=!jumaOn;save("nv-juma",jumaOn?"1":"0");renderNotif();syncPush()});
 $("nt-btn").addEventListener("click",function(){
   if(notifyOn&&Notification.permission==="granted"){notifyOn=false;save("nv-notify","0");stopPush();renderNotif();return}
@@ -818,9 +842,10 @@ window.addEventListener("appinstalled",function(){installEvt=null;renderNotif()}
 $("inst-btn").addEventListener("click",function(){if(installEvt){installEvt.prompt();installEvt=null;renderNotif()}});
 
 /* ---------- Сервер орқали эслатма (илова ёпиқ бўлса ҳам) ---------- */
-function settingsObj(){var L=T[lang],c=CITIES[cityI];
+function settingsObj(){var L=T[lang],c=CITIES[cityI],td=todayDone();
   return{lat:c[2],lng:c[3],city:cname(c),offs:offSel,names:L.names,enteredT:L.enteredT,leftT:L.leftT,title:L.title,fallBody:L.fallBody,
-    ramFajrAt:L.ramFajrAt,ramFajrLeft:L.ramFajrLeft,ramMaghAt:L.ramMaghAt,ramMaghLeft:L.ramMaghLeft,juma:jumaOn,jumaTitle:L.jumaTitle,jumaBody:L.jumaBody}}
+    ramFajrAt:L.ramFajrAt,ramFajrLeft:L.ramFajrLeft,ramMaghAt:L.ramMaghAt,ramMaghLeft:L.ramMaghLeft,juma:jumaOn,jumaTitle:L.jumaTitle,jumaBody:L.jumaBody,
+    nag:nagOn,askT:L.askT,askB:L.askB,warnT:L.warnT,warnB:L.warnB,doneBtn:L.doneBtn,doneD:td.d,doneL:td.l,push:PUSH_URL}}
 function b64uToBytes(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";var r=atob(s),o=new Uint8Array(r.length);for(var i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o}
 function writeSettings(){
   if(!TOP||!("caches" in window))return;var o=settingsObj();
@@ -840,9 +865,9 @@ function syncPush(){
         return (sub?sub.unsubscribe():Promise.resolve()).then(function(){return reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key})})
           .then(function(ns){save("nv-vapid",v.key);return ns})})})
   }).then(function(sub){
-    return fetch(PUSH_URL+"/subscribe",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sub:sub.toJSON(),city:cityI,offs:offSel,lang:lang,juma:jumaOn})})
+    return fetch(PUSH_URL+"/subscribe",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sub:sub.toJSON(),city:cityI,offs:offSel,lang:lang,juma:jumaOn,nag:nagOn})})
       .then(function(r){if(!r.ok)throw new Error("subscribe "+r.status)})
-  }).then(function(){pushOn=true;save("nv-push","1")}).catch(function(){pushOn=false;save("nv-push","0")})
+  }).then(function(){pushOn=true;save("nv-push","1");postMark()}).catch(function(){pushOn=false;save("nv-push","0")})
     .then(function(){pushBusy=false;renderNotif();if(pushAgain){pushAgain=false;syncPush()}})}
 function stopPush(){
   pushOn=false;save("nv-push","0");if(!ntSupported())return;
@@ -1062,6 +1087,134 @@ $("azan-test").addEventListener("click",function(){if(!azanAudio){$("azan-st").t
 document.addEventListener("pointerdown",function un(){if(azanAudio&&azanOn){azanAudio.muted=true;azanAudio.play().then(function(){azanAudio.pause();azanAudio.currentTime=0;azanAudio.muted=false}).catch(function(){azanAudio.muted=false})}},{once:true});
 function azanTick(n,t){if(!azanOn||!azanAudio)return;var m=Math.floor(n.sec/60);PR.forEach(function(k){if(t[k]===m){var id=dkey(n)+k;if(load("nv-azan-last","")!==id){save("nv-azan-last",id);azanAudio.currentTime=0;azanAudio.play().catch(function(){})}}})}
 loadAzan();
+/* ---------- Ўқимагунча эслатиш, масжидлар, қазо режаси ---------- */
+var T3={
+ cyr:{nagTog:"Ўқимагунча эслатиб турсин (ҳар 15 дақиқада)",askT:"{p} намозини ўқидингизми?",askB:"Вақти {t} гача. Ўқиган бўлсангиз, иловада белгиланг.",warnT:"{p} вақти тугаяпти!",warnB:"{t} да тугайди. Ўқиган бўлсангиз, белгиланг.",doneBtn:"Ўқидим ✓",
+  mosques:"Масжидлар",qplan:"Қазо режаси",mqNear:"Яқин масжидлар",mqLoading:"Масжидлар қидирилмоқда…",mqNone:"Яқин атрофда масжид топилмади. Ўзингиз қўшишингиз мумкин.",mqErr:"Харита маълумотини юклаб бўлмади. Интернетни текширинг.",
+  mqLoc:"Жойлашувингиз аниқланмади, {c} маркази бўйича кўрсатилмоқда.",mqAdd:"Масжид қўшиш",mqAddHint:"Масжид олдида турган бўлсангиз, номини ёзиб сақланг. Жойлашув ҳозирги жойингиздан олинади.",mqName:"Масжид номи",mqSave:"Сақлаш",mqCancel:"Бекор қилиш",
+  mqAdded:"Масжид қўшилди. Раҳмат!",mqExists:"Бу жойда масжид аллақачон бор.",mqNeedLoc:"Масжид қўшиш учун жойлашувга рухсат беринг.",mqRoute:"Йўл",mqJam:"Жамоат вақтлари",mqJamEdit:"Жамоат вақтини киритиш",mqJamNone:"Жамоат вақти ҳали киритилмаган",
+  mqJamBy:"Фойдаланувчилар киритган · {d}",mqJamSaved:"Сақланди. Раҳмат!",mqErrSave:"Сақлаб бўлмади. Интернетни текширинг.",mqUnnamed:"Масжид",mqUser:"фойдаланувчи қўшган",
+  mqSrc:"Харита: © OpenStreetMap ҳиссадорлари. Жамоат вақтларини фойдаланувчилар киритади — масжиднинг ўзида аниқлаштиринг.",
+  qpLeft:"Қолган қазо намозлар",qpCalcT:"Ҳисоблаб бериш",qpYears:"Йил",qpMonths:"Ой",qpCalcHint:"Неча йил ва ой намоз ўқимагансиз? Ҳар кунга 5 фарз ва витр, яъни 6 та намоз ҳисобланади.",qpCalcBtn:"Ҳисоблаш",qpSet:"Қазо сонини {n} та қилиш",
+  qpGoal:"Кунлик мақсад",qpToday:"Бугун ўқилган қазо",qpPlus:"+1 қазо ўқидим",qpUndo:"Бекор",qpFinish:"Шу суръатда {d} кунда тугайди — {date}",qpDone:"Қазо намозлар қолмаган. Аллоҳ қабул қилсин!",
+  qpNote:"Қазо ўқиганда ниятда қайси намоз эканини айтинг, масалан: «зиммамдаги энг аввалги бомдод намозининг фарзи». Саволларингизни имомдан сўранг."},
+ lat:{nagTog:"O‘qimaguncha eslatib tursin (har 15 daqiqada)",askT:"{p} namozini o‘qidingizmi?",askB:"Vaqti {t} gacha. O‘qigan bo‘lsangiz, ilovada belgilang.",warnT:"{p} vaqti tugayapti!",warnB:"{t} da tugaydi. O‘qigan bo‘lsangiz, belgilang.",doneBtn:"O‘qidim ✓",
+  mosques:"Masjidlar",qplan:"Qazo rejasi",mqNear:"Yaqin masjidlar",mqLoading:"Masjidlar qidirilmoqda…",mqNone:"Yaqin atrofda masjid topilmadi. O‘zingiz qo‘shishingiz mumkin.",mqErr:"Xarita ma’lumotini yuklab bo‘lmadi. Internetni tekshiring.",
+  mqLoc:"Joylashuvingiz aniqlanmadi, {c} markazi bo‘yicha ko‘rsatilmoqda.",mqAdd:"Masjid qo‘shish",mqAddHint:"Masjid oldida turgan bo‘lsangiz, nomini yozib saqlang. Joylashuv hozirgi joyingizdan olinadi.",mqName:"Masjid nomi",mqSave:"Saqlash",mqCancel:"Bekor qilish",
+  mqAdded:"Masjid qo‘shildi. Rahmat!",mqExists:"Bu joyda masjid allaqachon bor.",mqNeedLoc:"Masjid qo‘shish uchun joylashuvga ruxsat bering.",mqRoute:"Yo‘l",mqJam:"Jamoat vaqtlari",mqJamEdit:"Jamoat vaqtini kiritish",mqJamNone:"Jamoat vaqti hali kiritilmagan",
+  mqJamBy:"Foydalanuvchilar kiritgan · {d}",mqJamSaved:"Saqlandi. Rahmat!",mqErrSave:"Saqlab bo‘lmadi. Internetni tekshiring.",mqUnnamed:"Masjid",mqUser:"foydalanuvchi qo‘shgan",
+  mqSrc:"Xarita: © OpenStreetMap hissadorlari. Jamoat vaqtlarini foydalanuvchilar kiritadi — masjidning o‘zida aniqlashtiring.",
+  qpLeft:"Qolgan qazo namozlar",qpCalcT:"Hisoblab berish",qpYears:"Yil",qpMonths:"Oy",qpCalcHint:"Necha yil va oy namoz o‘qimagansiz? Har kunga 5 farz va vitr, ya’ni 6 ta namoz hisoblanadi.",qpCalcBtn:"Hisoblash",qpSet:"Qazo sonini {n} ta qilish",
+  qpGoal:"Kunlik maqsad",qpToday:"Bugun o‘qilgan qazo",qpPlus:"+1 qazo o‘qidim",qpUndo:"Bekor",qpFinish:"Shu sur’atda {d} kunda tugaydi — {date}",qpDone:"Qazo namozlar qolmagan. Alloh qabul qilsin!",
+  qpNote:"Qazo o‘qiganda niyatda qaysi namoz ekanini ayting, masalan: «zimmamdagi eng avvalgi bomdod namozining farzi». Savollaringizni imomdan so‘rang."},
+ ru:{nagTog:"Напоминать, пока не отмечу (каждые 15 мин)",askT:"Вы прочитали {p}?",askB:"Время до {t}. Если прочитали — отметьте в приложении.",warnT:"Время {p} заканчивается!",warnB:"Заканчивается в {t}. Если прочитали — отметьте.",doneBtn:"Прочитал ✓",
+  mosques:"Мечети",qplan:"План каза",mqNear:"Мечети рядом",mqLoading:"Ищем мечети…",mqNone:"Рядом мечетей не найдено. Можете добавить сами.",mqErr:"Не удалось загрузить карту. Проверьте интернет.",
+  mqLoc:"Местоположение не определено, показано по центру: {c}.",mqAdd:"Добавить мечеть",mqAddHint:"Если вы стоите у мечети, введите её название и сохраните. Координаты берутся из вашего местоположения.",mqName:"Название мечети",mqSave:"Сохранить",mqCancel:"Отмена",
+  mqAdded:"Мечеть добавлена. Спасибо!",mqExists:"Здесь мечеть уже есть.",mqNeedLoc:"Чтобы добавить мечеть, разрешите доступ к местоположению.",mqRoute:"Маршрут",mqJam:"Время джамаата",mqJamEdit:"Указать время джамаата",mqJamNone:"Время джамаата ещё не указано",
+  mqJamBy:"Указали пользователи · {d}",mqJamSaved:"Сохранено. Спасибо!",mqErrSave:"Не удалось сохранить. Проверьте интернет.",mqUnnamed:"Мечеть",mqUser:"добавлена пользователем",
+  mqSrc:"Карта: © участники OpenStreetMap. Время джамаата указывают пользователи — уточняйте в мечети.",
+  qpLeft:"Осталось каза-намазов",qpCalcT:"Рассчитать",qpYears:"Лет",qpMonths:"Месяцев",qpCalcHint:"Сколько лет и месяцев вы не молились? За каждый день считается 5 фарзов и витр, то есть 6 намазов.",qpCalcBtn:"Рассчитать",qpSet:"Установить {n} каза",
+  qpGoal:"Цель в день",qpToday:"Сегодня восполнено",qpPlus:"+1 каза прочитан",qpUndo:"Отмена",qpFinish:"В таком темпе закончите через {d} дн. — {date}",qpDone:"Каза-намазов не осталось. Да примет Аллах!",
+  qpNote:"При намерении называйте, какой намаз восполняете, например: «самый первый пропущенный фаджр (фарз)». С вопросами обращайтесь к имаму."}};
+for(var lk3 in T3)for(var kk3 in T3[lk3])T[lk3][kk3]=T3[lk3][kk3];
+MORE.splice(5,0,["mosques",'<path d="M4 21h16M6 21v-8h12v8M9 13a3 3 0 0 1 6 0M12 3v3M12 6c-3 0-5 2.5-5 5h10c0-2.5-2-5-5-5zM4 21V9M20 21V9"/>'],["qplan",'<rect x="4" y="4" width="16" height="17" rx="2"/><path d="M8 2v4M16 2v4M4 9h16M8.5 14.5l2.5 2.5 4.5-5"/>']);
+SUBS.push("mosques","qplan");
+
+/* --- ўқимагунча эслатиш --- */
+var nagOn=load("nv-nag","1")==="1";
+function todayDone(){var n=nowTk();return{d:dkey(n),l:(done[dkey(n)]||[]).slice()}}
+function postMark(){if(!PUSH_URL||!pushOn||!ntSupported())return;var td=todayDone();
+  navigator.serviceWorker.ready.then(function(r){return r.pushManager&&r.pushManager.getSubscription()}).then(function(sub){if(!sub)return;
+    return fetch(PUSH_URL+"/mark",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({endpoint:sub.endpoint,d:td.d,list:td.l})})}).catch(function(){})}
+function onMarksChanged(){writeSettings();postMark()}
+/* SW «Ўқидим» тугмаси орқали қўйилган белгиларни олиш */
+function mergeSwMarks(){if(!TOP||!("caches" in window))return;
+  caches.open("namoz-settings").then(function(c){return c.match("/__namoz_marks").then(function(r){if(!r)return;return r.json().then(function(m){var ch=false;
+    for(var d in m)(m[d]||[]).forEach(function(k){var a=done[d]||[];if(a.indexOf(k)<0){a.push(k);done[d]=a;ch=true}});
+    if(ch){saveJ("nv-done",done);tick(true)}return c.delete("/__namoz_marks")})})}).catch(function(){})}
+document.addEventListener("visibilitychange",function(){if(!document.hidden)mergeSwMarks()});
+$("mq-add").addEventListener("click",function(){mq.adding=!mq.adding;drawMqList();$("mq-list").scrollTop=0});
+
+/* --- масжидлар --- */
+var mq={map:null,me:null,layer:null,items:[],open:null,edit:null,adding:false,loaded:false,src:null};
+function loadLeaflet(){if(window.L&&window.L.map)return Promise.resolve();
+  return new Promise(function(res,rej){var l=document.createElement("link");l.rel="stylesheet";l.href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css";document.head.appendChild(l);
+    var s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";s.onload=function(){res()};s.onerror=rej;document.head.appendChild(s)})}
+function distKm(a,b,c,d){var R=D,x=Math.sin((c-a)*R/2)*Math.sin((c-a)*R/2)+Math.cos(a*R)*Math.cos(c*R)*Math.sin((d-b)*R/2)*Math.sin((d-b)*R/2);return 12742*Math.asin(Math.sqrt(x))}
+function fmtDist(k){var L=T[lang];return k<1?Math.round(k*1000)+(lang==="lat"?" m":" м"):(Math.round(k*10)/10)+(lang==="lat"?" km":" км")}
+function getPos(){return new Promise(function(res){if(!TOP||!("geolocation" in navigator))return res(null);
+  navigator.geolocation.getCurrentPosition(function(p){res({la:p.coords.latitude,lo:p.coords.longitude})},function(){res(null)},{enableHighAccuracy:true,timeout:12000,maximumAge:120000})})}
+var OVP=["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter","https://maps.mail.ru/osm/tools/overpass/api/interpreter"];
+function osmMosques(la,lo){var ck="nv-osm-"+la.toFixed(2)+"-"+lo.toFixed(2),c=loadJ(ck,null);if(c&&Date.now()-c.ts<86400000*3)return Promise.resolve(c.list);
+  var q='[out:json][timeout:25];(node["amenity"="place_of_worship"]["religion"="muslim"](around:7000,'+la+','+lo+');way["amenity"="place_of_worship"]["religion"="muslim"](around:7000,'+la+','+lo+'););out center 150;';
+  var i=0;function next(){if(i>=OVP.length)return Promise.reject(new Error("overpass"));var u=OVP[i++];
+    return fetch(u,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"data="+encodeURIComponent(q)}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).catch(function(){return next()})}
+  return next().then(function(j){var list=(j.elements||[]).map(function(e){var t=e.tags||{},p=e.center||e;
+    return{id:e.type.charAt(0)+e.id,n:t["name:uz"]||t.name||t["name:ru"]||"",nr:t["name:ru"]||t.name||"",la:p.lat,lo:p.lon}}).filter(function(m){return typeof m.la==="number"});
+    saveJ(ck,{ts:Date.now(),list:list});return list})}
+function srvMosques(la,lo){if(!PUSH_URL)return Promise.resolve({});return fetch(PUSH_URL+"/mosques?lat="+la+"&lon="+lo).then(function(r){return r.json()}).then(function(j){return j.list||{}}).catch(function(){return{}})}
+function renderMosques(){var L=T[lang];$("mq-st").textContent=L.mqLoading;$("mq-add").textContent=L.mqAdd;
+  loadLeaflet().then(function(){if(!mq.map){mq.map=window.L.map("mq-map",{zoomControl:false,attributionControl:true}).setView([CITIES[cityI][5],CITIES[cityI][6]],13);
+      window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(mq.map);mq.layer=window.L.layerGroup().addTo(mq.map)}
+    setTimeout(function(){mq.map.invalidateSize()},50)}).catch(function(){$("mq-map").hidden=true});
+  getPos().then(function(p){var fb=!p;if(!p)p={la:CITIES[cityI][5],lo:CITIES[cityI][6]};mq.me=fb?null:p;mq.src=p;
+    return Promise.all([osmMosques(p.la,p.lo).catch(function(){return null}),srvMosques(p.la,p.lo)]).then(function(r){
+      var osm=r[0],srv=r[1],by={};(osm||[]).forEach(function(m){by[m.id]=m});
+      for(var id in srv){var s=srv[id];if(by[id]){by[id].t=s.t;by[id].at=s.at}else by[id]={id:id,n:s.n,nr:s.n,la:s.la,lo:s.lo,t:s.t,at:s.at,u:!!s.u}}
+      mq.items=Object.keys(by).map(function(k){var m=by[k];m.km=distKm(p.la,p.lo,m.la,m.lo);return m}).filter(function(m){return m.km<=8}).sort(function(a,b){return a.km-b.km}).slice(0,60);
+      var st=osm===null&&!Object.keys(srv).length?L.mqErr:(!mq.items.length?L.mqNone:"");if(fb&&!st)st=fill(L.mqLoc,{c:cname(CITIES[cityI])});else if(fb)st+=" "+fill(L.mqLoc,{c:cname(CITIES[cityI])});
+      $("mq-st").textContent=st;$("mq-st").hidden=!st;drawMq()})})}
+function mqName(m){var L=T[lang];var n=lang==="ru"?(m.nr||m.n):m.n;return n?(lang==="cyr"&&/[a-z]/i.test(n)?toCyr(n):n):L.mqUnnamed}
+function drawMq(){var L=T[lang];
+  if(mq.map&&window.L){mq.layer.clearLayers();var pts=[];
+    if(mq.me){window.L.circleMarker([mq.me.la,mq.me.lo],{radius:8,color:"#fff",weight:3,fillColor:"#2f6fc4",fillOpacity:1}).addTo(mq.layer);pts.push([mq.me.la,mq.me.lo])}
+    mq.items.forEach(function(m,i){var mk=window.L.circleMarker([m.la,m.lo],{radius:i<3?9:7,color:"#fff",weight:2,fillColor:m.t&&Object.keys(m.t).length?"#1f7a55":"#a8324a",fillOpacity:1}).addTo(mq.layer);
+      mk.on("click",function(){mq.open=m.id;drawMqList();var el=document.querySelector('[data-mq="'+m.id+'"]');if(el)el.scrollIntoView({block:"nearest",behavior:"smooth"})});if(i<8)pts.push([m.la,m.lo])});
+    if(pts.length>1)mq.map.fitBounds(pts,{padding:[24,24],maxZoom:16});else if(pts.length)mq.map.setView(pts[0],15)}
+  drawMqList()}
+function drawMqList(){var L=T[lang],box=$("mq-list");box.innerHTML="";
+  if(mq.adding){var f=document.createElement("div");f.className="card zf";f.innerHTML='<p class="mn"></p><label><span></span><input id="mq-nm" maxlength="60" autocomplete="off" style="width:60%;text-align:left"></label><div class="row2"><button type="button" class="act ghost" id="mq-c"></button><button type="button" class="act" id="mq-s"></button></div><p class="mn" id="mq-fs"></p>';
+    f.querySelector("p").textContent=L.mqAddHint;f.querySelector("label span").textContent=L.mqName;f.querySelector("#mq-c").textContent=L.mqCancel;f.querySelector("#mq-s").textContent=L.mqSave;box.appendChild(f);
+    f.querySelector("#mq-c").onclick=function(){mq.adding=false;drawMqList()};
+    f.querySelector("#mq-s").onclick=function(){var nm=$("mq-nm").value.trim(),fs=$("mq-fs");if(nm.length<2){$("mq-nm").focus();return}
+      getPos().then(function(p){if(!p){fs.textContent=L.mqNeedLoc;return}
+        fetch(PUSH_URL+"/mosque",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:nm,lat:p.la,lon:p.lo})}).then(function(r){return r.json().then(function(j){return[r.status,j]})}).then(function(x){
+          if(x[0]===409){fs.textContent=L.mqExists;return}if(!x[1].ok)throw 0;var m=x[1].m;
+          mq.items.unshift({id:x[1].id,n:m.n,nr:m.n,la:m.la,lo:m.lo,t:{},u:true,km:0});mq.adding=false;mq.open=x[1].id;drawMq();alertBox(L.mqAdded)}).catch(function(){fs.textContent=L.mqErrSave})})};
+    setTimeout(function(){var i=$("mq-nm");if(i)i.focus()},50)}
+  mq.items.forEach(function(m){var c=document.createElement("div");c.className="card mqc";c.setAttribute("data-mq",m.id);var has=m.t&&Object.keys(m.t).length;
+    var h='<button type="button" class="mqh"><b></b><span class="km"></span></button>';
+    if(has){h+='<div class="jt">';["fajr","dhuhr","asr","magh","isha","juma"].forEach(function(k){if(m.t[k])h+='<span class="pill'+(k==="juma"?" v":" f")+'">'+esc(k==="juma"?L.juma:L.names[k])+" "+m.t[k]+"</span>"});h+="</div>"}
+    if(mq.open===m.id){
+      if(!has)h+='<div class="mn">'+esc(L.mqJamNone)+'</div>';else if(m.at){var d=new Date(m.at+TZ*3600000);h+='<div class="src">'+esc(fill(L.mqJamBy,{d:d.getUTCDate()+" "+L.months[d.getUTCMonth()]}))+'</div>'}
+      if(mq.edit===m.id){h+='<div class="jed">';["fajr","dhuhr","asr","magh","isha","juma"].forEach(function(k){h+='<label><span>'+esc(k==="juma"?L.juma:L.names[k])+'</span><input type="time" data-j="'+k+'" value="'+((m.t&&m.t[k])||"")+'"></label>'});
+        h+='</div><div class="row2"><button type="button" class="act ghost" data-a="cancel"></button><button type="button" class="act" data-a="save"></button></div><p class="mn" data-a="msg"></p>'}
+      else h+='<div class="row3"><a class="act ghost" target="_blank" rel="noopener" href="https://yandex.uz/maps/?rtext=~'+m.la+','+m.lo+'&rtt=pd">Yandex</a><a class="act ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+m.la+','+m.lo+'&travelmode=walking">Google</a><button type="button" class="act" data-a="edit"></button></div>'}
+    c.innerHTML=h;c.querySelector(".mqh b").textContent=mqName(m);c.querySelector(".km").textContent=fmtDist(m.km)+(m.u?" · "+L.mqUser:"");
+    c.querySelector(".mqh").onclick=function(){mq.open=mq.open===m.id?null:m.id;mq.edit=null;drawMqList();if(mq.map&&mq.open)mq.map.panTo([m.la,m.lo])};
+    var eb=c.querySelector('[data-a="edit"]');if(eb){eb.textContent=L.mqJamEdit;eb.onclick=function(){mq.edit=m.id;drawMqList()}}
+    var cb=c.querySelector('[data-a="cancel"]');if(cb){cb.textContent=L.mqCancel;cb.onclick=function(){mq.edit=null;drawMqList()}}
+    var sb=c.querySelector('[data-a="save"]');if(sb){sb.textContent=L.mqSave;sb.onclick=function(){var t={};Array.prototype.forEach.call(c.querySelectorAll("input[data-j]"),function(i){if(i.value)t[i.getAttribute("data-j")]=i.value.slice(0,5)});
+      fetch(PUSH_URL+"/jamoat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:m.id,name:m.n,lat:m.la,lon:m.lo,t:t})}).then(function(r){return r.json()}).then(function(j){if(!j.ok)throw 0;
+        m.t=j.m.t;m.at=j.m.at;mq.edit=null;drawMq();alertBox(L.mqJamSaved)}).catch(function(){c.querySelector('[data-a="msg"]').textContent=L.mqErrSave})}}
+    box.appendChild(c)});
+  var p=document.createElement("p");p.className="ld";p.textContent=L.mqSrc;box.appendChild(p)}
+
+/* --- қазо режаси --- */
+var qp=loadJ("nv-qplan",{goal:5,d:"",n:0});
+function renderQplan(){var L=T[lang],n=nowTk(),dk=dkey(n);if(qp.d!==dk){qp.d=dk;qp.n=0;saveJ("nv-qplan",qp)}
+  var sc=$("qplan-sc"),h='<div class="big"><div style="grid-column:span 3"><b>'+qaza+'</b><span>'+esc(L.qpLeft)+'</span></div></div>';
+  h+='<div class="card"><div class="sec" style="margin:0">'+esc(L.qpToday)+': '+qp.n+' / '+qp.goal+'</div><div class="row2"><button type="button" class="act ghost" id="qp-undo"></button><button type="button" class="act" id="qp-plus"></button></div>';
+  if(qaza>0){var days=Math.ceil(qaza/qp.goal),fd=addDay(n.y,n.m,n.d,days);h+='<div class="mn">'+esc(fill(L.qpFinish,{d:days}).replace("{date}",fd.d+" "+L.months[fd.m-1]+" "+fd.y))+'</div>'}else h+='<div class="mn">'+esc(L.qpDone)+'</div>';
+  h+='</div><div class="sec">'+esc(L.qpGoal)+'</div><div class="seg" id="qp-goal"></div>';
+  h+='<div class="sec">'+esc(L.qpCalcT)+'</div><div class="card zf"><p class="mn" style="margin:0">'+esc(L.qpCalcHint)+'</p><label><span>'+esc(L.qpYears)+'</span><input inputmode="numeric" id="qp-y" placeholder="0"></label><label><span>'+esc(L.qpMonths)+'</span><input inputmode="numeric" id="qp-m" placeholder="0"></label><button type="button" class="act ghost" id="qp-calc"></button><button type="button" class="act" id="qp-set" hidden></button></div>';
+  h+='<p class="ld">'+esc(L.qpNote)+'</p>';sc.innerHTML=h;
+  $("qp-undo").textContent=L.qpUndo;$("qp-plus").textContent=L.qpPlus;$("qp-calc").textContent=L.qpCalcBtn;
+  $("qp-plus").onclick=function(){if(qaza>0){qaza--;save("nv-qaza",String(qaza))}qp.n++;saveJ("nv-qplan",qp);if(navigator.vibrate)try{navigator.vibrate(15)}catch(e){}renderQplan();$("s-qz").textContent=qaza};
+  $("qp-undo").onclick=function(){if(qp.n>0){qp.n--;qaza++;save("nv-qaza",String(qaza));saveJ("nv-qplan",qp);renderQplan();$("s-qz").textContent=qaza}};
+  var g=$("qp-goal");[1,2,3,5,6,10].forEach(function(v){var b=document.createElement("button");b.type="button";b.textContent=v;b.setAttribute("aria-pressed",qp.goal===v);b.onclick=function(){qp.goal=v;saveJ("nv-qplan",qp);renderQplan()};g.appendChild(b)});
+  var calcN=0;$("qp-calc").onclick=function(){var y=num($("qp-y").value),m=num($("qp-m").value);calcN=Math.round((y*365.25+m*30.44)*6);var s=$("qp-set");s.hidden=!calcN;s.textContent=fill(L.qpSet,{n:money(calcN)})};
+  $("qp-set").onclick=function(){qaza=calcN;save("nv-qaza",String(qaza));renderQplan();$("s-qz").textContent=qaza}}
 
 /* ---------- Бошқарув ---------- */
 function setCity(e){cityI=parseInt(e.target.value,10)||0;save("nv-city",String(cityI));$("loc-st").hidden=true;renderStatic();syncPush()}
@@ -1080,6 +1233,7 @@ document.addEventListener("dblclick",function(e){e.preventDefault()},{passive:fa
 document.addEventListener("visibilitychange",function(){if(!document.hidden)tick(true)});
 (function(){var sp=document.getElementById("splash");
   setTimeout(function(){sp.className="done";setTimeout(function(){if(sp.parentNode)sp.parentNode.removeChild(sp)},500)},800)})();
+mergeSwMarks();
 if(notifyOn)syncPush();else writeSettings();
 })();
 </script>
