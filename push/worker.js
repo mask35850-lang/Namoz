@@ -157,15 +157,15 @@ export function parseOsm(j) {
   }
   return out;
 }
-async function overpass(la, lo) {
+async function overpass(la, lo, log = []) {
   const r = 'around:13000,' + la + ',' + lo;
   const q = '[out:json][timeout:25];(nwr["amenity"="place_of_worship"]["religion"="muslim"](' + r + ');nwr["building"="mosque"](' + r + '););out center 400;';
   for (const u of OVP) {
     try {
       const res = await fetch(u, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded", "User-Agent": "namoz-vaqtlari/1.0 (mask35850-lang.github.io/Namoz)" }, body: "data=" + encodeURIComponent(q), signal: AbortSignal.timeout(20000) });
-      if (!res.ok) continue;
+      if (!res.ok) { log.push(u.split("/")[2] + ":" + res.status); continue; }
       return parseOsm(await res.json());
-    } catch (e) { /* кейингисини синаймиз */ }
+    } catch (e) { log.push(u.split("/")[2] + ":" + (e && e.name)); }
   }
   return null;
 }
@@ -207,9 +207,9 @@ export default {
       const cla = Math.round(la * 10) / 10, clo = Math.round(lo * 10) / 10, key = "osm:" + cla + ":" + clo;
       let c = await env.SUBS.get(key, "json");
       if (!c || Date.now() - c.ts > 7 * 86400000) {
-        const fresh = await overpass(cla, clo);
+        const log = [], fresh = await overpass(cla, clo, log);
         if (fresh) { c = { ts: Date.now(), list: fresh }; await env.SUBS.put(key, JSON.stringify(c)); }
-        else if (!c) return json({ error: "overpass" }, 502);
+        else if (!c) return json({ error: "overpass", log });
       }
       return json({ list: c.list.filter(m => km(la, lo, m.la, m.lo) <= 10), ts: c.ts });
     }
