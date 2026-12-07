@@ -133,16 +133,17 @@ export async function runMinute(env, nowMs = Date.now()) {
     return false;
   });
   if (!due.length) return { sent: 0 };
-  const v = await vapid(env), cache = {};
+  const v = await vapid(env), cache = {}, errs = [];
   let changed = false, sent = 0;
   // Бепул режимда бир марта ишлашда 50 тагача сўров мумкин
   await Promise.all(due.slice(0, 45).map(async s => {
     try {
       const r = await fetch(s.endpoint, { method: "POST", headers: { Authorization: await vapidHeader(v, s.endpoint, cache), TTL: "300", Urgency: "high", "Content-Length": "0" } });
-      if (r.status === 404 || r.status === 410) { delete subs[s.endpoint]; changed = true; } else if (r.ok) sent++;
-    } catch (e) { /* кейинги дақиқада яна уриниб кўрилади */ }
+      if (r.status === 404 || r.status === 410) { delete subs[s.endpoint]; changed = true; errs.push(r.status + " (o'chirildi)"); } else if (r.ok) sent++; else errs.push(r.status + " " + (await r.text()).slice(0, 120));
+    } catch (e) { errs.push("xato " + (e && e.message)); }
   }));
   if (changed) await env.SUBS.put("subs", JSON.stringify(subs));
+  await env.SUBS.put("diag", JSON.stringify({ ts: nowMs, due: due.length, sent, errs: errs.slice(0, 5) }));
   return { sent, due: due.length };
 }
 
@@ -178,7 +179,8 @@ export default {
     if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
     if (url.pathname === "/.well-known/assetlinks.json") return new Response(JSON.stringify(LINKS), { headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" } });
     if (req.method === "GET" && url.pathname === "/vapid") return json({ key: (await vapid(env)).pub });
-    if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/status")) return json({ ok: true, name: "namoz-push", subs: Object.keys(await loadSubs(env)).length });
+    if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/status")) { const sb = await loadSubs(env), dg = await env.SUBS.get("diag", "json");
+      return json({ ok: true, name: "namoz-push", subs: Object.keys(sb).length, list: Object.values(sb).map(x => ({ host: x.endpoint.split("/")[2], city: x.city, offs: x.offs, nag: !!x.nag })), lastSend: dg }); }
     if (req.method === "POST" && (url.pathname === "/subscribe" || url.pathname === "/unsubscribe")) {
       let b; try { b = await req.json(); } catch (e) { return json({ error: "bad json" }, 400); }
       const subs = await loadSubs(env);
