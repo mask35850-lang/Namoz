@@ -138,7 +138,7 @@ export async function runMinute(env, nowMs = Date.now()) {
   // Бепул режимда бир марта ишлашда 50 тагача сўров мумкин
   await Promise.all(due.slice(0, 45).map(async s => {
     try {
-      const r = await fetch(s.endpoint, { method: "POST", headers: { Authorization: await vapidHeader(v, s.endpoint, cache), TTL: "300", Urgency: "high", "Content-Length": "0" } });
+      const r = await fetch(s.endpoint, { method: "POST", headers: { Authorization: await vapidHeader(v, s.endpoint, cache), TTL: "1200", Urgency: "high", "Content-Length": "0" } });
       if (r.status === 404 || r.status === 410) { delete subs[s.endpoint]; changed = true; errs.push(r.status + " (o'chirildi)"); } else if (r.ok) sent++; else errs.push(r.status + " " + (await r.text()).slice(0, 120));
     } catch (e) { errs.push("xato " + (e && e.message)); }
   }));
