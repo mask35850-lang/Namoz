@@ -626,7 +626,7 @@ var T={
   ntIos:"iPhone’да эслатма ишлаши учун аввал иловани экранга қўшинг: Safari’да «Улашиш» → «Экранга қўшиш».",
   ntNone:"Бу браузер билдиришномани қўлламайди.",ntNote:"Ҳозирча эслатма илова очиқ турганда келади.",ntPush:"Эслатма илова ёпиқ бўлса ҳам келади.",
   before:"Қачон эслатсин (бир нечтасини танлаш мумкин)",atTime:"Кирганда",minS:"дақ.",juma:"Жума эслатмаси (жума куни 10:00 да)",
-  enteredT:"{p} вақти кирди",leftT:"{p}гача {n} дақиқа қолди",testBody:"Эслатма ишлаяпти",fallBody:"Намоз вақти яқинлашди",
+  enteredT:"{p} вақти кирди",leftT:"{p}гача {n} дақиқа қолди",testBody:"Эслатма ишлаяпти",testSent:"Синов юборилди — 10 сония ичида эслатма келиши керак. Иловани ёпиб кутиб кўринг.",testFail:"Синов юборилмади",fallBody:"Намоз вақти яқинлашди",
   ramFajrAt:"Саҳарлик вақти тугади",ramFajrLeft:"Саҳарлик тугашига {n} дақиқа қолди",ramMaghAt:"Ифтор вақти бўлди",ramMaghLeft:"Ифторга {n} дақиқа қолди",
   jumaTitle:"Бугун жума",jumaBody:"Жума муборак! Жума намозига ўз вақтида боринг.",
   inst:"Иловани телефонга ўрнатиш",instIos:"Экранга қўшиш: Safari’да «Улашиш» тугмаси → «Экранга қўшиш».",
@@ -658,7 +658,7 @@ var T={
   ntIos:"iPhone’da eslatma ishlashi uchun avval ilovani ekranga qo‘shing: Safari’da «Ulashish» → «Ekranga qo‘shish».",
   ntNone:"Bu brauzer bildirishnomani qo‘llamaydi.",ntNote:"Hozircha eslatma ilova ochiq turganda keladi.",ntPush:"Eslatma ilova yopiq bo‘lsa ham keladi.",
   before:"Qachon eslatsin (bir nechtasini tanlash mumkin)",atTime:"Kirganda",minS:"daq.",juma:"Juma eslatmasi (juma kuni 10:00 da)",
-  enteredT:"{p} vaqti kirdi",leftT:"{p}gacha {n} daqiqa qoldi",testBody:"Eslatma ishlayapti",fallBody:"Namoz vaqti yaqinlashdi",
+  enteredT:"{p} vaqti kirdi",leftT:"{p}gacha {n} daqiqa qoldi",testBody:"Eslatma ishlayapti",testSent:"Sinov yuborildi — 10 soniya ichida eslatma kelishi kerak. Ilovani yopib kutib ko‘ring.",testFail:"Sinov yuborilmadi",fallBody:"Namoz vaqti yaqinlashdi",
   ramFajrAt:"Saharlik vaqti tugadi",ramFajrLeft:"Saharlik tugashiga {n} daqiqa qoldi",ramMaghAt:"Iftor vaqti bo‘ldi",ramMaghLeft:"Iftorga {n} daqiqa qoldi",
   jumaTitle:"Bugun juma",jumaBody:"Juma muborak! Juma namoziga o‘z vaqtida boring.",
   inst:"Ilovani telefonga o‘rnatish",instIos:"Ekranga qo‘shish: Safari’da «Ulashish» tugmasi → «Ekranga qo‘shish».",
@@ -691,7 +691,7 @@ var T={
   ntIos:"Чтобы уведомления работали на iPhone, добавьте приложение на экран: Safari → «Поделиться» → «На экран „Домой“».",
   ntNone:"Этот браузер не поддерживает уведомления.",ntNote:"Пока уведомления приходят, только когда приложение открыто.",ntPush:"Уведомления придут, даже если приложение закрыто.",
   before:"Когда напоминать (можно выбрать несколько)",atTime:"В начале",minS:"мин",juma:"Напоминание о пятнице (в пятницу в 10:00)",
-  enteredT:"Наступило время: {p}",leftT:"До {p} осталось {n} мин",testBody:"Уведомления работают",fallBody:"Скоро время намаза",
+  enteredT:"Наступило время: {p}",leftT:"До {p} осталось {n} мин",testBody:"Уведомления работают",testSent:"Тест отправлен — уведомление придёт в течение 10 секунд. Закройте приложение и подождите.",testFail:"Тест не отправлен",fallBody:"Скоро время намаза",
   ramFajrAt:"Время сухура закончилось",ramFajrLeft:"До конца сухура {n} мин",ramMaghAt:"Время ифтара",ramMaghLeft:"До ифтара {n} мин",
   jumaTitle:"Сегодня пятница",jumaBody:"Джума мубарак! Не опоздайте на пятничный намаз.",
   inst:"Установить приложение",instIos:"Добавить на экран: Safari → «Поделиться» → «На экран „Домой“».",
@@ -1025,7 +1025,16 @@ $("nt-btn").addEventListener("click",function(){
   if(notifyOn&&Notification.permission==="granted"){notifyOn=false;save("nv-notify","0");stopPush();renderNotif();return}
   var dn=function(p){if(p==="granted"){notifyOn=true;save("nv-notify","1");syncPush()}renderNotif()};
   try{var r=Notification.requestPermission(dn);if(r&&r.then)r.then(dn)}catch(e){renderNotif()}});
-$("nt-test").addEventListener("click",function(){var L=T[lang];showNote(L.title,L.testBody,"namoz-test")});
+$("nt-test").addEventListener("click",function(){var L=T[lang],st=$("nt-st");
+  if(!PUSH_URL||!pushOn||!ntSupported()){showNote(L.title,L.testBody,"namoz-test");return}
+  /* сервер орқали ҳақиқий синов: илова ёпиқ бўлса ҳам шу йўл билан келади */
+  var o=settingsObj();o.testAt=Date.now();o.testBody=L.testBody;
+  caches.open("namoz-settings").then(function(ch){return ch.put("/__namoz_settings",new Response(JSON.stringify(o),{headers:{"Content-Type":"application/json"}}))})
+  .then(function(){return navigator.serviceWorker.ready}).then(function(r){return r.pushManager.getSubscription()})
+  .then(function(sub){if(!sub){pushOn=false;save("nv-push","0");syncPush();throw new Error("nosub")}
+    return fetch(PUSH_URL+"/test",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({endpoint:sub.endpoint})}).then(function(r){return r.json()})})
+  .then(function(j){st.hidden=false;st.textContent=j.ok?L.testSent:(L.testFail+" ("+(j.status||j.error||"?")+")");if(!j.ok&&j.error==="no sub"){pushOn=false;save("nv-push","0");syncPush()}})
+  .catch(function(e){st.hidden=false;st.textContent=L.testFail;showNote(L.title,L.testBody,"namoz-test")})});
 window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();installEvt=e;renderNotif()});
 window.addEventListener("appinstalled",function(){installEvt=null;renderNotif()});
 $("inst-btn").addEventListener("click",function(){if(installEvt){installEvt.prompt();installEvt=null;renderNotif()}});

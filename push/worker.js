@@ -196,6 +196,17 @@ export default {
       await env.SUBS.put("subs", JSON.stringify(subs));
       return json({ ok: true });
     }
+    if (req.method === "POST" && url.pathname === "/test") {
+      let b; try { b = await req.json(); } catch (e) { return json({ error: "bad json" }, 400); }
+      const subs = await loadSubs(env), sub = b && subs[b.endpoint];
+      if (!sub) return json({ ok: false, error: "no sub" });
+      const v = await vapid(env);
+      try {
+        const r = await fetch(sub.endpoint, { method: "POST", headers: { Authorization: await vapidHeader(v, sub.endpoint, {}), TTL: "120", Urgency: "high", "Content-Length": "0" } });
+        if (r.status === 404 || r.status === 410) { delete subs[sub.endpoint]; await env.SUBS.put("subs", JSON.stringify(subs)); }
+        return json({ ok: r.ok, status: r.status });
+      } catch (e) { return json({ ok: false, error: String(e && e.message) }); }
+    }
     if (req.method === "POST" && url.pathname === "/mark") {
       let b; try { b = await req.json(); } catch (e) { return json({ error: "bad json" }, 400); }
       const subs = await loadSubs(env), s = b && subs[b.endpoint];

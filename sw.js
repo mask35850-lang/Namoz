@@ -1,5 +1,5 @@
 // Намоз вақтлари — service worker: офлайн ишлаш ва билдиришномалар
-const CACHE = "namoz-v24";
+const CACHE = "namoz-v25";
 const SHELL = ["./", "index.html", "core.js", "content.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/badge.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => {
@@ -29,6 +29,7 @@ async function settings() {
 }
 async function buildNote() {
   const s = await settings(), C = self.NamozCore, now = Date.now();
+  if (s && s.testAt && now - s.testAt < 180000) { s.testAt = 0; try { const c = await caches.open("namoz-settings"); await c.put("/__namoz_settings", new Response(JSON.stringify(s), { headers: { "Content-Type": "application/json" } })); } catch (x) {} return { title: s.title || "Намоз вақтлари", body: (s.testBody || "Эслатма ишлаяпти") + " ✓", tag: "namoz-test" }; }
   return C.makeNote(s, now, 6) || C.nagNote(s, now, false) || { title: (s && s.title) || "Намоз вақтлари", body: (s && s.fallBody) || "Намоз вақти яқинлашди", tag: "namoz" };
 }
 function showNote(d, s) {
