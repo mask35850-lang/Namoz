@@ -408,6 +408,8 @@ tbody tr.today td:first-child{color:var(--on-plum)}
 .more{overflow-y:auto}
 .mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .mgrid button{min-height:76px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:6px;padding:12px;border-radius:16px;border:1px solid var(--line);background:var(--soft);cursor:pointer;text-align:left;font-weight:700;font-size:14px;line-height:1.2}
+.mgrid button img{width:38px;height:38px;filter:drop-shadow(0 3px 5px rgba(0,0,0,.25));transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.mgrid button:active img{transform:scale(.85) rotate(-6deg)}
 .mgrid button svg{width:24px;height:24px;fill:none;stroke:var(--rose);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .sub{overflow:hidden}
 .sub.set{overflow-y:auto}
@@ -1146,14 +1148,15 @@ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;
 var MORE=[["learn",'<path d="M4 19V6a2 2 0 0 1 2-2h12v15H6a2 2 0 0 0-2 2zM4 19a2 2 0 0 0 2 2h12"/><path d="M9 8h6M9 11h4"/>'],
  ["suras",'<path d="M3 7l9-3 9 3v11l-9 3-9-3z"/><path d="M12 4v17"/>'],
  ["azkar",'<path d="M12 3a6 6 0 0 0 0 12 5 5 0 0 1 0-12z"/><path d="M17 4l.6 1.6L19 6l-1.4.4L17 8l-.6-1.6L15 6l1.4-.4z"/><path d="M5 20h14"/>'],
- ["duas",'<path d="M11 21v-8.5M11 12.5V5.2a1.2 1.2 0 0 0-2.4 0V11M8.6 6.8a1.2 1.2 0 0 0-2.4 0V12.5M6.2 12.5l-1.5-2a1.2 1.2 0 0 0-2 1.3l2.7 4.6c.9 1.6 1.6 3 2 4.6"/><path d="M13 21v-8.5M13 12.5V5.2a1.2 1.2 0 0 1 2.4 0V11M15.4 6.8a1.2 1.2 0 0 1 2.4 0V12.5M17.8 12.5l1.5 -2a1.2 1.2 0 0 1 2 1.3l-2.7 4.6c-0.9 1.6 -1.6 3 -2 4.6"/>'],
+ ["duas",'<path d="M11.2 20.5V7.9a.9.9 0 0 0-1.8 0V6.5a.9.9 0 0 0-1.8 0V5.9a.9.9 0 0 0-1.8 0V6.9a.9.9 0 0 0-1.8 0V12.6L3.4 10.4a1 1 0 0 0-1.7 1L4.5 17c.6 1.3 1.1 2.4 1.4 3.5M9.4 7.9v3.2M7.6 6.5v4.2M5.8 6.9v3.8"/><path d="M12.8 20.5V7.9a0.9 0.9 0 0 1 1.8 0V6.5a0.9 0.9 0 0 1 1.8 0V5.9a0.9 0.9 0 0 1 1.8 0V6.9a0.9 0.9 0 0 1 1.8 0V12.6L20.6 10.4a1 1 0 0 1 1.7 1L19.5 17c-0.6 1.3 -1.1 2.4 -1.4 3.5M14.6 7.9v3.2M16.4 6.5v4.2M18.2 6.9v3.8"/>'],
  ["names",'<path d="M12 3l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 15.4 7.2 17.9l.9-5.4L4.2 8.7l5.4-.8z"/>'],
  ["zakat",'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>'],
  ["stats",'<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>'],
  ["set",'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>'],
  ["share",'<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/>']];
 function renderMore(){var L=T[lang],g=$("mgrid");g.innerHTML="";
-  MORE.forEach(function(m){var b=document.createElement("button");b.type="button";b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+m[1]+'</svg><span></span>';b.lastChild.textContent=L[m[0]==="names"?"n99":m[0]];
+  var I3={learn:"kaaba",suras:"quran",azkar:"sunrise",duas:"dua",names:"names",mosques:"mosque",qplan:"hourglass",zakat:"zakat",stats:"stats",set:"gear",share:"link"};
+MORE.forEach(function(m){var b=document.createElement("button");b.type="button";b.innerHTML=(I3[m[0]]?'<img src="i3d/'+I3[m[0]]+'.png" alt="" aria-hidden="true">':'<svg viewBox="0 0 24 24" aria-hidden="true">'+m[1]+'</svg>')+'<span></span>';b.lastChild.textContent=L[m[0]==="names"?"n99":m[0]];
     b.addEventListener("click",function(){if(m[0]==="share")doShare();else go(m[0])});g.appendChild(b)});
   Array.prototype.forEach.call(document.querySelectorAll(".subh h2[data-k]"),function(h){if(h.id!=="sura-h"||!curSura)h.textContent=L[h.getAttribute("data-k")]})}
 
