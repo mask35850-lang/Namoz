@@ -78,6 +78,7 @@ h1,h2,h3{margin:0;text-wrap:balance}
   <div class="ttl">Намоз вақтлари</div>
   <div class="dots"><i></i><i></i><i></i></div>
 </div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="goldG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0c2"/><stop offset=".5" stop-color="#f2c25a"/><stop offset="1" stop-color="#d08a2a"/></linearGradient></defs></svg>
 <div id="skybg"></div><canvas id="fx" aria-hidden="true"></canvas>
 <main id="main" class="on-times">
 
@@ -408,8 +409,9 @@ tbody tr.today td:first-child{color:var(--on-plum)}
 .more{overflow-y:auto}
 .mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .mgrid button{min-height:76px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:6px;padding:12px;border-radius:16px;border:1px solid var(--line);background:var(--soft);cursor:pointer;text-align:left;font-weight:700;font-size:14px;line-height:1.2}
-.mgrid button img{width:38px;height:38px;filter:drop-shadow(0 3px 5px rgba(0,0,0,.25));transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
-.mgrid button:active img{transform:scale(.85) rotate(-6deg)}
+.mgrid .mi{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:linear-gradient(150deg,#2a2f5e,#14183a);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 4px 12px rgba(10,12,40,.25);transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.mgrid .mi svg{width:26px!important;height:26px!important;stroke:url(#goldG)!important;stroke-width:1.5!important}
+.mgrid button:active .mi{transform:scale(.88)}
 .mgrid button svg{width:24px;height:24px;fill:none;stroke:var(--rose);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .sub{overflow:hidden}
 .sub.set{overflow-y:auto}
@@ -1156,7 +1158,8 @@ var MORE=[["learn",'<path d="M4 19V6a2 2 0 0 1 2-2h12v15H6a2 2 0 0 0-2 2zM4 19a2
  ["share",'<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/>']];
 function renderMore(){var L=T[lang],g=$("mgrid");g.innerHTML="";
   var I3={learn:"kaaba",suras:"quran",azkar:"sunrise",duas:"dua",names:"names",mosques:"mosque",qplan:"hourglass",zakat:"zakat",stats:"stats",set:"gear",share:"link"};
-MORE.forEach(function(m){var b=document.createElement("button");b.type="button";b.innerHTML=(I3[m[0]]?'<img src="i3d/'+I3[m[0]]+'.png" alt="" aria-hidden="true">':'<svg viewBox="0 0 24 24" aria-hidden="true">'+m[1]+'</svg>')+'<span></span>';b.lastChild.textContent=L[m[0]==="names"?"n99":m[0]];
+var IC={"learn": "<path d=\"M12 3l8 3.5v10.5L12 20.5 4 17V6.5z\"/><path d=\"M4 6.5L12 10l8-3.5M12 10v10.5\"/><path d=\"M4 9.7l8 3.5 8-3.5\" stroke-width=\"2.4\"/>", "suras": "<path d=\"M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z\"/><path d=\"M12 6.5v13M6 9h3.5M6 12h3.5M14.5 9H18M14.5 12H18\"/>", "azkar": "<path d=\"M3 18.5h18M6.5 18.5a5.5 5.5 0 0 1 11 0\"/><path d=\"M12 6.5V4M5.6 9.6 3.8 7.8M18.4 9.6l1.8-1.8M2.5 14H5M19 14h2.5\"/>", "duas": "<path d=\"M11.2 20.5V7.9a.9.9 0 0 0-1.8 0V6.5a.9.9 0 0 0-1.8 0V5.9a.9.9 0 0 0-1.8 0V6.9a.9.9 0 0 0-1.8 0V12.6L3.4 10.4a1 1 0 0 0-1.7 1L4.5 17c.6 1.3 1.1 2.4 1.4 3.5M9.4 7.9v3.2M7.6 6.5v4.2M5.8 6.9v3.8\"/><path d=\"M12.8 20.5V7.9a0.9 0.9 0 0 1 1.8 0V6.5a0.9 0.9 0 0 1 1.8 0V5.9a0.9 0.9 0 0 1 1.8 0V6.9a0.9 0.9 0 0 1 1.8 0V12.6L20.6 10.4a1 1 0 0 1 1.7 1L19.5 17c-0.6 1.3 -1.1 2.4 -1.4 3.5M14.6 7.9v3.2M16.4 6.5v4.2M18.2 6.9v3.8\"/>", "names": "<rect x=\"5.5\" y=\"5.5\" width=\"13\" height=\"13\" rx=\"1\"/><rect x=\"5.5\" y=\"5.5\" width=\"13\" height=\"13\" rx=\"1\" transform=\"rotate(45 12 12)\"/><circle cx=\"12\" cy=\"12\" r=\"2.2\"/>", "mosques": "<path d=\"M3 21h18M5 21v-8.5h14V21M12 4.5c-3.4 1.8-5.3 4.3-5.3 8h10.6c0-3.7-1.9-6.2-5.3-8zM12 4.5V2.5M10 21v-3.2a2 2 0 0 1 4 0V21\"/>", "qplan": "<path d=\"M6 3h12M6 21h12M7.5 3c0 5 4.5 6 4.5 9s-4.5 4-4.5 9M16.5 3c0 5-4.5 6-4.5 9s4.5 4 4.5 9M9.5 18.5h5\"/>", "zakat": "<ellipse cx=\"12\" cy=\"6\" rx=\"7\" ry=\"2.8\"/><path d=\"M5 6v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 10v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4M5 14v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4\"/>", "stats": "<path d=\"M3.5 20.5h17M7 17v-5M12 17V7M17 17v-8\"/>", "set": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7\"/><circle cx=\"12\" cy=\"12\" r=\"6.6\"/>", "share": "<circle cx=\"18\" cy=\"5.5\" r=\"2.5\"/><circle cx=\"6\" cy=\"12\" r=\"2.5\"/><circle cx=\"18\" cy=\"18.5\" r=\"2.5\"/><path d=\"M8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1\"/>"};
+MORE.forEach(function(m){var b=document.createElement("button");b.type="button";b.innerHTML='<i class="mi"><svg viewBox="0 0 24 24" aria-hidden="true">'+(IC[m[0]]||m[1])+'</svg></i><span></span>';b.lastChild.textContent=L[m[0]==="names"?"n99":m[0]];
     b.addEventListener("click",function(){if(m[0]==="share")doShare();else go(m[0])});g.appendChild(b)});
   Array.prototype.forEach.call(document.querySelectorAll(".subh h2[data-k]"),function(h){if(h.id!=="sura-h"||!curSura)h.textContent=L[h.getAttribute("data-k")]})}
 
