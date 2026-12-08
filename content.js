@@ -184,5 +184,47 @@
   // ---------- Закот (Ўзбекистон мусулмонлари идораси Фатво маркази, 2026) ----------
   var ZAKAT = { year: 2026, nisob: 100000000, fitr: [["bug‘doy", "пшеница", 2, 10000], ["bug‘doy uni", "мука", 2, 12000], ["arpa", "ячмень", 4, 20000], ["mayiz", "изюм", 2, 110000], ["xurmo", "финики", 4, 200000]] };
 
-  g.NamozContent = { RAKAT: RAKAT, STEPS: STEPS, TEXTS: TEXTS, SURAS: SURAS, KURSI: KURSI, AZKAR: AZKAR, NAMES: NAMES, ZAKAT: ZAKAT };
+  // Дуолар: [бўлим, сарлавҳа (uz), сарлавҳа (ru), ўқилиши, маъноси (uz), маъноси (ru), манба]
+  var DUAS = [
+    ["n", "Tahoratdan so‘ng", "После омовения", "Ashhadu allaa ilaaha illallohu vahdahu laa shariyka lah, va ashhadu anna Muhammadan 'abduhu va rosuuluh. Allohummaj'alniy minat-tavvaabiyna vaj'alniy minal mutatohhiriyn.",
+      "Guvohlik beramanki, Allohdan o‘zga iloh yo‘q, U yagona, sherigi yo‘q. Va guvohlik beramanki, Muhammad Uning bandasi va elchisidir. Ey Alloh, meni tavba qiluvchilardan va poklanuvchilardan qil.",
+      "Свидетельствую, что нет божества, кроме Аллаха, Единого, у Которого нет сотоварища, и свидетельствую, что Мухаммад — Его раб и посланник. О Аллах, сделай меня из числа кающихся и очищающихся.", "Muslim, Termiziy"],
+    ["n", "Azondan so‘ng", "После азана", "Allohumma robba haazihid-da'vatit-taammah, vas-solaatil qoo'imah, aati Muhammadanil vasiylata val faziylah, vab'ashu maqoomam mahmuudanillaziy va'adtah.",
+      "Ey Alloh, bu mukammal da'vatning va qoim bo‘ladigan namozning Robbi! Muhammadga vasila va fazilat ber, Sen va'da qilgan maqtovli maqomga yetkaz.",
+      "О Аллах, Господь этого совершенного призыва и наступающей молитвы! Даруй Мухаммаду близость и превосходство и воздвигни его на славное место, которое Ты ему обещал.", "Buxoriy"],
+    ["n", "Masjidga kirishda", "При входе в мечеть", "Allohummaftah liy abvaaba rohmatik.",
+      "Ey Alloh, menga rahmating eshiklarini och.", "О Аллах, открой мне врата Твоей милости.", "Muslim"],
+    ["n", "Masjiddan chiqishda", "При выходе из мечети", "Allohumma inniy as'aluka min fazlik.",
+      "Ey Alloh, Sendan fazlingni so‘rayman.", "О Аллах, прошу у Тебя Твоей щедрости.", "Muslim"],
+    ["n", "Farz namozidan so‘ng", "После обязательной молитвы", "Astag‘firulloh (3 marta). Allohumma antas-salaamu va minkas-salaam, tabaarakta yaa zal jalaali val ikroom.",
+      "Allohdan mag‘firat so‘rayman. Ey Alloh, Sen Salomsan, tinchlik Sendandir. Barakotlisan, ey ulug‘lik va ikrom egasi.",
+      "Прошу прощения у Аллаха (3 раза). О Аллах, Ты — Мир, и от Тебя мир. Благословен Ты, о Обладатель величия и почёта.", "Muslim"],
+    ["n", "Qunut duosi (vitrda)", "Дуа кунут (в витре)", "Allohumma innaa nasta'iynuka va nastag‘firuka va nu'minu bika va natavakkalu 'alayka va nusniy 'alaykal xoyr, nashkuruka va laa nakfuruk, va naxla'u va natruku man yafjuruk. Allohumma iyyaka na'budu va laka nusolliy va nasjud, va ilayka nas'aa va nahfid, narjuu rohmataka va naxshaa 'azaabak, inna 'azaabaka bil kuffaari mulhiq.",
+      "Ey Alloh, Sendan yordam va mag‘firat so‘raymiz, Senga iymon keltiramiz, Senga tavakkul qilamiz, Seni yaxshilik bilan maqtaymiz. Senga shukr qilamiz, noshukrlik qilmaymiz, Senga itoatsizlik qilganlarni tark etamiz. Ey Alloh, faqat Senga ibodat qilamiz, Senga namoz o‘qib sajda qilamiz, Sen tomon intilamiz. Rahmatingni umid qilamiz, azobingdan qo‘rqamiz, albatta azobing kofirlarga yetuvchidir.",
+      "О Аллах, мы просим Тебя о помощи и прощении, веруем в Тебя, уповаем на Тебя и восхваляем Тебя добром. Благодарим Тебя и не отвергаем Тебя, оставляем тех, кто ослушается Тебя. О Аллах, Тебе одному поклоняемся, Тебе молимся и падаем ниц, к Тебе стремимся. Надеемся на Твою милость и страшимся Твоего наказания, ведь Твоё наказание постигнет неверных.", "Ibn Abu Shayba; Hanafiy mazhabida vitrda o‘qiladi"],
+    ["k", "Uxlashdan oldin", "Перед сном", "Bismika Allohumma amuutu va ahyaa.",
+      "Ey Alloh, Sening isming bilan o‘laman va tirilaman.", "С Твоим именем, о Аллах, я умираю и оживаю.", "Buxoriy"],
+    ["k", "Uyg‘onganda", "При пробуждении", "Alhamdu lillaahillaziy ahyaanaa ba'da maa amaatanaa va ilayhin-nushuur.",
+      "Bizni o‘ldirgandan keyin tiriltirgan Allohga hamd bo‘lsin, qaytish ham Uning huzuriga.", "Хвала Аллаху, Который оживил нас после того, как умертвил, и к Нему воскрешение.", "Buxoriy"],
+    ["k", "Ovqatdan oldin", "Перед едой", "Bismillah. (Unutib qo‘ysa: Bismillaahi avvalahu va aaxirah.)",
+      "Alloh nomi bilan. (Unutgan bo‘lsa: avvalida ham, oxirida ham Alloh nomi bilan.)", "С именем Аллаха. (Если забыл: С именем Аллаха в начале и в конце.)", "Abu Dovud, Termiziy"],
+    ["k", "Ovqatdan so‘ng", "После еды", "Alhamdu lillaahillaziy at'amaniy haazaa va rozaqoniyhi min g‘oyri havlin minniy va laa quvvah.",
+      "Menga buni yedirgan va mening kuch-quvvatimsiz rizq qilib bergan Allohga hamd bo‘lsin.", "Хвала Аллаху, Который накормил меня этим и наделил этим без всякой силы и мощи с моей стороны.", "Abu Dovud, Termiziy"],
+    ["k", "Uydan chiqishda", "При выходе из дома", "Bismillaahi tavakkaltu 'alallooh, va laa havla va laa quvvata illaa billaah.",
+      "Alloh nomi bilan, Allohga tavakkul qildim. Kuch-quvvat faqat Alloh bilandir.", "С именем Аллаха, уповаю на Аллаха, и нет силы и мощи, кроме как у Аллаха.", "Abu Dovud, Termiziy"],
+    ["k", "Safarga chiqishda", "В начале поездки", "Subhaanallaziy saxxoro lanaa haazaa va maa kunnaa lahu muqriniyn, va innaa ilaa robbinaa lamunqolibuun.",
+      "Buni bizga bo‘ysundirib qo‘ygan Zot pokdir, biz o‘zimiz bunga qodir emas edik. Albatta, biz Robbimizga qaytuvchimiz.", "Пречист Тот, Кто подчинил нам это, ведь сами мы не были бы на это способны. Воистину, мы вернёмся к нашему Господу.", "Muslim; Zuxruf 13–14"],
+    ["k", "Qiyinchilik va g‘amda", "В трудности и печали", "Laa ilaaha illaa anta subhaanaka inniy kuntu minaz-zoolimiyn.",
+      "Sendan o‘zga iloh yo‘q, Sen poksan, men zolimlardan bo‘ldim. (Yunus alayhissalomning duosi)", "Нет божества, кроме Тебя, Пречист Ты, воистину я был из несправедливых. (Мольба пророка Юнуса)", "Anbiyo 87; Termiziy"],
+    ["q", "Dunyo va oxirat yaxshiligi", "Благо этого и того мира", "Robbanaa aatinaa fid-dunyaa hasanatan va fil aaxiroti hasanatan va qinaa 'azaaban-naar.",
+      "Robbimiz, bizga dunyoda ham yaxshilik, oxiratda ham yaxshilik ber va bizni do‘zax azobidan saqla.", "Господь наш, даруй нам благо в этом мире и благо в Последней жизни и защити нас от мучений Огня.", "Baqara 201"],
+    ["q", "Ota-ona uchun", "За родителей", "Robbirhamhumaa kamaa robbayaaniy sog‘iyroo.",
+      "Robbim, ular meni go‘dakligimda tarbiya qilganlaridek, Sen ham ularga rahm qil.", "Господь мой, помилуй их, как они растили меня маленьким.", "Isro 24"],
+    ["q", "Kechirim so‘rash", "О прощении", "Robbanag‘firliy va livaalidayya va lil mu'miniyna yavma yaquumul hisaab.",
+      "Robbimiz, hisob-kitob qoim bo‘ladigan kunda meni, ota-onamni va mo‘minlarni mag‘firat qil.", "Господь наш, прости меня, моих родителей и верующих в День, когда состоится расчёт.", "Ibrohim 41"],
+    ["q", "Ilm so‘rash", "О знании", "Robbi zidniy 'ilmaa.", "Robbim, ilmimni ziyoda qil.", "Господь мой, приумножь мои знания.", "Toha 114"],
+    ["q", "Qalb mustahkamligi", "О твёрдости сердца", "Robbanaa laa tuzig‘ quluubanaa ba'da iz hadaytanaa va hab lanaa min ladunka rohmah, innaka antal vahhaab.",
+      "Robbimiz, bizni hidoyat qilganingdan keyin qalblarimizni og‘dirma va bizga O‘z huzuringdan rahmat ato et. Albatta, Sen ko‘p ato etuvchisan.", "Господь наш, не уклоняй наши сердца после того, как Ты наставил нас, и даруй нам милость от Себя. Воистину, Ты — Дарующий.", "Oli Imron 8"]
+  ];
+  g.NamozContent = { RAKAT: RAKAT, STEPS: STEPS, TEXTS: TEXTS, SURAS: SURAS, KURSI: KURSI, AZKAR: AZKAR, DUAS: DUAS, NAMES: NAMES, ZAKAT: ZAKAT };
 })(self);
