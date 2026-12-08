@@ -48,6 +48,34 @@ export function calc(y, m, d, lat, lng) {
 
 // ---------- Ёрдамчилар ----------
 const enc = new TextEncoder();
+function b64d(str) { str = str.replace(/-/g, "+").replace(/_/g, "/"); while (str.length % 4) str += "="; const b = atob(str), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+function cat(...a) { const n = a.reduce((x, y) => x + y.length, 0), o = new Uint8Array(n); let i = 0; for (const x of a) { o.set(x, i); i += x.length; } return o; }
+async function hkdf(salt, ikm, info, len) { const k = await crypto.subtle.importKey("raw", ikm, "HKDF", false, ["deriveBits"]); return new Uint8Array(await crypto.subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt, info }, k, len * 8)); }
+// RFC 8291: push хабарини шифрлаш (aes128gcm) — iPhone учун хабар ичи бўш бўлмаслиги керак
+export async function encryptPush(keys, text) {
+  const uaPub = b64d(keys.p256dh), auth = b64d(keys.auth);
+  const as = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);
+  const asPub = new Uint8Array(await crypto.subtle.exportKey("raw", as.publicKey));
+  const uaKey = await crypto.subtle.importKey("raw", uaPub, { name: "ECDH", namedCurve: "P-256" }, false, []);
+  const ecdh = new Uint8Array(await crypto.subtle.deriveBits({ name: "ECDH", public: uaKey }, as.privateKey, 256));
+  const ikm = await hkdf(auth, ecdh, cat(enc.encode("WebPush: info\0"), uaPub, asPub), 32);
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const cek = await hkdf(salt, ikm, enc.encode("Content-Encoding: aes128gcm\0"), 16);
+  const nonce = await hkdf(salt, ikm, enc.encode("Content-Encoding: nonce\0"), 12);
+  const key = await crypto.subtle.importKey("raw", cek, "AES-GCM", false, ["encrypt"]);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: nonce }, key, cat(enc.encode(text), new Uint8Array([2]))));
+  const head = new Uint8Array(21); head.set(salt, 0); new DataView(head.buffer).setUint32(16, 4096); head[20] = 65;
+  return cat(head, asPub, ct);
+}
+async function sendPush(v, s, cache, ttl) {
+  const h = { Authorization: await vapidHeader(v, s.endpoint, cache), TTL: String(ttl), Urgency: "high" };
+  let body = null;
+  if (s.keys) { body = await encryptPush(s.keys, JSON.stringify({ v: 1 })); h["Content-Encoding"] = "aes128gcm"; h["Content-Type"] = "application/octet-stream"; }
+  else h["Content-Length"] = "0";
+  const r = await fetch(s.endpoint, { method: "POST", headers: h, body });
+  s.last = { ts: Date.now(), st: r.status };
+  return r;
+}
 function b64u(buf) { let s = ""; const b = new Uint8Array(buf); for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET,POST,OPTIONS", "Access-Control-Allow-Headers": "Content-Type" };
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json", ...CORS } });
@@ -80,7 +108,7 @@ function validSub(b) {
   const city = Number(b.city);
   if (!Number.isInteger(city) || city < 0 || city >= CITIES.length) return null;
   const offs = Array.isArray(b.offs) ? [...new Set(b.offs.map(Number).filter(o => OFFS.includes(o)))] : [0];
-  return { endpoint: s.endpoint, city, offs: offs.length ? offs : [0], juma: b.juma === true, nag: b.nag === true, at: Date.now() };
+  return { endpoint: s.endpoint, keys: { p256dh: s.keys.p256dh, auth: s.keys.auth }, city, offs: offs.length ? offs : [0], juma: b.juma === true, nag: b.nag === true, at: Date.now() };
 }
 
 // «Ўқимагунча қўймайди»: намоз ойнаси ичида ҳар 15 дақиқада, вақт тугашига 20 дақиқа қолганда — агар белгиланмаган бўлса
@@ -138,7 +166,7 @@ export async function runMinute(env, nowMs = Date.now()) {
   // Бепул режимда бир марта ишлашда 50 тагача сўров мумкин
   await Promise.all(due.slice(0, 45).map(async s => {
     try {
-      const r = await fetch(s.endpoint, { method: "POST", headers: { Authorization: await vapidHeader(v, s.endpoint, cache), TTL: "1200", Urgency: "high", "Content-Length": "0" } });
+      const r = await sendPush(v, s, cache, 1200); changed = true;
       if (r.status === 404 || r.status === 410) { delete subs[s.endpoint]; changed = true; errs.push(r.status + " (o'chirildi)"); } else if (r.ok) sent++; else errs.push(r.status + " " + (await r.text()).slice(0, 120));
     } catch (e) { errs.push("xato " + (e && e.message)); }
   }));
@@ -180,7 +208,7 @@ export default {
     if (url.pathname === "/.well-known/assetlinks.json") return new Response(JSON.stringify(LINKS), { headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" } });
     if (req.method === "GET" && url.pathname === "/vapid") return json({ key: (await vapid(env)).pub });
     if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/status")) { const sb = await loadSubs(env), dg = await env.SUBS.get("diag", "json");
-      return json({ ok: true, name: "namoz-push", subs: Object.keys(sb).length, list: Object.values(sb).map(x => ({ host: x.endpoint.split("/")[2], city: x.city, offs: x.offs, nag: !!x.nag })), lastSend: dg }); }
+      return json({ ok: true, name: "namoz-push", subs: Object.keys(sb).length, list: Object.values(sb).map(x => ({ host: x.endpoint.split("/")[2], city: x.city, offs: x.offs, nag: !!x.nag, keys: !!x.keys, at: x.at, last: x.last || null })), lastSend: dg }); }
     if (req.method === "POST" && (url.pathname === "/subscribe" || url.pathname === "/unsubscribe")) {
       let b; try { b = await req.json(); } catch (e) { return json({ error: "bad json" }, 400); }
       const subs = await loadSubs(env);
@@ -202,8 +230,9 @@ export default {
       if (!sub) return json({ ok: false, error: "no sub" });
       const v = await vapid(env);
       try {
-        const r = await fetch(sub.endpoint, { method: "POST", headers: { Authorization: await vapidHeader(v, sub.endpoint, {}), TTL: "120", Urgency: "high", "Content-Length": "0" } });
-        if (r.status === 404 || r.status === 410) { delete subs[sub.endpoint]; await env.SUBS.put("subs", JSON.stringify(subs)); }
+        const r = await sendPush(v, sub, {}, 120);
+        if (r.status === 404 || r.status === 410) delete subs[sub.endpoint];
+        await env.SUBS.put("subs", JSON.stringify(subs));
         return json({ ok: r.ok, status: r.status });
       } catch (e) { return json({ ok: false, error: String(e && e.message) }); }
     }
