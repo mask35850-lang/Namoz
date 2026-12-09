@@ -355,6 +355,7 @@ tbody tr.today td:first-child{color:var(--on-plum)}
 .srow .ch{width:8px;height:14px;flex:none;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .srow .badge{font-size:11px;font-weight:700;padding:3px 8px;border-radius:8px;background:var(--ok);color:#fff}
 .srow .badge.off{background:var(--line);color:var(--muted)}
+.legal h3{margin:6px 0 4px;font-size:15px}.legal p{margin:0 0 8px;font-size:13px;line-height:1.5;color:var(--muted)}
 .about{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 0 6px}
 .about img{width:84px;height:84px;border-radius:22px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
 .about b{font-size:20px}.about span{font-size:13px;color:var(--muted)}
@@ -402,7 +403,7 @@ tbody tr.today td:first-child{color:var(--on-plum)}
   <textarea id="bk-code" rows="3" hidden spellcheck="false" autocapitalize="off"></textarea>
   <div class="row2" id="bk-acts" hidden><button id="bk-copy" class="act ghost" type="button"></button><button id="bk-apply" class="act" type="button"></button></div>
   <p id="bk-st"></p></div>
-  <div class="sp" data-p="about"><div class="about"><img src="icons/icon-192.png" alt=""><b id="ab-name"></b><span id="ab-ver">1.0</span></div><p id="t-foot"></p></div>
+  <div class="sp" data-p="about"><div class="about"><img src="icons/icon-192.png" alt=""><b id="ab-name"></b><span id="ab-ver">1.0</span></div><p id="t-foot"></p><div class="card legal" id="ab-legal"></div></div>
 </div>
 
 <style>
@@ -798,8 +799,17 @@ function showPane(p){setPane=p;Array.prototype.forEach.call(document.querySelect
   var L=T[lang],P=SETP[lang],h=$("set-h");
   renderSetMenu();if(p==="menu"){h.textContent=L.set}else{var r=document.querySelector('#set-menu [data-go="'+p+'"] .tx b');h.textContent=r?r.textContent:L.set}
   if(p==="notif"){var nb=$("nt-box");$("nt-empty").textContent=nb.hidden?P.ntOff:"";$("nt-empty").hidden=!nb.hidden}
-  if(p==="about"){$("ab-name").textContent=L.title||document.title}
+  if(p==="about"){$("ab-name").textContent=L.title||document.title;$("ab-legal").innerHTML=LEGAL[lang].map(function(x){return"<h3>"+esc(x[0])+"</h3><p>"+esc(x[1])+"</p>"}).join("")}
   $("v-set").scrollTop=0}
+var LEGAL={cyr:[["Манбалар","Намоз вақтлари Ўзбекистон мусулмонлари идорасининг расмий тақвимига мослаб ҳисобланади. Суралар, дуолар ва намоз тартиби Ҳанафий мазҳаби бўйича, идоранинг расмий манбаларига (islom.uz, muslim.uz) таянади. Илова расмий нашр эмас — саволларингизни маҳалла имомидан сўранг."],
+  ["Махфийлик","Илова исм, телефон рақам ёки ҳужжат сўрамайди. Белгилар, созламалар ва жойлашувингиз фақат телефонингизда сақланади. Эслатма юбориш учун серверга фақат шаҳар, эслатма вақтлари ва эслатма манзили юборилади. Қўшилган масжид ва жамоат вақтлари муаллифсиз сақланади."],
+  ["Қонунчилик","Илова «Виждон эркинлиги ва диний ташкилотлар тўғрисида»ги Қонун ва «Шахсга доир маълумотлар тўғрисида»ги Қонун талабларига риоя қилган ҳолда ишлайди. Тақиқланган ташкилотлар, сиёсий ёки бошқаларни таҳқирловчи материаллар жойлаштирилмайди. Фойдаланувчилар киритган маълумотлар шундай талабларга зид бўлса, ўчирилади."]],
+ lat:[["Manbalar","Namoz vaqtlari O‘zbekiston musulmonlari idorasining rasmiy taqvimiga moslab hisoblanadi. Suralar, duolar va namoz tartibi Hanafiy mazhabi bo‘yicha, idoraning rasmiy manbalariga (islom.uz, muslim.uz) tayanadi. Ilova rasmiy nashr emas — savollaringizni mahalla imomidan so‘rang."],
+  ["Maxfiylik","Ilova ism, telefon raqam yoki hujjat so‘ramaydi. Belgilar, sozlamalar va joylashuvingiz faqat telefoningizda saqlanadi. Eslatma yuborish uchun serverga faqat shahar, eslatma vaqtlari va eslatma manzili yuboriladi. Qo‘shilgan masjid va jamoat vaqtlari muallifsiz saqlanadi."],
+  ["Qonunchilik","Ilova «Vijdon erkinligi va diniy tashkilotlar to‘g‘risida»gi Qonun va «Shaxsga doir ma’lumotlar to‘g‘risida»gi Qonun talablariga rioya qilgan holda ishlaydi. Taqiqlangan tashkilotlar, siyosiy yoki boshqalarni tahqirlovchi materiallar joylashtirilmaydi. Foydalanuvchilar kiritgan ma’lumotlar shunday talablarga zid bo‘lsa, o‘chiriladi."]],
+ ru:[["Источники","Время намаза рассчитывается в соответствии с официальным календарём Управления мусульман Узбекистана. Суры, дуа и порядок намаза — по ханафитскому мазхабу, на основе официальных источников Управления (islom.uz, muslim.uz). Приложение не является официальным изданием — с вопросами обращайтесь к имаму."],
+  ["Конфиденциальность","Приложение не запрашивает имя, номер телефона или документы. Отметки, настройки и местоположение хранятся только на вашем телефоне. Для уведомлений на сервер передаются только город, время напоминаний и адрес уведомлений. Добавленные мечети и время джамаата хранятся без указания автора."],
+  ["Законодательство","Приложение работает с соблюдением Законов «О свободе совести и религиозных организациях» и «О персональных данных». Материалы запрещённых организаций, политические или оскорбляющие других материалы не размещаются. Данные пользователей, нарушающие эти требования, удаляются."]]};
 function openPane(p){try{history.pushState({t:"set",d:3,p:p},"")}catch(e){}showPane(p)}
 function showTab(t){tab=t;if(t!=="times")updPhead(t);$("main").classList.toggle("on-times",t==="times");setTimeout(function(){lastKey="";tick(true)},470);["times","month","tasbeh","qibla","more"].concat(SUBS).forEach(function(x){$("v-"+x).hidden=x!==t});
   if(t==="month")showSub(msub);

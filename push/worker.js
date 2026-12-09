@@ -130,6 +130,8 @@ const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
 function km(a, b, c, d) { const R = Math.PI / 180, x = Math.sin((c - a) * R / 2) ** 2 + Math.cos(a * R) * Math.cos(c * R) * Math.sin((d - b) * R / 2) ** 2; return 12742 * Math.asin(Math.sqrt(x)); }
 function okLL(la, lo) { return typeof la === "number" && typeof lo === "number" && la > 36 && la < 46.5 && lo > 55 && lo < 74; }
 function cleanName(n) { return typeof n === "string" ? n.replace(/[<>\u0000-\u001f]/g, "").trim().slice(0, 60) : ""; }
+// Масжид номида ҳавола, телефон рақам, реклама бўлмасин
+function badName(n) { return /https?:|www\.|t\.me|@|\.(com|uz|ru|org|net)\b/i.test(n) || /\d{5,}/.test(n.replace(/[\s-]/g, "")); }
 
 // ---------- Маълумот омбори ----------
 export class Store extends DurableObject {
@@ -269,7 +271,7 @@ export default {
       const la = Number(b && b.lat), lo = Number(b && b.lon);
       if (!okLL(la, lo)) return json({ error: "bad location" }, 400);
       if (url.pathname === "/mosque") {
-        const n = cleanName(b.name); if (n.length < 2) return json({ error: "bad name" }, 400);
+        const n = cleanName(b.name); if (n.length < 2 || badName(n)) return json({ error: "bad name" }, 400);
         if (Object.keys(mq).length >= 5000) return json({ error: "full" }, 503);
         for (const id in mq) if (mq[id].u && km(la, lo, mq[id].la, mq[id].lo) < 0.03) return json({ error: "exists", id }, 409);
         const id = "u" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
