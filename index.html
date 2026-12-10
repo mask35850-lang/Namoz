@@ -694,7 +694,7 @@ var T={
   notif:"Эслатма",ntOn:"Намоз вақти эслатмасини ёқиш",ntOff:"Эслатма ёқилган · ўчириш",ntTest:"Синаб кўриш",
   ntDenied:"Билдиришномага рухсат берилмаган. Телефон созламаларидан рухсат беринг.",
   ntIos:"iPhone’да эслатма ишлаши учун аввал иловани экранга қўшинг: Safari’да «Улашиш» → «Экранга қўшиш».",
-  ntNone:"Бу браузер билдиришномани қўлламайди.",ntNote:"Ҳозирча эслатма илова очиқ турганда келади.",ntPush:"Эслатма илова ёпиқ бўлса ҳам келади.",
+  ntNone:"Бу браузер билдиришномани қўлламайди.",ntNote:"Ҳозирча эслатма илова очиқ турганда келади.",ntNative:"Эслатмалар телефоннинг ўзида ишлайди — интернет шарт эмас.",ntPush:"Эслатма илова ёпиқ бўлса ҳам келади.",
   before:"Қачон эслатсин (бир нечтасини танлаш мумкин)",atTime:"Кирганда",minS:"дақ.",juma:"Жума эслатмаси (жума куни 10:00 да)",
   enteredT:"{p} вақти кирди",leftT:"{p}гача {n} дақиқа қолди",testBody:"Эслатма ишлаяпти",testSent:"Синов юборилди — 10 сония ичида эслатма келиши керак. Иловани ёпиб кутиб кўринг.",testFail:"Синов юборилмади",fallBody:"Намоз вақти яқинлашди",
   ramFajrAt:"Саҳарлик вақти тугади",ramFajrLeft:"Саҳарлик тугашига {n} дақиқа қолди",ramMaghAt:"Ифтор вақти бўлди",ramMaghLeft:"Ифторга {n} дақиқа қолди",
@@ -726,7 +726,7 @@ var T={
   notif:"Eslatma",ntOn:"Namoz vaqti eslatmasini yoqish",ntOff:"Eslatma yoqilgan · o‘chirish",ntTest:"Sinab ko‘rish",
   ntDenied:"Bildirishnomaga ruxsat berilmagan. Telefon sozlamalaridan ruxsat bering.",
   ntIos:"iPhone’da eslatma ishlashi uchun avval ilovani ekranga qo‘shing: Safari’da «Ulashish» → «Ekranga qo‘shish».",
-  ntNone:"Bu brauzer bildirishnomani qo‘llamaydi.",ntNote:"Hozircha eslatma ilova ochiq turganda keladi.",ntPush:"Eslatma ilova yopiq bo‘lsa ham keladi.",
+  ntNone:"Bu brauzer bildirishnomani qo‘llamaydi.",ntNote:"Hozircha eslatma ilova ochiq turganda keladi.",ntNative:"Eslatmalar telefonning o‘zida ishlaydi — internet shart emas.",ntPush:"Eslatma ilova yopiq bo‘lsa ham keladi.",
   before:"Qachon eslatsin (bir nechtasini tanlash mumkin)",atTime:"Kirganda",minS:"daq.",juma:"Juma eslatmasi (juma kuni 10:00 da)",
   enteredT:"{p} vaqti kirdi",leftT:"{p}gacha {n} daqiqa qoldi",testBody:"Eslatma ishlayapti",testSent:"Sinov yuborildi — 10 soniya ichida eslatma kelishi kerak. Ilovani yopib kutib ko‘ring.",testFail:"Sinov yuborilmadi",fallBody:"Namoz vaqti yaqinlashdi",
   ramFajrAt:"Saharlik vaqti tugadi",ramFajrLeft:"Saharlik tugashiga {n} daqiqa qoldi",ramMaghAt:"Iftor vaqti bo‘ldi",ramMaghLeft:"Iftorga {n} daqiqa qoldi",
@@ -759,7 +759,7 @@ var T={
   notif:"Напоминания",ntOn:"Включить напоминания о намазе",ntOff:"Напоминания включены · выключить",ntTest:"Проверить",
   ntDenied:"Уведомления запрещены. Разрешите их в настройках телефона.",
   ntIos:"Чтобы уведомления работали на iPhone, добавьте приложение на экран: Safari → «Поделиться» → «На экран „Домой“».",
-  ntNone:"Этот браузер не поддерживает уведомления.",ntNote:"Пока уведомления приходят, только когда приложение открыто.",ntPush:"Уведомления придут, даже если приложение закрыто.",
+  ntNone:"Этот браузер не поддерживает уведомления.",ntNote:"Пока уведомления приходят, только когда приложение открыто.",ntNative:"Уведомления работают на самом телефоне — интернет не нужен.",ntPush:"Уведомления придут, даже если приложение закрыто.",
   before:"Когда напоминать (можно выбрать несколько)",atTime:"В начале",minS:"мин",juma:"Напоминание о пятнице (в пятницу в 10:00)",
   enteredT:"Наступило время: {p}",leftT:"До {p} осталось {n} мин",testBody:"Уведомления работают",testSent:"Тест отправлен — уведомление придёт в течение 10 секунд. Закройте приложение и подождите.",testFail:"Тест не отправлен",fallBody:"Скоро время намаза",
   ramFajrAt:"Время сухура закончилось",ramFajrLeft:"До конца сухура {n} мин",ramMaghAt:"Время ифтара",ramMaghLeft:"До ифтара {n} мин",
@@ -789,6 +789,11 @@ var IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="Mac
 var swReg=null;
 if(TOP&&"serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(function(r){swReg=r}).catch(function(){})}
 var qiblaDeg=0,cmpActive=false,cmpGot=false,cmpMsg="",heading=null;
+/* Android иловаси ичида: эслатмалар телефоннинг ўзида, интернетсиз ишлайди */
+var IS_APP=(function(){try{if(document.referrer.indexOf("android-app://uz.namoz.vaqtlari")===0)localStorage.setItem("nv-twa","1")}catch(e){}return load("nv-twa","0")==="1"})();
+function nativeSync(test){if(!IS_APP)return;var c=CITIES[cityI],q="on="+(notifyOn?1:0)+"&la="+c[2]+"&lo="+c[3]+"&o="+offSel.join(".")+"&j="+(jumaOn?1:0)+"&l="+lang;
+  if(!test&&q===load("nv-natq",""))return;save("nv-natq",q);
+  try{location.href="intent://set?"+q+(test?"&t=1":"")+"#Intent;scheme=namozapp;package=uz.namoz.vaqtlari;end"}catch(e){}}
 var notifyOn=load("nv-notify","0")==="1",installEvt=null,jumaOn=load("nv-juma","0")==="1";
 var OFFS=[0,10,15,20,30];
 var PUSH_URL="https://namoz-push.mask35850.workers.dev";
@@ -1088,6 +1093,11 @@ function renderNotif(){
   var L=T[lang],box=$("nt-box"),b=$("nt-btn"),ts=$("nt-test"),st=$("nt-st"),ib=$("inst-btn"),is=$("inst-st"),jb=$("juma");
   box.hidden=!TOP;if(!TOP)return;
   b.hidden=true;ts.hidden=true;jb.hidden=true;$("nag").hidden=true;$("evt").hidden=true;$("t-before").hidden=true;$("before").hidden=true;st.textContent="";
+  if(IS_APP){var on0=notifyOn;b.hidden=false;b.textContent=on0?L.ntOff:L.ntOn;b.className="act"+(on0?" on":"");ts.hidden=!on0;ts.textContent=L.ntTest;if(on0)st.textContent=L.ntNative;
+    $("t-before").hidden=!on0;$("before").hidden=!on0;$("t-before").textContent=L.before;jb.hidden=!on0;$("t-juma").textContent=L.juma;jb.setAttribute("aria-pressed",jumaOn);
+    var bx0=$("before");bx0.innerHTML="";OFFS.forEach(function(o){var c=document.createElement("button");c.type="button";c.textContent=o===0?L.atTime:(o+" "+L.minS);c.setAttribute("aria-pressed",offSel.indexOf(o)>=0);
+      c.addEventListener("click",function(){var i=offSel.indexOf(o);if(i>=0){if(offSel.length>1)offSel.splice(i,1)}else offSel.push(o);offSel.sort(function(a,b){return a-b});save("nv-offs",offSel.join(","));renderNotif();nativeSync()});bx0.appendChild(c)});
+    ib.hidden=true;is.hidden=true;return}
   if(!ntSupported())st.textContent=(IOS&&!STANDALONE)?L.ntIos:L.ntNone;
   else if(Notification.permission==="denied")st.textContent=L.ntDenied;
   else{var on=notifyOn&&Notification.permission==="granted";b.hidden=false;b.textContent=on?L.ntOff:L.ntOn;b.className="act"+(on?" on":"");
@@ -1105,10 +1115,12 @@ $("evt").addEventListener("click",function(){evOn=!evOn;save("nv-ev",evOn?"1":"0
 $("nag").addEventListener("click",function(){nagOn=!nagOn;save("nv-nag",nagOn?"1":"0");renderNotif();syncPush()});
 $("juma").addEventListener("click",function(){jumaOn=!jumaOn;save("nv-juma",jumaOn?"1":"0");renderNotif();syncPush()});
 $("nt-btn").addEventListener("click",function(){
+  if(IS_APP){notifyOn=!notifyOn;save("nv-notify",notifyOn?"1":"0");nativeSync();renderNotif();return}
   if(notifyOn&&Notification.permission==="granted"){notifyOn=false;save("nv-notify","0");stopPush();renderNotif();return}
   var dn=function(p){if(p==="granted"){notifyOn=true;save("nv-notify","1");syncPush()}renderNotif()};
   try{var r=Notification.requestPermission(dn);if(r&&r.then)r.then(dn)}catch(e){renderNotif()}});
 $("nt-test").addEventListener("click",function(){var L=T[lang],st=$("nt-st");
+  if(IS_APP){nativeSync(true);return}
   if(!PUSH_URL||!pushOn||!ntSupported()){showNote(L.title,L.testBody,"namoz-test");return}
   /* сервер орқали ҳақиқий синов: илова ёпиқ бўлса ҳам шу йўл билан келади */
   var o=settingsObj();o.testAt=Date.now();o.testBody=L.testBody;
@@ -1132,7 +1144,7 @@ function writeSettings(){
   if(!TOP||!("caches" in window))return;var o=settingsObj();
   caches.open("namoz-settings").then(function(ch){return ch.put("/__namoz_settings",new Response(JSON.stringify(o),{headers:{"Content-Type":"application/json"}}))}).catch(function(){})}
 var pushBusy=false,pushAgain=false;
-function syncPush(){
+function syncPush(){if(IS_APP){nativeSync();return}
   writeSettings();
   if(!PUSH_URL||!notifyOn||!ntSupported()||Notification.permission!=="granted")return;
   if(pushBusy){pushAgain=true;return}
@@ -1150,7 +1162,7 @@ function syncPush(){
       .then(function(r){if(!r.ok)throw new Error("subscribe "+r.status)})
   }).then(function(){pushOn=true;save("nv-push","1");postMark()}).catch(function(){pushOn=false;save("nv-push","0")})
     .then(function(){pushBusy=false;renderNotif();if(pushAgain){pushAgain=false;syncPush()}})}
-function stopPush(){
+function stopPush(){if(IS_APP){nativeSync();return}
   pushOn=false;save("nv-push","0");if(!ntSupported())return;
   navigator.serviceWorker.ready.then(function(reg){return reg.pushManager&&reg.pushManager.getSubscription()}).then(function(sub){
     if(!sub)return;var ep=sub.endpoint;
@@ -1623,7 +1635,7 @@ function renderQplan(){var L=T[lang],n=nowTk(),dk=dkey(n);if(qp.d!==dk){qp.d=dk;
 /* ---------- Бошқарув ---------- */
 function setCity(e){cityI=parseInt(e.target.value,10)||0;save("nv-city",String(cityI));$("loc-st").hidden=true;renderStatic();syncPush()}
 $("city").addEventListener("change",setCity);$("city2").addEventListener("change",setCity);
-Array.prototype.forEach.call(document.querySelectorAll("#lang-seg button"),function(b){b.addEventListener("click",function(){lang=b.getAttribute("data-l");save("nv-lang",lang);renderStatic();if(tab!=="times")updPhead(tab);if(tab==="set")showPane(setPane);if(notifyOn&&pushOn)syncPush();syncPush()})});
+Array.prototype.forEach.call(document.querySelectorAll("#lang-seg button"),function(b){b.addEventListener("click",function(){lang=b.getAttribute("data-l");save("nv-lang",lang);renderStatic();if(tab!=="times")updPhead(tab);if(tab==="set")showPane(setPane);if(notifyOn&&(pushOn||IS_APP))syncPush();syncPush()})});
 $("m-prev").addEventListener("click",function(){view.m--;if(view.m<1){view.m=12;view.y--}renderMonth()});
 $("m-next").addEventListener("click",function(){view.m++;if(view.m>12){view.m=1;view.y++}renderMonth()});
 $("qz-p").addEventListener("click",function(){qaza++;save("nv-qaza",String(qaza));$("s-qz").textContent=qaza});
@@ -1638,6 +1650,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)tick
 (function(){var sp=document.getElementById("splash");
   setTimeout(function(){sp.className="done";setTimeout(function(){if(sp.parentNode)sp.parentNode.removeChild(sp)},500)},800)})();
 mergeSwMarks();
+if(IS_APP&&pushOn){pushOn=false;save("nv-push","0");try{navigator.serviceWorker.ready.then(function(r){return r.pushManager&&r.pushManager.getSubscription()}).then(function(x){if(x)x.unsubscribe()}).catch(function(){})}catch(e){}}
 if(notifyOn)syncPush();else writeSettings();
 })();
 </script>
