@@ -67,10 +67,10 @@ export async function encryptPush(keys, text) {
   const head = new Uint8Array(21); head.set(salt, 0); new DataView(head.buffer).setUint32(16, 4096); head[20] = 65;
   return cat(head, asPub, ct);
 }
-async function sendPush(v, s, cache, ttl) {
+async function sendPush(v, s, cache, ttl, payload) {
   const h = { Authorization: await vapidHeader(v, s.endpoint, cache), TTL: String(ttl), Urgency: "high" };
   let body = null;
-  if (s.keys) { body = await encryptPush(s.keys, JSON.stringify({ v: 1 })); h["Content-Encoding"] = "aes128gcm"; h["Content-Type"] = "application/octet-stream"; }
+  if (s.keys) { body = await encryptPush(s.keys, JSON.stringify(payload || { v: 1 })); h["Content-Encoding"] = "aes128gcm"; h["Content-Type"] = "application/octet-stream"; }
   else h["Content-Length"] = "0";
   const r = await fetch(s.endpoint, { method: "POST", headers: h, body });
   s.last = { ts: Date.now(), st: r.status };
@@ -108,7 +108,7 @@ function validSub(b) {
   const city = Number(b.city);
   if (!Number.isInteger(city) || city < 0 || city >= CITIES.length) return null;
   const offs = Array.isArray(b.offs) ? [...new Set(b.offs.map(Number).filter(o => OFFS.includes(o)))] : [0];
-  return { endpoint: s.endpoint, keys: { p256dh: s.keys.p256dh, auth: s.keys.auth }, city, offs: offs.length ? offs : [0], juma: b.juma === true, nag: b.nag === true, at: Date.now() };
+  return { endpoint: s.endpoint, keys: { p256dh: s.keys.p256dh, auth: s.keys.auth }, city, offs: offs.length ? offs : [0], juma: b.juma === true, nag: b.nag === true, ev: b.ev !== false, lang: ["cyr", "lat", "ru"].includes(b.lang) ? b.lang : "cyr", at: Date.now() };
 }
 
 // «Ўқимагунча қўймайди»: намоз ойнаси ичида ҳар 15 дақиқада, вақт тугашига 20 дақиқа қолганда — агар белгиланмаган бўлса
@@ -147,6 +147,36 @@ function withDb(env) {
   } };
 }
 
+// ---------- Муборак кунлар эслатмаси (кечқурун 20:00 да) ----------
+let HF = null; try { HF = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn", { day: "numeric", month: "numeric", year: "numeric", timeZone: "UTC" }); } catch (e) { HF = null; }
+export function hijriW(y, m, d) {
+  const dt = new Date(Date.UTC(y, m - 1, d, 12));
+  if (HF) { try { const p = {}; HF.formatToParts(dt).forEach(x => { p[x.type] = x.value; }); const r = { d: +p.day, m: +p.month, y: +p.year }; if (r.m >= 1 && r.m <= 12 && r.d >= 1) return r; } catch (e) {} }
+  // захира: жадвалли ҳижрий тақвим (±1 кун)
+  const jd = Math.floor(dt / 86400000) + 2440588, l0 = jd - 1948440 + 10632, n = Math.floor((l0 - 1) / 10631), l1 = l0 - 10631 * n + 354;
+  const j = Math.floor((10985 - l1) / 5316) * Math.floor(50 * l1 / 17719) + Math.floor(l1 / 5670) * Math.floor(43 * l1 / 15238);
+  const l2 = l1 - Math.floor((30 - j) / 15) * Math.floor(17719 * j / 50) - Math.floor(j / 16) * Math.floor(15238 * j / 43) + 29;
+  const mm = Math.floor(24 * l2 / 709); return { d: l2 - Math.floor(709 * mm / 24), m: mm, y: 30 * n + j - 30 };
+}
+const EVS = [[1, 1, 0, "ny"], [1, 10, 0, "ashura"], [3, 12, 0, "mavlid"], [7, 27, 1, "meroj"], [8, 15, 1, "baroat"], [9, 1, 0, "ramstart"], [9, 27, 1, "qadr"], [10, 1, 0, "fitr"], [12, 9, 0, "arafa"], [12, 10, 0, "adha"]];
+const EVT = {
+  cyr: { ny: "Ҳижрий янги йил", ashura: "Ашуро куни", mavlid: "Мавлид", meroj: "Меърож кечаси", baroat: "Бароат кечаси", ramstart: "Рамазон ойи бошланиши", qadr: "Қадр кечаси", fitr: "Рамазон ҳайити", arafa: "Арафа куни", adha: "Қурбон ҳайити",
+    day: "Эртага — {e}.", night: "Бугун кечаси — {e}. Ибодат ва дуо билан ўтказинг.",
+    tip: { ashura: " Ашуро куни рўза тутиш савоблидир.", arafa: " Арафа куни рўза тутиш савоблидир.", ramstart: " Рамазон муборак! Аниқ санани Ўзбекистон мусулмонлари идораси эълон қилади.", fitr: " Фитр садақасини ҳайит намозидан олдин беринг.", adha: " Ҳайит намози эрталаб масжидда." } },
+  lat: { ny: "Hijriy yangi yil", ashura: "Ashuro kuni", mavlid: "Mavlid", meroj: "Me’roj kechasi", baroat: "Baroat kechasi", ramstart: "Ramazon oyi boshlanishi", qadr: "Qadr kechasi", fitr: "Ramazon hayiti", arafa: "Arafa kuni", adha: "Qurbon hayiti",
+    day: "Ertaga — {e}.", night: "Bugun kechasi — {e}. Ibodat va duo bilan o‘tkazing.",
+    tip: { ashura: " Ashuro kuni ro‘za tutish savoblidir.", arafa: " Arafa kuni ro‘za tutish savoblidir.", ramstart: " Ramazon muborak! Aniq sanani O‘zbekiston musulmonlari idorasi e’lon qiladi.", fitr: " Fitr sadaqasini hayit namozidan oldin bering.", adha: " Hayit namozi ertalab masjidda." } },
+  ru: { ny: "Новый год по хиджре", ashura: "День Ашура", mavlid: "Мавлид", meroj: "Ночь Мирадж", baroat: "Ночь Бараат", ramstart: "Начало Рамадана", qadr: "Ночь Предопределения", fitr: "Ураза-байрам", arafa: "День Арафа", adha: "Курбан-байрам",
+    day: "Завтра — {e}.", night: "Сегодня ночью — {e}. Проведите её в поклонении и дуа.",
+    tip: { ashura: " Пост в день Ашура — достойное дело.", arafa: " Пост в день Арафа — достойное дело.", ramstart: " Благословенного Рамадана! Точную дату объявляет Управление мусульман Узбекистана.", fitr: " Выплатите закят аль-фитр до праздничного намаза.", adha: " Праздничный намаз — утром в мечети." } } };
+// Шу куни (Тошкент вақти) кечқурун айтиладиган хабар: эртанги кун ёки бугун кечаси
+export function eventNote(y, m, d, lang) {
+  const t = new Date(Date.UTC(y, m - 1, d + 1)), h = hijriW(t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate());
+  const e = EVS.find(x => x[0] === h.m && x[1] === h.d); if (!e) return null;
+  const L = EVT[lang] || EVT.cyr, nm = L[e[3]];
+  return { title: nm, body: (e[2] ? L.night : L.day).replace("{e}", nm) + (L.tip[e[3]] || ""), tag: "namoz-ev-" + e[3] };
+}
+
 // ---------- Ҳар дақиқалик текширув ----------
 export async function runMinute(env, nowMs = Date.now()) {
   const subs = await loadSubs(env);
@@ -154,8 +184,10 @@ export async function runMinute(env, nowMs = Date.now()) {
   if (!list.length) return { sent: 0 };
   const t = new Date(nowMs + TZ * 3600000);
   const nowMin = t.getUTCHours() * 60 + t.getUTCMinutes();
-  const times = {};
+  const times = {}, evMsg = {};
+  if (nowMin === 1200) for (const lg of ["cyr", "lat", "ru"]) evMsg[lg] = eventNote(t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate(), lg);
   const due = list.filter(s => {
+    if (nowMin === 1200 && s.ev !== false && s.keys && evMsg[s.lang || "cyr"]) { s._pl = evMsg[s.lang || "cyr"]; return true; }
     const tt = times[s.city] || (times[s.city] = calc(t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate(), CITIES[s.city][0], CITIES[s.city][1]));
     if (s.juma && t.getUTCDay() === 5 && nowMin === 600) return true; // жума куни 10:00
     if (PRAYERS.some(k => s.offs.some(o => tt[k] - o === nowMin))) return true;
@@ -168,7 +200,8 @@ export async function runMinute(env, nowMs = Date.now()) {
   // Бепул режимда бир марта ишлашда 50 тагача сўров мумкин
   await Promise.all(due.slice(0, 45).map(async s => {
     try {
-      const r = await sendPush(v, s, cache, 1200); changed = true;
+      const pl = s._pl; delete s._pl;
+      const r = await sendPush(v, s, cache, 1200, pl); changed = true;
       if (r.status === 404 || r.status === 410) { delete subs[s.endpoint]; changed = true; errs.push(r.status + " (o'chirildi)"); } else if (r.ok) sent++; else errs.push(r.status + " " + (await r.text()).slice(0, 120));
     } catch (e) { errs.push("xato " + (e && e.message)); }
   }));

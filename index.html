@@ -389,6 +389,7 @@ tbody tr.today td:first-child{color:var(--on-plum)}
     <div class="chips" id="before" hidden></div>
     <button id="juma" class="tog" type="button" aria-pressed="false" hidden><span id="t-juma"></span><i aria-hidden="true"></i></button>
     <button id="nag" class="tog" type="button" aria-pressed="true" hidden><span id="t-nag"></span><i aria-hidden="true"></i></button>
+    <button id="evt" class="tog" type="button" aria-pressed="true" hidden><span id="t-evt"></span><i aria-hidden="true"></i></button>
     <button id="nt-test" class="act ghost" type="button" hidden></button>
     <p id="nt-st"></p>
     <button id="inst-btn" class="act ghost" type="button" hidden></button>
@@ -1025,20 +1026,21 @@ function showNote(title,body,tag){
 function renderNotif(){
   var L=T[lang],box=$("nt-box"),b=$("nt-btn"),ts=$("nt-test"),st=$("nt-st"),ib=$("inst-btn"),is=$("inst-st"),jb=$("juma");
   box.hidden=!TOP;if(!TOP)return;
-  b.hidden=true;ts.hidden=true;jb.hidden=true;$("nag").hidden=true;$("t-before").hidden=true;$("before").hidden=true;st.textContent="";
+  b.hidden=true;ts.hidden=true;jb.hidden=true;$("nag").hidden=true;$("evt").hidden=true;$("t-before").hidden=true;$("before").hidden=true;st.textContent="";
   if(!ntSupported())st.textContent=(IOS&&!STANDALONE)?L.ntIos:L.ntNone;
   else if(Notification.permission==="denied")st.textContent=L.ntDenied;
   else{var on=notifyOn&&Notification.permission==="granted";b.hidden=false;b.textContent=on?L.ntOff:L.ntOn;b.className="act"+(on?" on":"");
     ts.hidden=!on;ts.textContent=L.ntTest;if(on)st.textContent=pushOn?L.ntPush:L.ntNote;
     $("t-before").hidden=!on;$("before").hidden=!on;$("t-before").textContent=L.before;
     jb.hidden=!on;$("t-juma").textContent=L.juma;jb.setAttribute("aria-pressed",jumaOn);
-    $("nag").hidden=!on;$("t-nag").textContent=L.nagTog;$("nag").setAttribute("aria-pressed",nagOn);
+    $("nag").hidden=!on;$("t-nag").textContent=L.nagTog;$("nag").setAttribute("aria-pressed",nagOn);$("evt").hidden=!on;$("t-evt").textContent=L.evTog;$("evt").setAttribute("aria-pressed",evOn);
     var bx=$("before");bx.innerHTML="";OFFS.forEach(function(o){var c=document.createElement("button");c.type="button";
       c.textContent=o===0?L.atTime:(o+" "+L.minS);c.setAttribute("aria-pressed",offSel.indexOf(o)>=0);
       c.addEventListener("click",function(){var i=offSel.indexOf(o);if(i>=0){if(offSel.length>1)offSel.splice(i,1)}else offSel.push(o);
         offSel.sort(function(a,b){return a-b});save("nv-offs",offSel.join(","));renderNotif();syncPush()});bx.appendChild(c)})}
   ib.hidden=!installEvt;ib.textContent=L.inst;
   var showIos=IOS&&!STANDALONE&&ntSupported();is.hidden=!showIos;is.textContent=L.instIos}
+$("evt").addEventListener("click",function(){evOn=!evOn;save("nv-ev",evOn?"1":"0");renderNotif();syncPush()});
 $("nag").addEventListener("click",function(){nagOn=!nagOn;save("nv-nag",nagOn?"1":"0");renderNotif();syncPush()});
 $("juma").addEventListener("click",function(){jumaOn=!jumaOn;save("nv-juma",jumaOn?"1":"0");renderNotif();syncPush()});
 $("nt-btn").addEventListener("click",function(){
@@ -1083,7 +1085,7 @@ function syncPush(){
         return (sub?sub.unsubscribe():Promise.resolve()).then(function(){return reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key})})
           .then(function(ns){save("nv-vapid",v.key);return ns})})})
   }).then(function(sub){
-    return fetch(PUSH_URL+"/subscribe",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sub:sub.toJSON(),city:cityI,offs:offSel,lang:lang,juma:jumaOn,nag:nagOn})})
+    return fetch(PUSH_URL+"/subscribe",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sub:sub.toJSON(),city:cityI,offs:offSel,lang:lang,juma:jumaOn,nag:nagOn,ev:evOn})})
       .then(function(r){if(!r.ok)throw new Error("subscribe "+r.status)})
   }).then(function(){pushOn=true;save("nv-push","1");postMark()}).catch(function(){pushOn=false;save("nv-push","0")})
     .then(function(){pushBusy=false;renderNotif();if(pushAgain){pushAgain=false;syncPush()}})}
@@ -1324,7 +1326,7 @@ function azanTick(n,t){if(!azanOn||!azanAudio)return;var m=Math.floor(n.sec/60);
 loadAzan();
 /* ---------- Ўқимагунча эслатиш, масжидлар, қазо режаси ---------- */
 var T3={
- cyr:{nagTog:"Ўқимагунча эслатиб турсин (ҳар 15 дақиқада)",askT:"{p} намозини ўқидингизми?",askB:"Вақти {t} гача. Ўқиган бўлсангиз, иловада белгиланг.",warnT:"{p} вақти тугаяпти!",warnB:"{t} да тугайди. Ўқиган бўлсангиз, белгиланг.",doneBtn:"Ўқидим ✓",
+ cyr:{nagTog:"Ўқимагунча эслатиб турсин (ҳар 15 дақиқада)",evTog:"Муборак кунлар эслатмаси (арафасида 20:00 да)",askT:"{p} намозини ўқидингизми?",askB:"Вақти {t} гача. Ўқиган бўлсангиз, иловада белгиланг.",warnT:"{p} вақти тугаяпти!",warnB:"{t} да тугайди. Ўқиган бўлсангиз, белгиланг.",doneBtn:"Ўқидим ✓",
   mosques:"Масжидлар",qplan:"Қазо режаси",mqNear:"Яқин масжидлар",mqMe:"Менинг жойим",mqLoading:"Масжидлар қидирилмоқда…",mqNone:"Яқин атрофда масжид топилмади. Ўзингиз қўшишингиз мумкин.",mqErr:"Харита маълумотини юклаб бўлмади. Интернетни текширинг.",
   mqLoc:"Жойлашувингиз аниқланмади, {c} маркази бўйича кўрсатилмоқда.",mqAdd:"Масжид қўшиш",mqAddHint:"Масжид олдида турган бўлсангиз, номини ёзиб сақланг. Жойлашув ҳозирги жойингиздан олинади.",mqName:"Масжид номи",mqSave:"Сақлаш",mqCancel:"Бекор қилиш",
   mqAdded:"Масжид қўшилди. Раҳмат!",mqExists:"Бу жойда масжид аллақачон бор.",mqNeedLoc:"Масжид қўшиш учун жойлашувга рухсат беринг.",mqRoute:"Йўл",mqJam:"Жамоат вақтлари",mqJamEdit:"Жамоат вақтини киритиш",mqJamNone:"Жамоат вақти ҳали киритилмаган",
@@ -1333,7 +1335,7 @@ var T3={
   qpLeft:"Қолган қазо намозлар",qpCalcT:"Ҳисоблаб бериш",qpYears:"Йил",qpMonths:"Ой",qpCalcHint:"Неча йил ва ой намоз ўқимагансиз? Ҳар кунга 5 фарз ва витр, яъни 6 та намоз ҳисобланади.",qpCalcBtn:"Ҳисоблаш",qpSet:"Қазо сонини {n} та қилиш",
   qpGoal:"Кунлик мақсад",qpToday:"Бугун ўқилган қазо",qpPlus:"+1 қазо ўқидим",qpUndo:"Бекор",qpFinish:"Шу суръатда {d} кунда тугайди — {date}",qpDone:"Қазо намозлар қолмаган. Аллоҳ қабул қилсин!",
   qpNote:"Қазо ўқиганда ниятда қайси намоз эканини айтинг, масалан: «зиммамдаги энг аввалги бомдод намозининг фарзи». Саволларингизни имомдан сўранг."},
- lat:{nagTog:"O‘qimaguncha eslatib tursin (har 15 daqiqada)",askT:"{p} namozini o‘qidingizmi?",askB:"Vaqti {t} gacha. O‘qigan bo‘lsangiz, ilovada belgilang.",warnT:"{p} vaqti tugayapti!",warnB:"{t} da tugaydi. O‘qigan bo‘lsangiz, belgilang.",doneBtn:"O‘qidim ✓",
+ lat:{nagTog:"O‘qimaguncha eslatib tursin (har 15 daqiqada)",evTog:"Muborak kunlar eslatmasi (arafasida 20:00 da)",askT:"{p} namozini o‘qidingizmi?",askB:"Vaqti {t} gacha. O‘qigan bo‘lsangiz, ilovada belgilang.",warnT:"{p} vaqti tugayapti!",warnB:"{t} da tugaydi. O‘qigan bo‘lsangiz, belgilang.",doneBtn:"O‘qidim ✓",
   mosques:"Masjidlar",qplan:"Qazo rejasi",mqNear:"Yaqin masjidlar",mqMe:"Mening joyim",mqLoading:"Masjidlar qidirilmoqda…",mqNone:"Yaqin atrofda masjid topilmadi. O‘zingiz qo‘shishingiz mumkin.",mqErr:"Xarita ma’lumotini yuklab bo‘lmadi. Internetni tekshiring.",
   mqLoc:"Joylashuvingiz aniqlanmadi, {c} markazi bo‘yicha ko‘rsatilmoqda.",mqAdd:"Masjid qo‘shish",mqAddHint:"Masjid oldida turgan bo‘lsangiz, nomini yozib saqlang. Joylashuv hozirgi joyingizdan olinadi.",mqName:"Masjid nomi",mqSave:"Saqlash",mqCancel:"Bekor qilish",
   mqAdded:"Masjid qo‘shildi. Rahmat!",mqExists:"Bu joyda masjid allaqachon bor.",mqNeedLoc:"Masjid qo‘shish uchun joylashuvga ruxsat bering.",mqRoute:"Yo‘l",mqJam:"Jamoat vaqtlari",mqJamEdit:"Jamoat vaqtini kiritish",mqJamNone:"Jamoat vaqti hali kiritilmagan",
@@ -1342,7 +1344,7 @@ var T3={
   qpLeft:"Qolgan qazo namozlar",qpCalcT:"Hisoblab berish",qpYears:"Yil",qpMonths:"Oy",qpCalcHint:"Necha yil va oy namoz o‘qimagansiz? Har kunga 5 farz va vitr, ya’ni 6 ta namoz hisoblanadi.",qpCalcBtn:"Hisoblash",qpSet:"Qazo sonini {n} ta qilish",
   qpGoal:"Kunlik maqsad",qpToday:"Bugun o‘qilgan qazo",qpPlus:"+1 qazo o‘qidim",qpUndo:"Bekor",qpFinish:"Shu sur’atda {d} kunda tugaydi — {date}",qpDone:"Qazo namozlar qolmagan. Alloh qabul qilsin!",
   qpNote:"Qazo o‘qiganda niyatda qaysi namoz ekanini ayting, masalan: «zimmamdagi eng avvalgi bomdod namozining farzi». Savollaringizni imomdan so‘rang."},
- ru:{nagTog:"Напоминать, пока не отмечу (каждые 15 мин)",askT:"Вы прочитали {p}?",askB:"Время до {t}. Если прочитали — отметьте в приложении.",warnT:"Время {p} заканчивается!",warnB:"Заканчивается в {t}. Если прочитали — отметьте.",doneBtn:"Прочитал ✓",
+ ru:{nagTog:"Напоминать, пока не отмечу (каждые 15 мин)",evTog:"Напоминать о священных днях (накануне в 20:00)",askT:"Вы прочитали {p}?",askB:"Время до {t}. Если прочитали — отметьте в приложении.",warnT:"Время {p} заканчивается!",warnB:"Заканчивается в {t}. Если прочитали — отметьте.",doneBtn:"Прочитал ✓",
   mosques:"Мечети",qplan:"План каза",mqNear:"Мечети рядом",mqMe:"Моё местоположение",mqLoading:"Ищем мечети…",mqNone:"Рядом мечетей не найдено. Можете добавить сами.",mqErr:"Не удалось загрузить карту. Проверьте интернет.",
   mqLoc:"Местоположение не определено, показано по центру: {c}.",mqAdd:"Добавить мечеть",mqAddHint:"Если вы стоите у мечети, введите её название и сохраните. Координаты берутся из вашего местоположения.",mqName:"Название мечети",mqSave:"Сохранить",mqCancel:"Отмена",
   mqAdded:"Мечеть добавлена. Спасибо!",mqExists:"Здесь мечеть уже есть.",mqNeedLoc:"Чтобы добавить мечеть, разрешите доступ к местоположению.",mqRoute:"Маршрут",mqJam:"Время джамаата",mqJamEdit:"Указать время джамаата",mqJamNone:"Время джамаата ещё не указано",
@@ -1356,7 +1358,7 @@ MORE.splice(5,0,["mosques",'<path d="M4 21h16M6 21v-8h12v8M9 13a3 3 0 0 1 6 0M12
 SUBS.push("mosques","qplan");
 
 /* --- ўқимагунча эслатиш --- */
-var nagOn=load("nv-nag","1")==="1";
+var nagOn=load("nv-nag","1")==="1",evOn=load("nv-ev","1")==="1";
 function todayDone(){var n=nowTk();return{d:dkey(n),l:(done[dkey(n)]||[]).slice()}}
 function postMark(){if(!PUSH_URL||!pushOn||!ntSupported())return;var td=todayDone();
   navigator.serviceWorker.ready.then(function(r){return r.pushManager&&r.pushManager.getSubscription()}).then(function(sub){if(!sub)return;
@@ -1471,7 +1473,7 @@ function renderQplan(){var L=T[lang],n=nowTk(),dk=dkey(n);if(qp.d!==dk){qp.d=dk;
 /* ---------- Бошқарув ---------- */
 function setCity(e){cityI=parseInt(e.target.value,10)||0;save("nv-city",String(cityI));$("loc-st").hidden=true;renderStatic();syncPush()}
 $("city").addEventListener("change",setCity);$("city2").addEventListener("change",setCity);
-Array.prototype.forEach.call(document.querySelectorAll("#lang-seg button"),function(b){b.addEventListener("click",function(){lang=b.getAttribute("data-l");save("nv-lang",lang);renderStatic();if(tab!=="times")updPhead(tab);if(tab==="set")showPane(setPane);syncPush()})});
+Array.prototype.forEach.call(document.querySelectorAll("#lang-seg button"),function(b){b.addEventListener("click",function(){lang=b.getAttribute("data-l");save("nv-lang",lang);renderStatic();if(tab!=="times")updPhead(tab);if(tab==="set")showPane(setPane);if(notifyOn&&pushOn)syncPush();syncPush()})});
 $("m-prev").addEventListener("click",function(){view.m--;if(view.m<1){view.m=12;view.y--}renderMonth()});
 $("m-next").addEventListener("click",function(){view.m++;if(view.m>12){view.m=1;view.y++}renderMonth()});
 $("qz-p").addEventListener("click",function(){qaza++;save("nv-qaza",String(qaza));$("s-qz").textContent=qaza});
