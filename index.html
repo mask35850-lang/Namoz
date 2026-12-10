@@ -1233,7 +1233,7 @@ Array.prototype.forEach.call(document.querySelectorAll("#az-seg button"),functio
 var duSel="n";
 function renderDuas(){var L=T[lang],sc=$("duas-sc");sc.innerHTML="";
   Array.prototype.forEach.call(document.querySelectorAll("#du-seg button"),function(b){var a=b.getAttribute("data-a");b.textContent=L["du"+a.toUpperCase()];b.setAttribute("aria-pressed",a===duSel)});
-  var ORD=["Tahoratdan so‘ng","Azondan so‘ng","Masjidga kirishda","Sano (namoz boshida)","Ruku' va sajdada","Salovot (Ibrohimiy)","Farz namozidan so‘ng","Qunut duosi (vitrda)","Masjiddan chiqishda","Istixora duosi"];
+  var ORD=["Tahoratdan so‘ng","Azondan so‘ng","Masjidga kirishda","Sano (namoz boshida)","Ruku' va sajdada","Ruku'dan turganda","Ikki sajda orasida","Tashahhud (Attahiyyot)","Salovot (Ibrohimiy)","Farz namozidan so‘ng","Namozdan so‘ng tasbeh","Qunut duosi (vitrda)","Masjiddan chiqishda","Istixora duosi"];
   CT.DUAS.slice().sort(function(a,b){var x=ORD.indexOf(a[1]),y=ORD.indexOf(b[1]);return(x<0?99:x)-(y<0?99:y)}).forEach(function(z){if(z[0]!==duSel)return;var c=document.createElement("div");c.className="card";
     var h=document.createElement("h3");h.textContent=lang==="ru"?z[2]:tx(z[1]);c.appendChild(h);
     var t=document.createElement("div");t.className="tr";t.textContent=tx(z[3]);c.appendChild(t);
