@@ -100,6 +100,23 @@ main.on-times .hero{height:58%;max-height:none}
 .hero .cd small{font-size:15px;color:rgba(255,255,255,.92);letter-spacing:.3px}
 .hero .cd h1{margin:0;font-size:64px;line-height:1.05;letter-spacing:-1px;font-weight:200}
 .hero .cd strong{font-size:13px;font-weight:500;opacity:.85}
+.xrow{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;justify-content:center}
+.xchip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:16px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:#fff;font:inherit;font-size:12.5px;font-weight:600;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);text-shadow:none;font-variant-numeric:tabular-nums}
+button.xchip{cursor:pointer;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}button.xchip:active{transform:scale(.92)}
+.xchip svg{width:15px;height:15px;fill:none;stroke:#ffd36b;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+main:not(.on-times) .xrow{display:none}
+.hk{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(6,8,24,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);animation:hkf .25s both}
+.hk[hidden]{display:none}
+@keyframes hkf{from{opacity:0}}
+.hkc{width:min(420px,100%);border-radius:28px;padding:26px 22px 18px;color:#fff;background:linear-gradient(160deg,#2b3a7a,#4a3a7e 55%,#8a4a6a);box-shadow:0 30px 80px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.25);animation:hkp .45s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes hkp{from{opacity:0;transform:scale(.85) translateY(20px)}}
+.hkc small{display:inline-block;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#ffd36b}
+.hkc p{margin:12px 0 10px;font-size:21px;line-height:1.45;font-weight:500}
+.hkc span{display:block;font-size:14px;opacity:.75}
+.hkb{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;margin-top:18px}
+.hkb .act{min-height:46px}
+.hkc .act.ghost{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.25)}
+.hkc .act:not(.ghost){background:#ffd36b;color:#2a1a00}
 main:not(.on-times) .hero{height:auto;min-height:0}
 main:not(.on-times) .hero svg.arc,main:not(.on-times) .hero .cd{display:none}
 .phead{display:none;align-items:center;justify-content:space-between;gap:10px;padding:6px 18px 34px;min-height:120px}
@@ -160,8 +177,11 @@ main:not(.on-times) .phead{display:flex}
     <small id="n-label"></small>
     <h1 id="n-left"></h1>
     <strong id="n-at"></strong>
+    <div class="xrow"><button type="button" class="xchip" id="hk-btn"></button><span class="xchip" id="x-tm"></span></div>
   </div>
 </header>
+<div class="hk" id="hk" hidden><div class="hkc" role="dialog" aria-modal="true"><small id="hk-k"></small><p id="hk-t"></p><span id="hk-s"></span>
+  <div class="hkb"><button type="button" class="act ghost" id="hk-x"></button><button type="button" class="act" id="hk-sh"></button></div></div></div>
 
 <style>
 .sheet{position:relative;flex:1 1 0;min-height:0;margin-top:-22px;transition:background .4s;padding:12px 14px calc(10px + env(safe-area-inset-bottom));background:var(--sheet);border-radius:26px 26px 0 0;display:flex;flex-direction:column;gap:8px}
@@ -870,7 +890,7 @@ function tick(force){
   var cur=null;
   if(nowMin>=t.isha)cur="isha";else if(nowMin>=t.magh)cur="magh";else if(nowMin>=t.asr)cur="asr";else if(nowMin>=t.dhuhr)cur="dhuhr";
   else if(nowMin>=t.fajr&&nowMin<t.sun)cur="fajr";else if(nowMin<t.fajr)cur="isha";
-  setSky(t,nowMin);drawArc(t,nowMin);
+  setSky(t,nowMin);drawArc(t,nowMin);updX(t);
   if(minNow!==lastMin){lastMin=minNow;azanTick(n,t);
     if(notifyOn&&!pushOn){var so=settingsObj(),nt=C.makeNote(so,Date.now(),0)||C.nagNote(so,Date.now(),true);if(nt){var id=dkey(n)+"-"+nt.tag;if(load("nv-lastnote","")!==id){save("nv-lastnote",id);showNote(nt.title,nt.body,nt.tag)}}}}
   var left=Math.max(0,Math.round(nextMin*60-n.sec));
@@ -1245,6 +1265,41 @@ function renderDuas(){var L=T[lang],sc=$("duas-sc");sc.innerHTML="";
   var p=document.createElement("p");p.className="ld";p.textContent=L.duNote;sc.appendChild(p);sc.scrollTop=0}
 Array.prototype.forEach.call(document.querySelectorAll("#du-seg button"),function(b){b.addEventListener("click",function(){duSel=b.getAttribute("data-a");renderDuas()})});
 
+/* Зуҳо ва Таҳажжуд */
+var xKey="";
+function updX(t){var L=T[lang],n=nowTk(),k=lang+n.y+n.m+n.d+cityI;if(k===xKey)return;xKey=k;var c=CITIES[cityI],nd=addDay(n.y,n.m,n.d,1),t2=times(nd);
+  var night=(t2.fajr+1440)-t.magh,tah=Math.round(t2.fajr+1440-night/3);
+  $("hk-btn").innerHTML='<svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5v13"/></svg>'+esc(L.hkBtn);
+  $("x-tm").textContent=L.xDuha+" "+hm(t.sun+20)+"–"+hm(t.dhuhr-10)+" · "+L.xTah+" "+hm(tah)}
+
+/* Кун ҳикмати */
+function hkToday(){var n=nowTk(),doy=Math.floor((Date.UTC(n.y,n.m-1,n.d)-Date.UTC(n.y,0,0))/86400000);return CT.HIKMA[(doy*7+n.y)%CT.HIKMA.length]}
+function hkLabel(h){var L=T[lang];return h[0]==="a"?L.hkA:L.hkH}
+function openHk(){var L=T[lang],h=hkToday();$("hk-k").textContent=hkLabel(h);$("hk-t").textContent=mn(h[1],h[2]);$("hk-s").textContent="— "+tx(h[3]);
+  $("hk-x").textContent=L.hkClose;$("hk-sh").textContent=L.hkShare;$("hk").hidden=false}
+$("hk-btn").addEventListener("click",openHk);
+$("hk-x").addEventListener("click",function(){$("hk").hidden=true});
+$("hk").addEventListener("click",function(e){if(e.target===this)this.hidden=true});
+function wrapLines(x,t,maxW){var w=t.split(" "),out=[],line="";w.forEach(function(word){var tt=line?line+" "+word:word;if(x.measureText(tt).width>maxW&&line){out.push(line);line=word}else line=tt});if(line)out.push(line);return out}
+function hkImage(){var L=T[lang],h=hkToday(),c=document.createElement("canvas"),W=1080,H=1350;c.width=W;c.height=H;var x=c.getContext("2d");
+  var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#1b2a6b");g.addColorStop(.55,"#5a3f8e");g.addColorStop(1,"#e8826a");x.fillStyle=g;x.fillRect(0,0,W,H);
+  var rg=x.createRadialGradient(W*.72,H*.2,0,W*.72,H*.2,260);rg.addColorStop(0,"rgba(255,240,190,.9)");rg.addColorStop(.25,"rgba(255,211,107,.5)");rg.addColorStop(1,"rgba(255,180,90,0)");x.fillStyle=rg;x.fillRect(0,0,W,H);
+  x.fillStyle="#fff8e0";x.beginPath();x.arc(W*.72,H*.2,46,0,6.3);x.fill();
+  x.strokeStyle="rgba(255,255,255,.35)";x.lineWidth=4;x.setLineDash([2,22]);x.lineCap="round";x.beginPath();x.ellipse(W/2,H*.36,W*.38,H*.2,0,Math.PI,2*Math.PI);x.stroke();x.setLineDash([]);
+  var fs=66;x.font="500 "+fs+"px Onest, system-ui, sans-serif";var lines=wrapLines(x,mn(h[1],h[2]),W-180);
+  while(lines.length>8&&fs>40){fs-=4;x.font="500 "+fs+"px Onest, system-ui, sans-serif";lines=wrapLines(x,mn(h[1],h[2]),W-180)}
+  var blk=80+lines.length*fs*1.38+60,top0=Math.max(470,470+(H-130-470-blk)/2);
+  x.fillStyle="#ffd36b";x.font="700 34px Onest, system-ui, sans-serif";x.fillText(hkLabel(h).toUpperCase(),90,top0);
+  x.fillStyle="#fff";x.font="500 "+fs+"px Onest, system-ui, sans-serif";
+  var y=top0+90;lines.forEach(function(l){x.fillText(l,90,y);y+=fs*1.38});
+  x.globalAlpha=.8;x.font="400 36px Onest, system-ui, sans-serif";x.fillText("— "+tx(h[3]),90,y+30);x.globalAlpha=1;
+  x.fillStyle="rgba(0,0,0,.18)";x.fillRect(0,H-130,W,130);x.fillStyle="#fff";x.font="700 38px Onest, system-ui, sans-serif";x.fillText(L.title||"Намоз вақтлари",90,H-55);
+  x.globalAlpha=.75;x.font="400 28px Onest, system-ui, sans-serif";x.textAlign="right";x.fillText("mask35850-lang.github.io/Namoz",W-90,H-57);x.globalAlpha=1;x.textAlign="left";
+  return new Promise(function(res){c.toBlob(res,"image/png")})}
+$("hk-sh").addEventListener("click",function(){var L=T[lang];hkImage().then(function(b){var f;try{f=new File([b],"namoz-hikmat.png",{type:"image/png"})}catch(e){f=null}
+  if(f&&navigator.canShare&&navigator.canShare({files:[f]}))return navigator.share({files:[f],text:L.title}).catch(function(){});
+  var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="namoz-hikmat.png";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000)})});
+
 /* 99 исм */
 function renderNames(){var g=$("names-g"),h="";
   CT.NAMES.forEach(function(x,i){h+='<div><i>'+(i+1)+'</i><span class="ar">'+esc(x[0])+'</span><b>'+esc(tx(x[1]))+'</b><span>'+esc(mn(x[2],x[3]))+'</span></div>'});g.innerHTML=h}
@@ -1326,7 +1381,7 @@ function azanTick(n,t){if(!azanOn||!azanAudio)return;var m=Math.floor(n.sec/60);
 loadAzan();
 /* ---------- Ўқимагунча эслатиш, масжидлар, қазо режаси ---------- */
 var T3={
- cyr:{nagTog:"Ўқимагунча эслатиб турсин (ҳар 15 дақиқада)",evTog:"Муборак кунлар эслатмаси (арафасида 20:00 да)",askT:"{p} намозини ўқидингизми?",askB:"Вақти {t} гача. Ўқиган бўлсангиз, иловада белгиланг.",warnT:"{p} вақти тугаяпти!",warnB:"{t} да тугайди. Ўқиган бўлсангиз, белгиланг.",doneBtn:"Ўқидим ✓",
+ cyr:{nagTog:"Ўқимагунча эслатиб турсин (ҳар 15 дақиқада)",evTog:"Муборак кунлар эслатмаси (арафасида 20:00 да)",hkBtn:"Кун ҳикмати",hkA:"Кун ояти",hkH:"Кун ҳадиси",hkClose:"Ёпиш",hkShare:"Расм қилиб улашиш",xDuha:"Зуҳо",xTah:"Таҳажжуд",askT:"{p} намозини ўқидингизми?",askB:"Вақти {t} гача. Ўқиган бўлсангиз, иловада белгиланг.",warnT:"{p} вақти тугаяпти!",warnB:"{t} да тугайди. Ўқиган бўлсангиз, белгиланг.",doneBtn:"Ўқидим ✓",
   mosques:"Масжидлар",qplan:"Қазо режаси",mqNear:"Яқин масжидлар",mqMe:"Менинг жойим",mqLoading:"Масжидлар қидирилмоқда…",mqNone:"Яқин атрофда масжид топилмади. Ўзингиз қўшишингиз мумкин.",mqErr:"Харита маълумотини юклаб бўлмади. Интернетни текширинг.",
   mqLoc:"Жойлашувингиз аниқланмади, {c} маркази бўйича кўрсатилмоқда.",mqAdd:"Масжид қўшиш",mqAddHint:"Масжид олдида турган бўлсангиз, номини ёзиб сақланг. Жойлашув ҳозирги жойингиздан олинади.",mqName:"Масжид номи",mqSave:"Сақлаш",mqCancel:"Бекор қилиш",
   mqAdded:"Масжид қўшилди. Раҳмат!",mqExists:"Бу жойда масжид аллақачон бор.",mqNeedLoc:"Масжид қўшиш учун жойлашувга рухсат беринг.",mqRoute:"Йўл",mqJam:"Жамоат вақтлари",mqJamEdit:"Жамоат вақтини киритиш",mqJamNone:"Жамоат вақти ҳали киритилмаган",
@@ -1335,7 +1390,7 @@ var T3={
   qpLeft:"Қолган қазо намозлар",qpCalcT:"Ҳисоблаб бериш",qpYears:"Йил",qpMonths:"Ой",qpCalcHint:"Неча йил ва ой намоз ўқимагансиз? Ҳар кунга 5 фарз ва витр, яъни 6 та намоз ҳисобланади.",qpCalcBtn:"Ҳисоблаш",qpSet:"Қазо сонини {n} та қилиш",
   qpGoal:"Кунлик мақсад",qpToday:"Бугун ўқилган қазо",qpPlus:"+1 қазо ўқидим",qpUndo:"Бекор",qpFinish:"Шу суръатда {d} кунда тугайди — {date}",qpDone:"Қазо намозлар қолмаган. Аллоҳ қабул қилсин!",
   qpNote:"Қазо ўқиганда ниятда қайси намоз эканини айтинг, масалан: «зиммамдаги энг аввалги бомдод намозининг фарзи». Саволларингизни имомдан сўранг."},
- lat:{nagTog:"O‘qimaguncha eslatib tursin (har 15 daqiqada)",evTog:"Muborak kunlar eslatmasi (arafasida 20:00 da)",askT:"{p} namozini o‘qidingizmi?",askB:"Vaqti {t} gacha. O‘qigan bo‘lsangiz, ilovada belgilang.",warnT:"{p} vaqti tugayapti!",warnB:"{t} da tugaydi. O‘qigan bo‘lsangiz, belgilang.",doneBtn:"O‘qidim ✓",
+ lat:{nagTog:"O‘qimaguncha eslatib tursin (har 15 daqiqada)",evTog:"Muborak kunlar eslatmasi (arafasida 20:00 da)",hkBtn:"Kun hikmati",hkA:"Kun oyati",hkH:"Kun hadisi",hkClose:"Yopish",hkShare:"Rasm qilib ulashish",xDuha:"Zuho",xTah:"Tahajjud",askT:"{p} namozini o‘qidingizmi?",askB:"Vaqti {t} gacha. O‘qigan bo‘lsangiz, ilovada belgilang.",warnT:"{p} vaqti tugayapti!",warnB:"{t} da tugaydi. O‘qigan bo‘lsangiz, belgilang.",doneBtn:"O‘qidim ✓",
   mosques:"Masjidlar",qplan:"Qazo rejasi",mqNear:"Yaqin masjidlar",mqMe:"Mening joyim",mqLoading:"Masjidlar qidirilmoqda…",mqNone:"Yaqin atrofda masjid topilmadi. O‘zingiz qo‘shishingiz mumkin.",mqErr:"Xarita ma’lumotini yuklab bo‘lmadi. Internetni tekshiring.",
   mqLoc:"Joylashuvingiz aniqlanmadi, {c} markazi bo‘yicha ko‘rsatilmoqda.",mqAdd:"Masjid qo‘shish",mqAddHint:"Masjid oldida turgan bo‘lsangiz, nomini yozib saqlang. Joylashuv hozirgi joyingizdan olinadi.",mqName:"Masjid nomi",mqSave:"Saqlash",mqCancel:"Bekor qilish",
   mqAdded:"Masjid qo‘shildi. Rahmat!",mqExists:"Bu joyda masjid allaqachon bor.",mqNeedLoc:"Masjid qo‘shish uchun joylashuvga ruxsat bering.",mqRoute:"Yo‘l",mqJam:"Jamoat vaqtlari",mqJamEdit:"Jamoat vaqtini kiritish",mqJamNone:"Jamoat vaqti hali kiritilmagan",
@@ -1344,7 +1399,7 @@ var T3={
   qpLeft:"Qolgan qazo namozlar",qpCalcT:"Hisoblab berish",qpYears:"Yil",qpMonths:"Oy",qpCalcHint:"Necha yil va oy namoz o‘qimagansiz? Har kunga 5 farz va vitr, ya’ni 6 ta namoz hisoblanadi.",qpCalcBtn:"Hisoblash",qpSet:"Qazo sonini {n} ta qilish",
   qpGoal:"Kunlik maqsad",qpToday:"Bugun o‘qilgan qazo",qpPlus:"+1 qazo o‘qidim",qpUndo:"Bekor",qpFinish:"Shu sur’atda {d} kunda tugaydi — {date}",qpDone:"Qazo namozlar qolmagan. Alloh qabul qilsin!",
   qpNote:"Qazo o‘qiganda niyatda qaysi namoz ekanini ayting, masalan: «zimmamdagi eng avvalgi bomdod namozining farzi». Savollaringizni imomdan so‘rang."},
- ru:{nagTog:"Напоминать, пока не отмечу (каждые 15 мин)",evTog:"Напоминать о священных днях (накануне в 20:00)",askT:"Вы прочитали {p}?",askB:"Время до {t}. Если прочитали — отметьте в приложении.",warnT:"Время {p} заканчивается!",warnB:"Заканчивается в {t}. Если прочитали — отметьте.",doneBtn:"Прочитал ✓",
+ ru:{nagTog:"Напоминать, пока не отмечу (каждые 15 мин)",evTog:"Напоминать о священных днях (накануне в 20:00)",hkBtn:"Мудрость дня",hkA:"Аят дня",hkH:"Хадис дня",hkClose:"Закрыть",hkShare:"Поделиться картинкой",xDuha:"Духа",xTah:"Тахаджуд",askT:"Вы прочитали {p}?",askB:"Время до {t}. Если прочитали — отметьте в приложении.",warnT:"Время {p} заканчивается!",warnB:"Заканчивается в {t}. Если прочитали — отметьте.",doneBtn:"Прочитал ✓",
   mosques:"Мечети",qplan:"План каза",mqNear:"Мечети рядом",mqMe:"Моё местоположение",mqLoading:"Ищем мечети…",mqNone:"Рядом мечетей не найдено. Можете добавить сами.",mqErr:"Не удалось загрузить карту. Проверьте интернет.",
   mqLoc:"Местоположение не определено, показано по центру: {c}.",mqAdd:"Добавить мечеть",mqAddHint:"Если вы стоите у мечети, введите её название и сохраните. Координаты берутся из вашего местоположения.",mqName:"Название мечети",mqSave:"Сохранить",mqCancel:"Отмена",
   mqAdded:"Мечеть добавлена. Спасибо!",mqExists:"Здесь мечеть уже есть.",mqNeedLoc:"Чтобы добавить мечеть, разрешите доступ к местоположению.",mqRoute:"Маршрут",mqJam:"Время джамаата",mqJamEdit:"Указать время джамаата",mqJamNone:"Время джамаата ещё не указано",
