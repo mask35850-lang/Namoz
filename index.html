@@ -1147,6 +1147,7 @@ function toCyr(s){var out="",i=0,low,n=s.length;
     if((lc==="o"||lc==="g")&&(c2==="‘"||c2==="ʻ"||c2==="`")){out+=up(lc==="o"?"ў":"ғ",c);i+=2;continue}
     if(lc==="s"&&c2.toLowerCase()==="h"){out+=up("ш",c);i+=2;continue}
     if(lc==="c"&&c2.toLowerCase()==="h"){out+=up("ч",c);i+=2;continue}
+    if(lc==="y"&&c2.toLowerCase()==="o"&&"‘ʻ`".indexOf(s[i+2]||"x")>=0){out+=up("й",c)+up("ў",c2);i+=3;continue}
     if(lc==="y"&&"aoue".indexOf(c2.toLowerCase())>=0&&c2){var m={a:"я",o:"ё",u:"ю",e:"е"}[c2.toLowerCase()];out+=up(m,c);i+=2;continue}
     if(lc==="e"&&!isL(prev)){out+=up("э",c);i++;continue}
     if(c==="'"||c==="’"){out+=isL(prev)?"ъ":"";i++;continue}
