@@ -94,6 +94,7 @@ main.on-times .hero{height:58%;max-height:none}
 .hero .bar{position:relative;padding:calc(12px + env(safe-area-inset-top)) 16px 0;display:flex;justify-content:space-between;align-items:center;gap:12px}
 .hero select{min-height:40px;padding:0 34px 0 16px;border:1px solid rgba(255,255,255,.35);border-radius:22px;background:rgba(255,255,255,.12) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center;color:#fff;font:inherit;font-weight:700;font-size:16px;-webkit-appearance:none;appearance:none;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .hero select option{color:#221538}
+.hero select.auto{padding-left:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='%23ffd36b'%3E%3Cpath d='M21 3L3 10.5l7.2 2.3L12.5 20z'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat,no-repeat;background-position:left 13px center,right 12px center}
 .hero .date{font-size:12px;text-align:right;line-height:1.3;color:rgba(255,255,255,.88);text-shadow:0 1px 6px rgba(0,0,0,.25)}
 .hero .date b{display:block;font-size:13px;color:#fff}
 .hero .cd{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;padding-bottom:30px;text-shadow:0 1px 10px rgba(0,0,0,.2)}
@@ -440,6 +441,8 @@ tbody tr.today td:first-child{color:var(--on-plum)}
   <div class="subh"><button type="button" class="back" id="set-back" aria-label="‹"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 data-k="set" id="set-h"></h2></div>
   <div class="sp on" data-p="menu" id="set-menu"></div>
   <div class="sp" data-p="city"><span class="lbl" id="t-city"></span>
+  <button id="autoloc" class="tog" type="button" aria-pressed="true" hidden><span id="t-autoloc"></span><i aria-hidden="true"></i></button>
+  <p class="ld" id="autoloc-n" style="margin:0"></p>
   <select id="city2"></select>
   <button id="loc-btn" class="act ghost" type="button" hidden></button>
   <p id="loc-st" hidden></p></div>
@@ -711,7 +714,7 @@ var T={
   qibla:"Қибла",qnote:"Шимолдан соат мили бўйича ҳисобланади. Телефон компасида шу градусни топинг.",compass:["Ш","Шқ","Ж","Ғ"],
   cmpOn:"Компасни ёқиш",cmpOff:"Компасни ўчириш",cmpHint:"Телефонни текис ушлаб буринг. Стрелка тепага қараса, Қибла рўпарангизда.",cmpOk:"Қиблага қараб турибсиз",
   cmpDenied:"Компасга рухсат берилмади. Телефон созламаларидан рухсат беринг.",cmpNone:"Бу қурилмада компас датчиги топилмади.",
-  locate:"Жойлашувимдан аниқлаш",locBusy:"Аниқланяпти…",locFound:"Энг яқин шаҳар: {c} ({k} км)",locErr:"Жойлашувни аниқлаб бўлмади. Рухсат берилганини текширинг.",
+  locate:"Жойлашувимдан аниқлаш",autoLoc:"Шаҳарни жойлашувдан ўзи аниқласин",autoLocN:"Илова очилганда қаерда турганингизни аниқлаб, энг яқин шаҳар вақтини кўрсатади. Шаҳарни қўлда танласангиз, бу ўчади.",locAutoSet:"Жойлашувингиз бўйича: {c}",locBusy:"Аниқланяпти…",locFound:"Энг яқин шаҳар: {c} ({k} км)",locErr:"Жойлашувни аниқлаб бўлмади. Рухсат берилганини текширинг.",
   notif:"Эслатма",ntOn:"Намоз вақти эслатмасини ёқиш",ntOff:"Эслатма ёқилган · ўчириш",ntTest:"Синаб кўриш",
   ntDenied:"Билдиришномага рухсат берилмаган. Телефон созламаларидан рухсат беринг.",
   ntIos:"iPhone’да эслатма ишлаши учун аввал иловани экранга қўшинг: Safari’да «Улашиш» → «Экранга қўшиш».",
@@ -743,7 +746,7 @@ var T={
   qibla:"Qibla",qnote:"Shimoldan soat mili bo‘yicha hisoblanadi. Telefon kompasida shu gradusni toping.",compass:["Sh","Shq","J","G‘"],
   cmpOn:"Kompasni yoqish",cmpOff:"Kompasni o‘chirish",cmpHint:"Telefonni tekis ushlab buring. Strelka tepaga qarasa, Qibla ro‘parangizda.",cmpOk:"Qiblaga qarab turibsiz",
   cmpDenied:"Kompasga ruxsat berilmadi. Telefon sozlamalaridan ruxsat bering.",cmpNone:"Bu qurilmada kompas datchigi topilmadi.",
-  locate:"Joylashuvimdan aniqlash",locBusy:"Aniqlanyapti…",locFound:"Eng yaqin shahar: {c} ({k} km)",locErr:"Joylashuvni aniqlab bo‘lmadi. Ruxsat berilganini tekshiring.",
+  locate:"Joylashuvimdan aniqlash",autoLoc:"Shaharni joylashuvdan o‘zi aniqlasin",autoLocN:"Ilova ochilganda qayerda turganingizni aniqlab, eng yaqin shahar vaqtini ko‘rsatadi. Shaharni qo‘lda tanlasangiz, bu o‘chadi.",locAutoSet:"Joylashuvingiz bo‘yicha: {c}",locBusy:"Aniqlanyapti…",locFound:"Eng yaqin shahar: {c} ({k} km)",locErr:"Joylashuvni aniqlab bo‘lmadi. Ruxsat berilganini tekshiring.",
   notif:"Eslatma",ntOn:"Namoz vaqti eslatmasini yoqish",ntOff:"Eslatma yoqilgan · o‘chirish",ntTest:"Sinab ko‘rish",
   ntDenied:"Bildirishnomaga ruxsat berilmagan. Telefon sozlamalaridan ruxsat bering.",
   ntIos:"iPhone’da eslatma ishlashi uchun avval ilovani ekranga qo‘shing: Safari’da «Ulashish» → «Ekranga qo‘shish».",
@@ -776,7 +779,7 @@ var T={
   qibla:"Кибла",qnote:"Отсчёт от севера по часовой стрелке. Найдите этот градус на компасе телефона.",compass:["С","В","Ю","З"],
   cmpOn:"Включить компас",cmpOff:"Выключить компас",cmpHint:"Держите телефон ровно и поворачивайте. Когда стрелка смотрит вверх, Кибла перед вами.",cmpOk:"Вы смотрите на Киблу",
   cmpDenied:"Доступ к компасу не разрешён. Разрешите в настройках телефона.",cmpNone:"На этом устройстве нет датчика компаса.",
-  locate:"Определить по местоположению",locBusy:"Определяем…",locFound:"Ближайший город: {c} ({k} км)",locErr:"Не удалось определить местоположение. Проверьте разрешение.",
+  locate:"Определить по местоположению",autoLoc:"Определять город автоматически",autoLocN:"При открытии приложение определяет, где вы находитесь, и показывает время ближайшего города. Если выбрать город вручную, функция выключится.",locAutoSet:"По вашему местоположению: {c}",locBusy:"Определяем…",locFound:"Ближайший город: {c} ({k} км)",locErr:"Не удалось определить местоположение. Проверьте разрешение.",
   notif:"Напоминания",ntOn:"Включить напоминания о намазе",ntOff:"Напоминания включены · выключить",ntTest:"Проверить",
   ntDenied:"Уведомления запрещены. Разрешите их в настройках телефона.",
   ntIos:"Чтобы уведомления работали на iPhone, добавьте приложение на экран: Safari → «Поделиться» → «На экран „Домой“».",
@@ -815,6 +818,7 @@ var IS_APP=(function(){try{if(document.referrer.indexOf("android-app://uz.namoz.
 function nativeSync(test){if(!IS_APP)return;var c=CITIES[cityI],q="on="+(notifyOn?1:0)+"&la="+c[2]+"&lo="+c[3]+"&o="+offSel.join(".")+"&j="+(jumaOn?1:0)+"&l="+lang;
   if(!test&&q===load("nv-natq",""))return;save("nv-natq",q);
   try{location.href="intent://set?"+q+(test?"&t=1":"")+"#Intent;scheme=namozapp;package=uz.namoz.vaqtlari;end"}catch(e){}}
+var autoLoc=load("nv-autoloc","1")==="1";
 var notifyOn=load("nv-notify","0")==="1",installEvt=null,jumaOn=load("nv-juma","0")==="1";
 var OFFS=[0,10,15,20,30];
 var PUSH_URL="https://namoz-push.mask35850.workers.dev";
@@ -837,6 +841,8 @@ function renderStatic(){
   $("t-dsah").textContent=L.dsahT;$("dsah").textContent=L.dsah;$("t-dift").textContent=L.diftT;$("dift").textContent=L.dift;
   $("r-note").textContent=L.ramNote;$("ev-note").textContent=L.evNote;$("tz-reset").textContent=L.reset;
   $("loc-btn").textContent=L.locate;$("loc-btn").hidden=!(TOP&&"geolocation" in navigator);
+  $("autoloc").hidden=!(TOP&&"geolocation" in navigator);$("t-autoloc").textContent=L.autoLoc;$("autoloc").setAttribute("aria-pressed",autoLoc);$("autoloc-n").textContent=L.autoLocN;
+  ["city","city2"].forEach(function(id){$(id).classList.toggle("auto",autoLoc)});
   fillCities($("city"));fillCities($("city2"));
   var c=CITIES[cityI],k=[21.4225,39.8262],dl=(k[1]-c[6])*D;
   var q=Math.atan2(Math.sin(dl),Math.cos(c[5]*D)*Math.tan(k[0]*D)-Math.sin(c[5]*D)*Math.cos(dl))/D;q=(q+360)%360;
@@ -1096,12 +1102,20 @@ function startCompass(){
 $("cmp-btn").addEventListener("click",function(){if(cmpActive)stopCompass();else startCompass()});
 
 /* ---------- Жойлашув ---------- */
+/* Шаҳарни ўзи аниқлаш: илова очилганда жойлашувдан энг яқин шаҳарни топади */
+function nearestCity(la,lo){var best=0,bd=1e9;CITIES.forEach(function(c,i){var dLa=(c[5]-la)*D,dLo=(c[6]-lo)*D,a=Math.sin(dLa/2)*Math.sin(dLa/2)+Math.cos(la*D)*Math.cos(c[5]*D)*Math.sin(dLo/2)*Math.sin(dLo/2),km=12742*Math.asin(Math.sqrt(a));if(km<bd){bd=km;best=i}});return{i:best,km:bd}}
+function autoLocate(force){if(!autoLoc||!TOP||!("geolocation" in navigator))return;var last=+load("nv-locts","0");if(!force&&Date.now()-last<15*60000)return;save("nv-locts",String(Date.now()));
+  navigator.geolocation.getCurrentPosition(function(p){var r=nearestCity(p.coords.latitude,p.coords.longitude);if(r.i!==cityI){cityI=r.i;save("nv-city",String(cityI));renderStatic();syncPush();alertBox(fill(T[lang].locAutoSet,{c:cname(CITIES[r.i])}))}},
+    function(e){if(e&&e.code===1){autoLoc=false;save("nv-autoloc","0");renderStatic()}},{enableHighAccuracy:false,timeout:15000,maximumAge:1800000})}
+$("autoloc").addEventListener("click",function(){autoLoc=!autoLoc;save("nv-autoloc",autoLoc?"1":"0");renderStatic();if(autoLoc)autoLocate(true)});
+document.addEventListener("visibilitychange",function(){if(!document.hidden)autoLocate(false)});
+setTimeout(function(){autoLocate(false)},1200);
 $("loc-btn").addEventListener("click",function(){
   var L=T[lang],st=$("loc-st");st.hidden=false;st.textContent=L.locBusy;
   navigator.geolocation.getCurrentPosition(function(p){
     var la=p.coords.latitude,lo=p.coords.longitude,best=0,bd=1e9;
     CITIES.forEach(function(c,i){var dLa=(c[5]-la)*D,dLo=(c[6]-lo)*D,a=Math.sin(dLa/2)*Math.sin(dLa/2)+Math.cos(la*D)*Math.cos(c[5]*D)*Math.sin(dLo/2)*Math.sin(dLo/2),km=12742*Math.asin(Math.sqrt(a));if(km<bd){bd=km;best=i}});
-    cityI=best;save("nv-city",String(cityI));renderStatic();syncPush();
+    cityI=best;save("nv-city",String(cityI));if(!autoLoc){autoLoc=true;save("nv-autoloc","1")}renderStatic();syncPush();
     var s2=$("loc-st");s2.hidden=false;s2.textContent=fill(T[lang].locFound,{c:cname(CITIES[best]),k:Math.round(bd)})},
   function(){st.textContent=T[lang].locErr},{enableHighAccuracy:false,timeout:15000,maximumAge:600000})});
 
@@ -1679,7 +1693,7 @@ function renderQplan(){var L=T[lang],n=nowTk(),dk=dkey(n);if(qp.d!==dk){qp.d=dk;
   $("qp-set").onclick=function(){qaza=calcN;save("nv-qaza",String(qaza));renderQplan();$("s-qz").textContent=qaza}}
 
 /* ---------- Бошқарув ---------- */
-function setCity(e){cityI=parseInt(e.target.value,10)||0;save("nv-city",String(cityI));$("loc-st").hidden=true;renderStatic();syncPush()}
+function setCity(e){cityI=parseInt(e.target.value,10)||0;save("nv-city",String(cityI));if(autoLoc){autoLoc=false;save("nv-autoloc","0")}$("loc-st").hidden=true;renderStatic();syncPush()}
 $("city").addEventListener("change",setCity);$("city2").addEventListener("change",setCity);
 Array.prototype.forEach.call(document.querySelectorAll("#lang-seg button"),function(b){b.addEventListener("click",function(){lang=b.getAttribute("data-l");save("nv-lang",lang);renderStatic();if(tab!=="times")updPhead(tab);if(tab==="set")showPane(setPane);if(notifyOn&&(pushOn||IS_APP))syncPush();syncPush()})});
 $("m-prev").addEventListener("click",function(){view.m--;if(view.m<1){view.m=12;view.y--}renderMonth()});
