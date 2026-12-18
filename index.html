@@ -846,7 +846,7 @@ function renderStatic(){
   $("t-rk").textContent=L.rk2;$("t-rq").textContent=L.rq;$("s-rq").textContent=qruza;
   if(SUBS.indexOf(tab)>=0&&tab!=="set")showTab(tab);
   renderMonth();renderRam();renderEvents();tick(true)}
-var SUBS=["learn","kids","suras","azkar","duas","hadis","odob","names","zakat","stats","c40","set"];
+var SUBS=["learn","kids","suras","azkar","duas","hadis","odob","names","stats","c40","set"];
 var PA={
  month:'<defs><radialGradient id="pm"><stop offset="0" stop-color="#fff6d6"/><stop offset="1" stop-color="#ffd98a"/></radialGradient><clipPath id="mc"><circle cx="50" cy="50" r="30"/></clipPath></defs><circle cx="50" cy="50" r="40" fill="#fff" opacity=".12" class="glow"/><circle cx="50" cy="50" r="30" fill="url(#pm)"/><g clip-path="url(#mc)"><circle class="phase" cx="50" cy="50" r="31" fill="#1b2350" opacity=".85"/></g><circle class="tw" cx="14" cy="20" r="2.5" fill="#fff"/><circle class="tw2" cx="88" cy="16" r="2" fill="#fff"/><circle class="tw3" cx="90" cy="84" r="2.5" fill="#fff"/>',
  tasbeh:'<g class="spin">'+(function(){var o="";for(var i=0;i<16;i++){var a=i/16*6.283;o+='<circle cx="'+(50+Math.cos(a)*36).toFixed(1)+'" cy="'+(50+Math.sin(a)*36).toFixed(1)+'" r="'+(i?5.2:7.5)+'" fill="'+(i?"#fff":"#ffd36b")+'" opacity="'+(i?.85:1)+'"/>'}return o})()+'</g><circle cx="50" cy="50" r="36" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1.5"/><text x="50" y="58" text-anchor="middle" font-size="22" font-weight="700" fill="#fff">33</text>',
@@ -1264,7 +1264,6 @@ var MORE=[["learn",'<path d="M4 19V6a2 2 0 0 1 2-2h12v15H6a2 2 0 0 0-2 2zM4 19a2
  ["hadis",'<path d="M5 4h14v16H5z"/>'],
  ["odob",'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>'],
  ["names",'<path d="M12 3l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 15.4 7.2 17.9l.9-5.4L4.2 8.7l5.4-.8z"/>'],
- ["zakat",'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>'],
  ["c40",'<circle cx="12" cy="12" r="9"/>'],
  ["stats",'<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>'],
  ["set",'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>'],
