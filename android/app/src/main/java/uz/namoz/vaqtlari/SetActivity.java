@@ -26,6 +26,7 @@ public class SetActivity extends Activity {
         String o = u.getQueryParameter("o"); if (o != null) e.putString("o", o);
         e.putBoolean("j", "1".equals(u.getQueryParameter("j")));
         String l = u.getQueryParameter("l"); if (l != null) e.putString("l", l);
+        String cn = u.getQueryParameter("c"); if (cn != null) e.putString("c", cn);
         e.apply();
         test = "1".equals(u.getQueryParameter("t"));
         if (on && Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
@@ -40,6 +41,7 @@ public class SetActivity extends Activity {
 
     private void done() {
         Alarms.schedule(this);
+        NamozWidget.refresh(this);
         if (test) {
             String[] tx = Alarms.text(this, 0, 0, 0, false, true);
             Alarms.show(this, tx[0], tx[1], 99);

@@ -15,5 +15,6 @@ public class AlarmReceiver extends BroadcastReceiver {
             Alarms.show(c, tx[0], tx[1], 100 + Math.max(k, 0) * 10 + (j ? 9 : 0));
         }
         Alarms.schedule(c);
+        NamozWidget.refresh(c);
     }
 }
