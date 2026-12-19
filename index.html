@@ -187,6 +187,9 @@ main:not(.on-times) .phead{display:flex}
     <div class="xrow"><button type="button" class="xchip" id="hk-btn"></button><span class="xchip" id="x-tm"></span></div>
   </div>
 </header>
+<div class="az" id="az" hidden><div class="azr"><i></i><i></i><i></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20v-8a8 8 0 0 1 16 0v8M2.5 20h19M12 4V2.5M10 20v-4a2 2 0 0 1 4 0v4"/></svg></div>
+  <small id="az-k"></small><h2 id="az-n"></h2><b id="az-t"></b><p id="az-p"></p>
+  <button type="button" class="act" id="az-ok"></button><button type="button" class="azl" id="az-l"></button></div>
 <div class="hk" id="hk" hidden><div class="hkc" role="dialog" aria-modal="true"><button type="button" class="hkx" id="hk-x" aria-label="✕"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <small id="hk-k"></small><div class="hkq">“</div><p id="hk-t"></p><span id="hk-s"></span>
   <button type="button" class="act hksh" id="hk-sh"></button></div></div>
@@ -631,6 +634,26 @@ tbody tr.today td:first-child{color:var(--on-plum)}
   <div class="subh"><button type="button" class="back" aria-label="‹"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 data-k="hijri"></h2></div>
   <div class="sc" id="hijri-sc"></div>
 </div>
+<div class="view sub" id="v-tahorat" hidden>
+  <div class="subh"><button type="button" class="back" aria-label="‹"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 data-k="tahorat"></h2></div>
+  <div class="sc" id="tahorat-sc"></div>
+</div>
+<div class="view sub" id="v-xnamoz" hidden>
+  <div class="subh"><button type="button" class="back" aria-label="‹"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 data-k="xnamoz"></h2></div>
+  <div class="sc" id="xnamoz-sc"></div>
+</div>
+<div class="view sub" id="v-safar" hidden>
+  <div class="subh"><button type="button" class="back" aria-label="‹"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 data-k="safar"></h2></div>
+  <div class="sc" id="safar-sc"></div>
+</div>
+<div class="view sub" id="v-faq" hidden>
+  <div class="subh"><button type="button" class="back" aria-label="‹"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 data-k="faq"></h2></div>
+  <div class="sc" id="faq-sc"></div>
+</div>
+<div class="view sub" id="v-zikr" hidden>
+  <div class="subh"><button type="button" class="back" aria-label="‹"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 data-k="zikr"></h2></div>
+  <div class="sc" id="zikr-sc"></div>
+</div>
 <div class="view sub" id="v-names" hidden>
   <div class="subh"><button type="button" class="back" aria-label="‹"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 data-k="n99"></h2></div>
   <div class="sc"><div class="ngrid" id="names-g"></div></div>
@@ -724,6 +747,27 @@ main.on-times .rows li.sun{box-shadow:none}
 .evl b{flex:none;min-width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:linear-gradient(150deg,#ffe08f,#f0b445);color:#2a1a00}
 .evl span{flex:1;font-weight:600}.evl small{color:var(--muted);font-size:12px}
 .card.od li small:empty{display:none}
+#faq-sc .card.od ol{list-style:none;padding-left:16px}
+.zkw{flex:none;display:flex;justify-content:center;padding:6px 0}
+.zkb{position:relative;width:min(230px,62vw);aspect-ratio:1;border:0;border-radius:50%;background:var(--soft);box-shadow:var(--sh),inset 0 0 0 1px var(--line);color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform .12s}
+.zkb:active{transform:scale(.96)}
+.zkb svg{position:absolute;inset:0;width:100%;height:100%}.zkb .zp{transition:stroke-dashoffset .25s}
+.zkb b{font-size:60px;line-height:1;font-weight:700;letter-spacing:-1px}.zkb small{font-size:15px;color:var(--muted);margin-top:4px}
+.az{position:fixed;inset:0;z-index:85;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:32px 28px calc(32px + env(safe-area-inset-bottom));color:#fff;text-align:center;animation:hkf .4s both}
+.az[hidden]{display:none}
+.az::before{content:"";position:absolute;inset:0;background:radial-gradient(90% 55% at 50% 30%,rgba(255,211,107,.22),transparent 70%),linear-gradient(180deg,rgba(4,10,40,.25),rgba(4,10,40,.6))}
+.az>*{position:relative}
+.azr{width:170px;height:170px;margin-bottom:26px;display:flex;align-items:center;justify-content:center}
+.azr i{position:absolute;width:110px;height:110px;border-radius:50%;border:1.5px solid rgba(255,211,107,.7);animation:azp 3s ease-out infinite}
+.azr i:nth-child(2){animation-delay:1s}.azr i:nth-child(3){animation-delay:2s}
+@keyframes azp{from{transform:scale(.9);opacity:.9}to{transform:scale(1.75);opacity:0}}
+.azr svg{width:62px;height:62px;fill:none;stroke:url(#goldG);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.az small{font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#ffd36b}
+.az h2{font-size:56px;line-height:1.1;font-weight:700;letter-spacing:-1px}
+.az b{font-size:30px;font-weight:300;font-variant-numeric:tabular-nums}
+.az p{max-width:300px;margin:14px 0 30px;font-size:15px;line-height:1.5;color:rgba(255,255,255,.85)}
+.az .act{width:min(320px,100%);min-height:56px;border-radius:18px;background:linear-gradient(180deg,#ffe6a0,#f2b94b);color:#2a1a00;font-size:18px;box-shadow:0 10px 30px rgba(240,180,69,.35)}
+.azl{margin-top:8px;min-height:46px;padding:0 24px;border:0;background:transparent;color:rgba(255,255,255,.85);font-size:15px;cursor:pointer}
 .srow .mi{flex:none;width:40px;height:40px;border-radius:13px;display:flex;align-items:center;justify-content:center;background:linear-gradient(150deg,#2a2f5e,#14183a);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 4px 12px rgba(10,12,40,.25)}
 .srow .mi svg{width:22px;height:22px;fill:none;stroke:url(#goldG);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 </style>
@@ -928,7 +972,7 @@ function renderStatic(){
   $("t-rk").textContent=L.rk2;$("t-rq").textContent=L.rq;$("s-rq").textContent=qruza;
   if(SUBS.indexOf(tab)>=0&&tab!=="set")showTab(tab);
   renderMonth();renderRam();renderEvents();tick(true)}
-var SUBS=["learn","kids","suras","azkar","duas","hadis","odob","names","stats","c40","set","ramazon","juma","hajj","hijri"];
+var SUBS=["learn","kids","suras","azkar","duas","hadis","odob","names","stats","c40","set","ramazon","juma","hajj","hijri","tahorat","xnamoz","safar","faq","zikr"];
 var PA={
  month:'<defs><radialGradient id="pm"><stop offset="0" stop-color="#fff6d6"/><stop offset="1" stop-color="#ffd98a"/></radialGradient><clipPath id="mc"><circle cx="50" cy="50" r="30"/></clipPath></defs><circle cx="50" cy="50" r="40" fill="#fff" opacity=".12" class="glow"/><circle cx="50" cy="50" r="30" fill="url(#pm)"/><g clip-path="url(#mc)"><circle class="phase" cx="50" cy="50" r="31" fill="#1b2350" opacity=".85"/></g><circle class="tw" cx="14" cy="20" r="2.5" fill="#fff"/><circle class="tw2" cx="88" cy="16" r="2" fill="#fff"/><circle class="tw3" cx="90" cy="84" r="2.5" fill="#fff"/>',
  tasbeh:'<g class="spin">'+(function(){var o="";for(var i=0;i<16;i++){var a=i/16*6.283;o+='<circle cx="'+(50+Math.cos(a)*36).toFixed(1)+'" cy="'+(50+Math.sin(a)*36).toFixed(1)+'" r="'+(i?5.2:7.5)+'" fill="'+(i?"#fff":"#ffd36b")+'" opacity="'+(i?.85:1)+'"/>'}return o})()+'</g><circle cx="50" cy="50" r="36" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1.5"/><text x="50" y="58" text-anchor="middle" font-size="22" font-weight="700" fill="#fff">33</text>',
@@ -989,7 +1033,7 @@ var LEGAL={cyr:[["Манбалар","Намоз вақтлари Ўзбекис�
 function openPane(p){try{history.pushState({t:"set",d:3,p:p},"")}catch(e){}showPane(p)}
 function showTab(t){tab=t;if(t!=="times")updPhead(t);$("main").classList.toggle("on-times",t==="times");setTimeout(function(){lastKey="";tick(true)},470);["times","month","tasbeh","qibla","more"].concat(SUBS).forEach(function(x){$("v-"+x).hidden=x!==t});
   if(t==="month")showSub(msub);
-  if(t==="learn")renderLearn();if(t==="suras")renderSuras();if(t==="azkar")renderAzkar();if(t==="duas")renderDuas();if(t==="hadis")renderHadis();if(t==="odob")renderOdob();if(t==="ramazon")renderRam();if(t==="juma")renderJuma();if(t==="hajj")renderHajj();if(t==="hijri")renderHijri();if(t==="kids"){kd.i=0;kd.q=-1;kd.ok=0;renderKids()}if(t==="c40")renderC40();if(t==="names")renderNames();if(t==="zakat")renderZakat();if(t==="stats")renderStats();if(t==="set"&&!(history.state&&history.state.p))showPane("menu");if(t==="mosques")renderMosques();if(t==="qplan")renderQplan();
+  if(t==="learn")renderLearn();if(t==="suras")renderSuras();if(t==="azkar")renderAzkar();if(t==="duas")renderDuas();if(t==="hadis")renderHadis();if(t==="odob")renderOdob();if(t==="ramazon")renderRam();if(t==="juma")renderJuma();if(t==="hajj")renderHajj();if(t==="hijri")renderHijri();if(t==="tahorat")renderTah();if(t==="xnamoz")renderXn();if(t==="safar")renderSafar();if(t==="faq")renderFaq();if(t==="zikr")renderZikr();if(t==="kids"){kd.i=0;kd.q=-1;kd.ok=0;renderKids()}if(t==="c40")renderC40();if(t==="names")renderNames();if(t==="zakat")renderZakat();if(t==="stats")renderStats();if(t==="set"&&!(history.state&&history.state.p))showPane("menu");if(t==="mosques")renderMosques();if(t==="qplan")renderQplan();
   var nv=SUBS.indexOf(t)>=0?"more":t;
   Array.prototype.forEach.call(document.querySelectorAll(".nav button"),function(b){b.setAttribute("aria-pressed",b.getAttribute("data-v")===nv)})}
 /* Орқага: телефоннинг «орқага» тугмаси ва чапдан суриш ҳам ишлайди */
@@ -1046,7 +1090,7 @@ function tick(force){
   if(nowMin>=t.isha)cur="isha";else if(nowMin>=t.magh)cur="magh";else if(nowMin>=t.asr)cur="asr";else if(nowMin>=t.dhuhr)cur="dhuhr";
   else if(nowMin>=t.fajr&&nowMin<t.sun)cur="fajr";else if(nowMin<t.fajr)cur="isha";
   setSky(t,nowMin);drawArc(t,nowMin);updX(t);
-  if(minNow!==lastMin){lastMin=minNow;azanTick(n,t);
+  if(minNow!==lastMin){lastMin=minNow;azanTick(n,t);azCheck(n,t);
     if(notifyOn&&!pushOn){var so=settingsObj(),nt=C.makeNote(so,Date.now(),0)||C.nagNote(so,Date.now(),true);if(nt){var id=dkey(n)+"-"+nt.tag;if(load("nv-lastnote","")!==id){save("nv-lastnote",id);showNote(nt.title,nt.body,nt.tag)}}}}
   var left=Math.max(0,Math.round(nextMin*60-n.sec));
   $("n-left").textContent=pad(Math.floor(left/3600))+":"+pad(Math.floor(left%3600/60))+":"+pad(left%60);
@@ -1469,6 +1513,47 @@ function timesImage(){var L=T[lang],W=1080,H=1920,c=document.createElement("canv
   var icon=hkIcon.complete?Promise.resolve():new Promise(function(r){hkIcon.onload=hkIcon.onerror=r;setTimeout(r,1500)});
   return Promise.all([fonts,icon]).then(function(){draw();return new Promise(function(res){c.toBlob(res,"image/png")})})}
 $("x-sh").addEventListener("click",function(){shareBlob(timesImage(),"namoz-vaqtlari.png")});
+/* ===== v3: таҳорат, махсус намозлар, сафар, савол-жавоб, кунлик зикр, намоз вақти экрани ===== */
+[["tahorat","Tahorat va g‘usl","Омовение и гусль"],["xnamoz","Vitr, hayit, janoza","Витр, праздник, джаназа"],["safar","Safarda namoz","Намаз в пути"],["faq","Savol-javob","Вопросы и ответы"],["zikr","Kunlik zikr","Ежедневный зикр"]].forEach(function(a){T.cyr[a[0]]=toCyr(a[1]);T.lat[a[0]]=a[1];T.ru[a[0]]=a[2]});
+(function(){var at=function(k){var i=0;MORE.forEach(function(m,j){if(m[0]===k)i=j+1});return i};
+ MORE.splice(at("learn"),0,["tahorat",'<path d="M12 3.5s6 6.3 6 10.5a6 6 0 0 1-12 0c0-4.2 6-10.5 6-10.5z"/><path d="M9.5 14.5a2.6 2.6 0 0 0 2.5 2.5"/>'],["xnamoz",'<rect x="6" y="3.5" width="12" height="17" rx="1.5"/><path d="M9 20.5V13a3 3 0 0 1 6 0v7.5M6 7h12"/>']);
+ MORE.splice(at("azkar"),0,["zikr",'<circle cx="12" cy="10" r="6.5" stroke-dasharray="1.2 2.6" stroke-width="2.6"/><path d="M12 16.5v4M10 20.5h4"/>']);
+ MORE.splice(at("hajj"),0,["safar",'<path d="M3.5 11.5l17-7-7 17-2.5-7.5z"/>']);
+ MORE.splice(at("odob"),0,["faq",'<circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1 1-1.1 1.8M12 16.6v.2"/>'])})();
+PA.tahorat='<g class="float" fill="none" stroke="url(#goldG)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M50 14S26 40 26 58a24 24 0 0 0 48 0C74 40 50 14 50 14z"/><path d="M40 60a10 10 0 0 0 10 10"/></g><circle class="tw" cx="80" cy="26" r="3" fill="#fff"/><circle class="tw2" cx="18" cy="76" r="2.5" fill="#fff"/>';
+PA.xnamoz=PA.juma;PA.safar=PA.qibla;PA.faq=PA.hadis;PA.zikr=PA.tasbeh;
+function renderTah(){renderAcc("tahorat-sc",CT.TAHORAT,"tah",mn("Hanafiy mazhabi bo‘yicha. Batafsil bilish uchun imomga murojaat qiling.","По ханафитскому мазхабу. За подробностями обращайтесь к имаму."))}
+function renderXn(){renderAcc("xnamoz-sc",CT.XNAMOZ,"xn",mn("Hanafiy mazhabi bo‘yicha. Batafsil bilish uchun imomga murojaat qiling.","По ханафитскому мазхабу. За подробностями обращайтесь к имаму."))}
+function renderSafar(){var two=mk("div","two");two.style.gridTemplateColumns="repeat(5,minmax(0,1fr))";two.style.gap="5px";
+  [["fajr",2],["dhuhr",2],["asr",2],["magh",3],["isha",2]].forEach(function(a){var c=mk("div","card");c.style.cssText="align-items:center;padding:10px 2px";c.appendChild(mk("small","",T[lang].names[a[0]]));c.appendChild(mk("b","",String(a[1])));two.appendChild(c)});
+  var w=mk("div");w.style.cssText="flex:none;display:flex;flex-direction:column;gap:8px";w.appendChild(mk("div","sec",mn("Safarda farz rakatlari","Ракааты фарда в пути")));w.appendChild(two);
+  renderAcc("safar-sc",CT.SAFAR,"safar",mn("Masofa va muddat bo‘yicha aniq hukmni imomdan so‘rang.","Точное решение о расстоянии и сроке уточняйте у имама."),w)}
+function renderFaq(){renderAcc("faq-sc",CT.FAQ,"faq",mn("Javoblar qisqa va sodda berilgan. Shaxsiy holatingiz bo‘yicha imomga murojaat qiling.","Ответы краткие и простые. По личной ситуации обращайтесь к имаму."));
+  Array.prototype.forEach.call(document.querySelectorAll("#faq-sc ol"),function(o){o.style.listStyle="none";o.style.paddingLeft="16px"})}
+/* Кунлик зикр */
+var zk=(function(){try{return JSON.parse(load("nv-zk","{}"))||{}}catch(e){return{}}})(),zkI=0;
+function zkDay(){var k=dkey(nowTk());if(zk.d!==k||!zk.c){zk.d=k;zk.c=[0,0,0,0]}if(!zk.g)zk.g=[100,100,100,100]}
+function renderZikr(){zkDay();var sc=$("zikr-sc"),z=CT.ZIKR[zkI];sc.innerHTML="";
+  var sg=mk("div","seg");CT.ZIKR.forEach(function(q,i){var b=mk("button","",mn(q[0],q[1]));b.type="button";b.setAttribute("aria-pressed",i===zkI);b.onclick=function(){zkI=i;renderZikr()};sg.appendChild(b)});sc.appendChild(sg);
+  var c=mk("div","card");c.style.flexShrink="0";c.appendChild(mk("div","tr",tx(z[2])));c.appendChild(mk("div","mn",mn(z[3],z[4])));sc.appendChild(c);
+  var bt=mk("button","zkb");bt.type="button";bt.innerHTML='<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="88" fill="none" stroke="var(--line)" stroke-width="10"/><circle class="zp" cx="100" cy="100" r="88" fill="none" stroke="url(#goldG)" stroke-width="10" stroke-linecap="round" stroke-dasharray="553" transform="rotate(-90 100 100)"/></svg><b></b><small></small>';
+  var upd=function(){var n=zk.c[zkI],g=zk.g[zkI];bt.querySelector("b").textContent=n;bt.querySelector("small").textContent="/ "+g+(n>=g?" ✓":"");bt.querySelector(".zp").setAttribute("stroke-dashoffset",(553*(1-Math.min(1,n/g))).toFixed(1))};upd();
+  bt.onclick=function(){zkDay();zk.c[zkI]++;save("nv-zk",JSON.stringify(zk));if(navigator.vibrate)try{navigator.vibrate(zk.c[zkI]===zk.g[zkI]?[60,60,120]:10)}catch(e){}upd()};
+  var wr=mk("div","zkw");wr.appendChild(bt);sc.appendChild(wr);
+  sc.appendChild(mk("div","sec",mn("Kunlik maqsad","Цель на день")));
+  var gs=mk("div","seg");[33,100,300,1000].forEach(function(g){var b=mk("button","",String(g));b.type="button";b.setAttribute("aria-pressed",zk.g[zkI]===g);b.onclick=function(){zk.g[zkI]=g;save("nv-zk",JSON.stringify(zk));renderZikr()};gs.appendChild(b)});sc.appendChild(gs);
+  var rs=mk("button","act ghost",mn("Noldan boshlash","Начать с нуля"));rs.type="button";rs.style.flex="none";rs.onclick=function(){zk.c[zkI]=0;save("nv-zk",JSON.stringify(zk));renderZikr()};sc.appendChild(rs);
+  sc.appendChild(mk("p","ld",mn("Hisob har kuni yangidan boshlanadi.","Счёт каждый день начинается заново.")))}
+/* Намоз вақти кирганда тўлиқ экран */
+var azK=null,azD=null;
+function azShow(k,t,n){var L=T[lang],sk=skyAt(t,n.sec/60),a=$("az");a.style.background="linear-gradient(180deg,"+sk.a+","+sk.b+")";azK=k;azD=dkey(n);
+  $("az-k").textContent=mn("Namoz vaqti kirdi","Наступило время намаза");$("az-n").textContent=L.names[k];$("az-t").textContent=hm2(t[k]);
+  $("az-p").textContent=mn("Amallarning eng afzali — o‘z vaqtida o‘qilgan namozdir.","Лучшее из дел — намаз, совершённый в своё время.");
+  $("az-ok").textContent=mn("O‘qidim","Прочитал");$("az-l").textContent=mn("Keyinroq","Позже");a.hidden=false}
+function azCheck(n,t){if(!$("az").hidden)return;var m=Math.floor(n.sec/60),dn=done[dkey(n)]||[];
+  for(var i=0;i<PR.length;i++){var k=PR[i],d=m-t[k];if(d>=0&&d<20&&dn.indexOf(k)<0){var id=dkey(n)+k;if(load("nv-azscr","")===id)return;save("nv-azscr",id);azShow(k,t,n);return}}}
+$("az-l").onclick=function(){$("az").hidden=true};
+$("az-ok").onclick=function(){var a=done[azD]||[];if(a.indexOf(azK)<0)a.push(azK);done[azD]=a;saveJ("nv-done",done);$("az").hidden=true;if(navigator.vibrate)try{navigator.vibrate(15)}catch(e){}tick(true);onMarksChanged()};
 function renderMore(){var L=T[lang],g=$("mgrid");g.innerHTML="";
   var I3={learn:"kaaba",suras:"quran",azkar:"sunrise",duas:"dua",names:"names",mosques:"mosque",qplan:"hourglass",zakat:"zakat",stats:"stats",set:"gear",share:"link"};
 var IC={"learn": "<path d=\"M12 3l8 3.5v10.5L12 20.5 4 17V6.5z\"/><path d=\"M4 6.5L12 10l8-3.5M12 10v10.5\"/><path d=\"M4 9.7l8 3.5 8-3.5\" stroke-width=\"2.4\"/>", "kids": "<circle cx=\"12\" cy=\"6.2\" r=\"2.6\"/><path d=\"M12 9.5v6M7.5 11.5l4.5 2 4.5-2M9 21l3-5.5 3 5.5\"/><path d=\"M18.5 3.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z\"/>", "suras": "<path d=\"M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z\"/><path d=\"M12 6.5v13M6 9h3.5M6 12h3.5M14.5 9H18M14.5 12H18\"/>", "azkar": "<path d=\"M3 18.5h18M6.5 18.5a5.5 5.5 0 0 1 11 0\"/><path d=\"M12 6.5V4M5.6 9.6 3.8 7.8M18.4 9.6l1.8-1.8M2.5 14H5M19 14h2.5\"/>", "duas": "<path d=\"M11.2 20.5V7.9a.9.9 0 0 0-1.8 0V6.5a.9.9 0 0 0-1.8 0V5.9a.9.9 0 0 0-1.8 0V6.9a.9.9 0 0 0-1.8 0V12.6L3.4 10.4a1 1 0 0 0-1.7 1L4.5 17c.6 1.3 1.1 2.4 1.4 3.5M9.4 7.9v3.2M7.6 6.5v4.2M5.8 6.9v3.8\"/><path d=\"M12.8 20.5V7.9a0.9 0.9 0 0 1 1.8 0V6.5a0.9 0.9 0 0 1 1.8 0V5.9a0.9 0.9 0 0 1 1.8 0V6.9a0.9 0.9 0 0 1 1.8 0V12.6L20.6 10.4a1 1 0 0 1 1.7 1L19.5 17c-0.6 1.3 -1.1 2.4 -1.4 3.5M14.6 7.9v3.2M16.4 6.5v4.2M18.2 6.9v3.8\"/>", "hadis": "<path d=\"M6 3.5h9.5L19 7v13.5H6z\"/><path d=\"M15.5 3.5V7H19\"/><path d=\"M9 11.5c0-1.2.8-2 2-2M9 11.5v2.5h2.2v-2.5H9M13.3 11.5c0-1.2.8-2 2-2M13.3 11.5v2.5h2.2v-2.5h-2.2\"/><path d=\"M9 17.5h6.5\"/>", "odob": "<path d=\"M12 19.5s-7-4.3-7-9.6A3.9 3.9 0 0 1 12 7.6a3.9 3.9 0 0 1 7 2.3c0 5.3-7 9.6-7 9.6z\"/><path d=\"M12 3v1.6M7.4 4.6l.8 1.3M16.6 4.6l-.8 1.3\"/>", "names": "<rect x=\"5.5\" y=\"5.5\" width=\"13\" height=\"13\" rx=\"1\"/><rect x=\"5.5\" y=\"5.5\" width=\"13\" height=\"13\" rx=\"1\" transform=\"rotate(45 12 12)\"/><circle cx=\"12\" cy=\"12\" r=\"2.2\"/>", "mosques": "<path d=\"M3 21h18M5 21v-8.5h14V21M12 4.5c-3.4 1.8-5.3 4.3-5.3 8h10.6c0-3.7-1.9-6.2-5.3-8zM12 4.5V2.5M10 21v-3.2a2 2 0 0 1 4 0V21\"/>", "qplan": "<path d=\"M6 3h12M6 21h12M7.5 3c0 5 4.5 6 4.5 9s-4.5 4-4.5 9M16.5 3c0 5-4.5 6-4.5 9s4.5 4 4.5 9M9.5 18.5h5\"/>", "zakat": "<ellipse cx=\"12\" cy=\"6\" rx=\"7\" ry=\"2.8\"/><path d=\"M5 6v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 10v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4M5 14v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4\"/>", "stats": "<path d=\"M3.5 20.5h17M7 17v-5M12 17V7M17 17v-8\"/>", "c40": "<circle cx=\"12\" cy=\"12\" r=\"9\" stroke-dasharray=\"2.2 1.4\"/><text x=\"12\" y=\"15.2\" text-anchor=\"middle\" font-size=\"8.5\" font-weight=\"700\" fill=\"url(#goldG)\" stroke=\"none\">40</text>", "set": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7\"/><circle cx=\"12\" cy=\"12\" r=\"6.6\"/>", "share": "<circle cx=\"18\" cy=\"5.5\" r=\"2.5\"/><circle cx=\"6\" cy=\"12\" r=\"2.5\"/><circle cx=\"18\" cy=\"18.5\" r=\"2.5\"/><path d=\"M8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1\"/>"};

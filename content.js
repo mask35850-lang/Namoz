@@ -367,5 +367,93 @@
   var RAMD = [
    ["Saharlik (og‘iz yopish) duosi", "Дуа сухура (намерение)", "Navaytu an asuma sovma shahri ramazona minal fajri ilal mag‘ribi, xolisan lillahi ta’ala. Allohu akbar.", "Ramazon oyining ro‘zasini subhdan to kun botguncha tutmoqni niyat qildim. Xolis Alloh uchun. Alloh buyukdir.", "Я намерился держать пост месяца Рамадан от рассвета до заката искренне ради Аллаха. Аллах велик."],
    ["Iftorlik (og‘iz ochish) duosi", "Дуа ифтара", "Allohumma laka sumtu va bika amantu va ‘alayka tavakkaltu va ‘ala rizqika aftartu, fag‘firli ya G‘offaru ma qoddamtu va ma axxortu.", "Ey Alloh, Sen uchun ro‘za tutdim, Senga iymon keltirdim, Senga tavakkal qildim va bergan rizqing bilan iftor qildim. Ey mag‘firati keng Zot, oldingi va keyingi gunohlarimni kechir.", "О Аллах, ради Тебя я постился, в Тебя уверовал, на Тебя уповал и Твоим уделом разговелся. О Прощающий, прости мои прошлые и будущие грехи."]];
-  g.NamozContent = { JUMA: JUMA, HAJJ: HAJJ, RAMD: RAMD, RAKAT: RAKAT, STEPS: STEPS, TEXTS: TEXTS, SURAS: SURAS, KURSI: KURSI, AZKAR: AZKAR, DUAS: DUAS, HIKMA: HIKMA, KIDS: KIDS, KIDQ: KIDQ, ODOB: ODOB, HADIS: HADIS, NAMES: NAMES, ZAKAT: ZAKAT };
+  // Таҳорат, махсус намозлар, сафар, савол-жавоб: [мавзу uz, мавзу ru, [[матн uz, матн ru, манба]]]
+  var TAHORAT = [
+   ["Tahoratning farzlari", "Обязательные действия омовения", [
+    ["Yuzni bir marta to‘liq yuvish.", "Один раз полностью омыть лицо.", "Moida 6"],
+    ["Ikki qo‘lni tirsaklari bilan qo‘shib yuvish.", "Омыть обе руки вместе с локтями.", ""],
+    ["Boshning to‘rtdan biriga mas’h tortish.", "Протереть четверть головы влажной рукой.", ""],
+    ["Ikki oyoqni to‘piqlari bilan qo‘shib yuvish.", "Омыть обе ноги вместе со щиколотками.", ""]]],
+   ["Tahorat olish tartibi", "Порядок омовения", [
+    ["Niyat qilib, «Bismillah» deng va qo‘llarni bandigacha 3 marta yuving.", "Сделайте намерение, скажите «Бисмиллях» и трижды вымойте кисти рук.", ""],
+    ["Og‘izni 3 marta chaying (imkon bo‘lsa misvok ishlating).", "Трижды прополощите рот (по возможности используйте мисвак).", ""],
+    ["Burunga 3 marta suv olib, chap qo‘l bilan tozalang.", "Трижды наберите воду в нос и очистите левой рукой.", ""],
+    ["Yuzni 3 marta yuving: peshonadan iyak ostigacha, quloqdan quloqqacha.", "Трижды омойте лицо: от лба до подбородка, от уха до уха.", ""],
+    ["Avval o‘ng, keyin chap qo‘lni tirsagi bilan 3 martadan yuving.", "Сначала правую, затем левую руку вымойте по 3 раза вместе с локтем.", ""],
+    ["Ho‘l qo‘l bilan boshga bir marta mas’h torting, quloqlar va bo‘yinni ham arting.", "Влажными руками один раз протрите голову, затем уши и шею.", ""],
+    ["Avval o‘ng, keyin chap oyoqni to‘pig‘i bilan 3 martadan yuving, barmoqlar orasini ham.", "Сначала правую, затем левую ногу вымойте по 3 раза вместе со щиколоткой, промывая между пальцами.", ""],
+    ["Oxirida shahodat kalimasini ayting.", "В конце произнесите шахаду.", "Muslim"]]],
+   ["Tahoratni buzadigan narsalar", "Что нарушает омовение", [
+    ["Old yoki orqa yo‘ldan biror narsa chiqishi (hojat, yel).", "Любые выделения из переднего или заднего прохода (нужда, газы).", ""],
+    ["Badandan qon yoki yiring chiqib oqishi.", "Вытекание крови или гноя из тела.", ""],
+    ["Og‘iz to‘lib qusish.", "Рвота полным ртом.", ""],
+    ["Yonboshlab yoki suyanib uxlash, hushdan ketish.", "Сон лёжа или с опорой, потеря сознания.", ""],
+    ["Namoz ichida ovoz chiqarib kulish.", "Громкий смех во время намаза.", ""]]],
+   ["G‘usl", "Гусль (полное омовение)", [
+    ["G‘uslning farzlari uchta: og‘izni chayish, burunni chayish va butun badanni quruq joy qoldirmay yuvish.", "В гусле три обязательных действия: прополоскать рот, промыть нос и омыть всё тело, не оставив сухого места.", ""],
+    ["Tartibi: niyat qiling, qo‘llarni yuving, badandagi nopoklikni ketkazing va tahorat oling.", "Порядок: сделайте намерение, вымойте руки, смойте нечистоту с тела и совершите малое омовение.", ""],
+    ["So‘ng boshdan 3 marta, o‘ng yelkadan 3 marta, chap yelkadan 3 marta suv quyib, butun badanni ishqalab yuving.", "Затем трижды облейте голову, трижды правое плечо, трижды левое и омойте всё тело, растирая его.", ""]]],
+   ["Tayammum", "Таяммум", [
+    ["Suv topilmasa yoki kasallik sababli suv ishlatib bo‘lmasa, tayammum qilinadi.", "Если воды нет или из-за болезни ею нельзя пользоваться, совершают таяммум.", "Moida 6"],
+    ["Niyat qiling. Ikki kaftni toza tuproqqa (yoki tosh, qumga) urib, yuzga mas’h torting.", "Сделайте намерение. Ударьте ладонями по чистой земле (камню, песку) и протрите лицо.", ""],
+    ["Yana bir marta urib, avval o‘ng, keyin chap qo‘lni tirsagi bilan mas’h qiling.", "Ударьте ещё раз и протрите сначала правую, затем левую руку вместе с локтем.", ""]]],
+   ["Mahsiga mas’h tortish", "Протирание кожаных носков (хуффов)", [
+    ["Mahsi to‘liq tahorat bilan kiyilgan bo‘lsa, keyingi tahoratlarda oyoqni yuvish o‘rniga mahsiga mas’h tortish mumkin.", "Если хуффы надеты после полного омовения, при следующих омовениях можно протирать их вместо мытья ног.", "Buxoriy, Muslim"],
+    ["Muddati: muqim kishi uchun bir kecha-kunduz, musofir uchun uch kecha-kunduz.", "Срок: для оседлого — сутки, для путника — трое суток.", "Muslim"],
+    ["Ho‘l barmoqlar bilan mahsining ustki qismiga bir marta, barmoq uchidan to‘piq tomon tortiladi.", "Влажными пальцами один раз проводят по верхней части хуффов от пальцев к щиколотке.", ""]]]];
+  var XNAMOZ = [
+   ["Vitr namozi", "Витр-намаз", [
+    ["Vitr — vojib, 3 rakat. Xuftondan keyin o‘qiladi.", "Витр — ваджиб, 3 ракаата. Читается после иша.", ""],
+    ["Ikki rakatdan keyin o‘tirib «Attahiyyot» o‘qiladi va salom bermay uchinchi rakatga turiladi.", "После двух ракаатов сидя читают «Ат-тахият» и, не давая салям, встают на третий ракаат.", ""],
+    ["Uchinchi rakatda Fotiha va zam suradan keyin takbir aytib qo‘llar ko‘tariladi va Qunut duosi o‘qiladi, so‘ng ruku qilinadi.", "В третьем ракаате после «Фатихи» и суры произносят такбир с поднятием рук и читают дуа Кунут, затем совершают руку.", ""]]],
+   ["Taroveh namozi", "Таравих", [
+    ["Taroveh — Ramazon oyida xuftondan keyin, vitrdan oldin o‘qiladigan sunnat namoz. 20 rakat.", "Таравих — сунна-намаз в Рамадан после иша и перед витром. 20 ракаатов.", ""],
+    ["Ikki rakatdan o‘qilib, har ikki rakatda salom beriladi. Har to‘rt rakatdan keyin biroz dam olinadi.", "Читается по два ракаата с салямом. После каждых четырёх ракаатов делают небольшой перерыв.", ""],
+    ["Ramazonda vitr namozi tarovehdan keyin jamoat bilan o‘qiladi.", "В Рамадан витр читают после таравиха вместе с джамаатом.", ""]]],
+   ["Hayit namozi", "Праздничный намаз", [
+    ["Hayit namozi — vojib, 2 rakat. Quyosh ko‘tarilgandan keyin jamoat bilan o‘qiladi, azon va iqomat aytilmaydi.", "Праздничный намаз — ваджиб, 2 ракаата. Читается с джамаатом после восхода солнца, без азана и икамата.", ""],
+    ["1-rakat: iftitoh takbiri va «Sano»dan keyin 3 marta qo‘shimcha takbir aytiladi. Birinchi ikkitasida qo‘llar yonga tushiriladi, uchinchisidan keyin bog‘lanadi. So‘ng imom Fotiha va sura o‘qiydi.", "1-й ракаат: после вступительного такбира и «Сана» произносят 3 дополнительных такбира. После первых двух руки опускают, после третьего складывают. Затем имам читает «Фатиху» и суру.", ""],
+    ["2-rakat: qiroatdan keyin yana 3 marta takbir aytiladi (har birida qo‘llar tushiriladi), to‘rtinchi takbir bilan rukuga boriladi.", "2-й ракаат: после чтения произносят ещё 3 такбира (руки каждый раз опускают), с четвёртым такбиром совершают руку.", ""],
+    ["Namozdan keyin xutba tinglanadi. Qurbon hayitida Arafa kuni bomdodidan boshlab farz namozlardan keyin tashriq takbiri aytiladi.", "После намаза слушают хутбу. В Курбан-байрам, начиная с фаджра дня Арафа, после фард-намазов произносят такбир ташрик.", ""]]],
+   ["Janoza namozi", "Джаназа-намаз", [
+    ["Janoza — farzi kifoya. Tik turib o‘qiladi, ruku va sajda yo‘q. 4 ta takbir aytiladi.", "Джаназа — фард кифая. Читается стоя, без руку и саджда. Произносят 4 такбира.", ""],
+    ["1-takbirdan keyin «Sano» o‘qiladi.", "После 1-го такбира читают «Сана».", ""],
+    ["2-takbirdan keyin salovat (Allohumma solli va Allohumma barik) o‘qiladi.", "После 2-го такбира читают салават.", ""],
+    ["3-takbirdan keyin janoza duosi o‘qiladi (bilmagan kishi marhumga mag‘firat so‘rab duo qiladi).", "После 3-го такбира читают дуа джаназа (кто не знает — просит прощения для умершего).", ""],
+    ["4-takbirdan keyin o‘ngga va chapga salom beriladi. Qo‘llar faqat birinchi takbirda ko‘tariladi.", "После 4-го такбира дают салям направо и налево. Руки поднимают только при первом такбире.", ""]]]];
+  var SAFAR = [
+   ["Kim musofir hisoblanadi?", "Кто считается путником?", [
+    ["Yashash joyidan taxminan 81 km va undan uzoqqa yo‘lga chiqqan va u yerda 15 kundan kam turishni niyat qilgan kishi musofirdir.", "Путник — тот, кто отправился из места проживания примерно на 81 км и дальше и намерен пробыть там менее 15 дней.", "Hanafiy mazhabi"],
+    ["Musofirlik shahar (qishloq) chegarasidan chiqqandan boshlanadi va uyga qaytib kirguncha davom etadi.", "Статус путника начинается после выезда за пределы своего города (села) и длится до возвращения.", ""],
+    ["Borgan joyida 15 kun va undan ko‘p turishni niyat qilsa, muqim bo‘ladi va namozni to‘liq o‘qiydi.", "Если он намерен остаться на 15 дней и более, то считается оседлым и читает намаз полностью.", ""]]],
+   ["Namozni qasr qilish", "Сокращение намаза", [
+    ["To‘rt rakatli farzlar — peshin, asr va xufton — ikki rakat qilib o‘qiladi.", "Четырёхракаатные фарды — зухр, аср и иша — читаются по два ракаата.", "Niso 101"],
+    ["Bomdod (2), shom (3) va vitr (3) qisqartirilmaydi.", "Фаджр (2), магриб (3) и витр (3) не сокращаются.", ""],
+    ["Musofir muqim imomga iqtido qilsa, namozni imom bilan to‘liq o‘qiydi.", "Если путник следует за оседлым имамом, он читает намаз полностью вместе с ним.", ""],
+    ["Sunnat namozlar: xotirjam bo‘lsa o‘qiydi, shoshilinch va qiyin holatda tark qilsa bo‘ladi. Bomdod sunnati tark qilinmaydi.", "Сунна-намазы: в спокойной обстановке читают, в спешке и трудностях можно оставить. Сунну фаджра не оставляют.", ""]]],
+   ["Yo‘lda", "В дороге", [
+    ["Transportda qiblani aniqlab, imkon bo‘lsa tik turib o‘qing. Imkon bo‘lmasa, to‘xtagan joyda o‘qing.", "В транспорте определите киблу и по возможности читайте стоя. Если невозможно — читайте на остановке.", ""],
+    ["Ramazonda musofir ro‘zani keyinga qoldirishi mumkin, lekin qiynalmasa tutgani afzal.", "В Рамадан путник может отложить пост, но если нетрудно — лучше поститься.", "Baqara 184"],
+    ["Safar duosi: «Subhanallaziy saxxoro lana haza va ma kunna lahu muqrinin va inna ila Robbina lamunqolibun».", "Дуа в пути: «Субханаллязи саххара ляна хаза ва ма кунна ляху мукринин ва инна иля Раббина лямункалибун».", "Zuxruf 13–14"]]]];
+  var FAQ = [
+   ["Namoz vaqtida uxlab qolsam nima qilaman?", "Что делать, если проспал намаз?", [["Uyg‘onishingiz bilan darhol qazosini o‘qing. Uxlab qolish gunoh emas, lekin kechiktirmaslik kerak.", "Как только проснётесь, сразу восполните его. Проспать — не грех, но откладывать нельзя.", "Muslim"]]],
+   ["Qazo namoz qanday o‘qiladi?", "Как восполнять пропущенный намаз?", [["Faqat farz va vitr qazo qilinadi. Niyatda qaysi namoz ekanini ayting: masalan, «o‘qilmagan oxirgi bomdod farzi». Har farzdan keyin bittadan qazo o‘qish qulay.", "Восполняются только фард и витр. В намерении укажите намаз: например, «последний пропущенный фард фаджра». Удобно читать по одному каза после каждого фарда.", ""]]],
+   ["Qaysi vaqtlarda namoz o‘qilmaydi?", "В какое время намаз не читают?", [["Quyosh chiqayotganda, tik kelganda (zavol) va botayotganda namoz o‘qilmaydi. Faqat shu kunning asri quyosh botayotganda ham o‘qiladi.", "Во время восхода, зенита и заката намаз не читают. Только аср этого дня можно прочитать и на закате.", "Muslim"]]],
+   ["Rakat sonida adashsam?", "Если сбился в количестве ракаатов?", [["Birinchi marta adashgan bo‘lsangiz — namozni qayta o‘qing. Tez-tez adashsangiz — ko‘nglingiz tortgan songa, bo‘lmasa kam songa qurib davom eting va oxirida sahv sajdasi qiling.", "Если это впервые — перечитайте намаз. Если случается часто — опирайтесь на преобладающее мнение или на меньшее число и в конце совершите саджда сахв.", ""]]],
+   ["Sahv sajdasi qanday qilinadi?", "Как совершается саджда сахв?", [["Oxirgi o‘tirishda «Attahiyyot»dan keyin o‘ng tomonga salom berib, ikki marta sajda qilinadi. So‘ng qayta «Attahiyyot», salovat va duo o‘qib, salom beriladi.", "В последнем сидении после «Ат-тахият» дают салям направо и совершают два саджда. Затем снова читают «Ат-тахият», салават, дуа и дают салям.", ""]]],
+   ["Jamoatga kech qolsam?", "Если опоздал на коллективный намаз?", [["Takbir aytib imomga qo‘shiling. Rukuga yetishsangiz — o‘sha rakatga yetgan bo‘lasiz. Imom salom bergach, turib qolgan rakatlaringizni o‘zingiz o‘qing.", "Произнесите такбир и присоединитесь к имаму. Если успели на руку — успели на ракаат. После саляма имама встаньте и дочитайте пропущенные ракааты.", ""]]],
+   ["Namozda telefon jiringlasa?", "Если в намазе зазвонил телефон?", [["Bir qo‘l bilan, kam harakat qilib o‘chirib qo‘yish mumkin. Namozdan oldin ovozini o‘chirib qo‘ying.", "Можно выключить одной рукой, минимальным движением. Перед намазом отключайте звук.", ""]]],
+   ["Namozni nima buzadi?", "Что нарушает намаз?", [["Gapirish, kulish, yeb-ichish, qibladan ko‘krakni burish, tahoratning buzilishi, ko‘p ortiqcha harakat va farzlardan birini tark etish.", "Разговор, смех, еда и питьё, отворот груди от киблы, нарушение омовения, много лишних движений и оставление одного из фардов.", ""]]],
+   ["Arabcha bilmasam, duo qilsam bo‘ladimi?", "Можно ли делать дуа, не зная арабского?", [["Namozdan tashqarida o‘z tilingizda bemalol duo qiling. Namoz ichidagi zikr va duolar esa arabcha o‘qiladi — ularni asta-sekin yodlab oling.", "Вне намаза свободно делайте дуа на своём языке. Зикры и дуа внутри намаза читаются по-арабски — заучивайте их постепенно.", ""]]],
+   ["Ayollar namozi erkaklarnikidan farq qiladimi?", "Отличается ли намаз женщин?", [["Rakatlar va o‘qiladigan narsalar bir xil. Farqi: ayollar takbirda qo‘lni yelka barobarida ko‘taradi, qo‘llarni ko‘krak ustiga qo‘yadi, ruku va sajdada yig‘inib turadi.", "Ракааты и чтение одинаковы. Отличия: женщины поднимают руки до плеч, складывают их на груди, в руку и саджда держатся собранно.", "Hanafiy mazhabi"]]],
+   ["Ishda yoki o‘qishda namozga vaqt topolmasam?", "Если на работе или учёбе нет времени?", [["Farz namoz 5–7 daqiqa oladi. Tanaffusda faqat farzni o‘qib oling. Vaqt kirganini eslatmalar orqali kuzatib boring.", "Фард-намаз занимает 5–7 минут. В перерыве прочтите хотя бы фард. Следите за временем с помощью напоминаний.", ""]]],
+   ["Kiyim yoki joy nopok bo‘lsa?", "Если одежда или место нечисты?", [["Namoz uchun badan, kiyim va joy pok bo‘lishi shart. Nopok joyni yuvib tashlang yoki toza joynamoz yozing.", "Для намаза тело, одежда и место должны быть чистыми. Смойте нечистоту или постелите чистый коврик.", ""]]],
+   ["Qiblani bilmasam?", "Если не знаю киблу?", [["Ilovadagi «Qibla» bo‘limidan foydalaning yoki so‘rang. Hech iloji bo‘lmasa, ko‘nglingiz tortgan tomonga qarab o‘qing — namozingiz to‘g‘ri bo‘ladi.", "Используйте раздел «Кибла» или спросите. Если невозможно — читайте в ту сторону, к которой склоняется сердце: намаз будет действителен.", ""]]],
+   ["Namozni endi boshlayapman. Nimadan boshlay?", "Только начинаю читать намаз. С чего начать?", [["Tahoratni o‘rganing, Fotiha va bitta qisqa surani yodlang, so‘ng «Namoz o‘rganish» bo‘limidagi tartib bo‘yicha boshlang. Hammasini birdan yodlash shart emas — muhimi, boshlash va tark etmaslik.", "Изучите омовение, выучите «Фатиху» и одну короткую суру, затем следуйте порядку из раздела «Обучение намазу». Не обязательно выучить всё сразу — главное начать и не оставлять.", ""]]]];
+  var ZIKR = [
+   ["Salovat", "Салават", "Allohumma solli ‘ala Muhammadin va ‘ala ali Muhammad.", "Ey Alloh, Muhammadga va Muhammadning oilasiga salovat yo‘lla.", "О Аллах, благослови Мухаммада и семейство Мухаммада."],
+   ["Istig‘for", "Истигфар", "Astag‘firullohal ‘aziym va atubu ilayh.", "Ulug‘ Allohdan mag‘firat so‘rayman va Unga tavba qilaman.", "Прошу прощения у Великого Аллаха и каюсь перед Ним."],
+   ["Tahlil", "Тахлиль", "Laa ilaaha illalloh.", "Allohdan o‘zga iloh yo‘q.", "Нет божества, кроме Аллаха."],
+   ["Tasbeh", "Тасбих", "Subhanallohi va bihamdih, subhanallohil ‘aziym.", "Alloh pokdir, Unga hamd bo‘lsin. Ulug‘ Alloh pokdir.", "Пречист Аллах, и хвала Ему. Пречист Аллах Великий."]];
+  g.NamozContent = { TAHORAT: TAHORAT, XNAMOZ: XNAMOZ, SAFAR: SAFAR, FAQ: FAQ, ZIKR: ZIKR, JUMA: JUMA, HAJJ: HAJJ, RAMD: RAMD, RAKAT: RAKAT, STEPS: STEPS, TEXTS: TEXTS, SURAS: SURAS, KURSI: KURSI, AZKAR: AZKAR, DUAS: DUAS, HIKMA: HIKMA, KIDS: KIDS, KIDQ: KIDQ, ODOB: ODOB, HADIS: HADIS, NAMES: NAMES, ZAKAT: ZAKAT };
 })(self);
