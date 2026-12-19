@@ -109,15 +109,20 @@ main:not(.on-times) .xrow{display:none}
 .hk{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(6,8,24,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);animation:hkf .25s both}
 .hk[hidden]{display:none}
 @keyframes hkf{from{opacity:0}}
-.hkc{width:min(420px,100%);border-radius:28px;padding:26px 22px 18px;color:#fff;background:linear-gradient(160deg,#2b3a7a,#4a3a7e 55%,#8a4a6a);box-shadow:0 30px 80px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.25);animation:hkp .45s cubic-bezier(.3,1.4,.5,1) both}
+.hkc{position:relative;width:min(420px,100%);border-radius:30px;padding:30px 24px 22px;color:#fff;text-align:center;overflow:hidden;
+  background:radial-gradient(120% 70% at 50% 0%,rgba(255,211,107,.22),transparent 60%),linear-gradient(165deg,#13205a 0%,#3b2a74 55%,#9a4a72 100%);
+  box-shadow:0 30px 80px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.25);animation:hkp .45s cubic-bezier(.3,1.4,.5,1) both}
+.hkc::before{content:"";position:absolute;inset:0;opacity:.09;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cpath d='M30 4l7 16 16-7-7 16 16 7-16 7 7 16-16-7-7 16-7-16-16 7 7-16-16-7 16-7-7-16 16 7z' fill='none' stroke='white' stroke-width='1.2'/%3E%3C/svg%3E")}
 @keyframes hkp{from{opacity:0;transform:scale(.85) translateY(20px)}}
-.hkc small{display:inline-block;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#ffd36b}
-.hkc p{margin:12px 0 10px;font-size:21px;line-height:1.45;font-weight:500}
-.hkc span{display:block;font-size:14px;opacity:.75}
-.hkb{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;margin-top:18px}
-.hkb .act{min-height:46px}
-.hkc .act.ghost{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.25)}
-.hkc .act:not(.ghost){background:#ffd36b;color:#2a1a00}
+.hkc>*{position:relative}
+.hkx{position:absolute!important;top:12px;right:12px;width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.hkx svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.hkc small{display:inline-block;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#ffd36b;padding:6px 14px;border:1px solid rgba(255,211,107,.45);border-radius:20px}
+.hkq{font-family:Georgia,serif;font-size:64px;line-height:.6;color:#ffd36b;margin:22px 0 0;height:30px}
+.hkc p{margin:6px 0 14px;font-size:22px;line-height:1.45;font-weight:500}
+.hkc span{display:block;font-size:15px;color:#ffe3a3;opacity:.9}
+.hksh{width:100%;margin-top:22px;min-height:52px;display:flex!important;align-items:center;justify-content:center;gap:10px;background:#ffd36b!important;color:#2a1a00!important;border:0!important;font-size:16px;font-weight:700;border-radius:16px}
+.hksh svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 main:not(.on-times) .hero{height:auto;min-height:0}
 main:not(.on-times) .hero svg.arc,main:not(.on-times) .hero .cd{display:none}
 .phead{display:none;align-items:center;justify-content:space-between;gap:10px;padding:6px 18px 34px;min-height:120px}
@@ -181,8 +186,9 @@ main:not(.on-times) .phead{display:flex}
     <div class="xrow"><button type="button" class="xchip" id="hk-btn"></button><span class="xchip" id="x-tm"></span></div>
   </div>
 </header>
-<div class="hk" id="hk" hidden><div class="hkc" role="dialog" aria-modal="true"><small id="hk-k"></small><p id="hk-t"></p><span id="hk-s"></span>
-  <div class="hkb"><button type="button" class="act ghost" id="hk-x"></button><button type="button" class="act" id="hk-sh"></button></div></div></div>
+<div class="hk" id="hk" hidden><div class="hkc" role="dialog" aria-modal="true"><button type="button" class="hkx" id="hk-x" aria-label="✕"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <small id="hk-k"></small><div class="hkq">“</div><p id="hk-t"></p><span id="hk-s"></span>
+  <button type="button" class="act hksh" id="hk-sh"></button></div></div>
 
 <style>
 .sheet{position:relative;flex:1 1 0;min-height:0;margin-top:-22px;transition:background .4s;padding:12px 14px calc(10px + env(safe-area-inset-bottom));background:var(--sheet);border-radius:26px 26px 0 0;display:flex;flex-direction:column;gap:8px}
@@ -1442,26 +1448,49 @@ function updX(t){var L=T[lang],n=nowTk(),k=lang+n.y+n.m+n.d+cityI;if(k===xKey)re
 function hkToday(){var n=nowTk(),doy=Math.floor((Date.UTC(n.y,n.m-1,n.d)-Date.UTC(n.y,0,0))/86400000);return CT.HIKMA[(doy*7+n.y)%CT.HIKMA.length]}
 function hkLabel(h){var L=T[lang];return h[0]==="a"?L.hkA:L.hkH}
 function openHk(){var L=T[lang],h=hkToday();$("hk-k").textContent=hkLabel(h);$("hk-t").textContent=mn(h[1],h[2]);$("hk-s").textContent="— "+tx(h[3]);
-  $("hk-x").textContent=L.hkClose;$("hk-sh").textContent=L.hkShare;$("hk").hidden=false}
+  $("hk-sh").innerHTML='<svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>'+esc(L.hkShare);$("hk").hidden=false}
 $("hk-btn").addEventListener("click",openHk);
 $("hk-x").addEventListener("click",function(){$("hk").hidden=true});
 $("hk").addEventListener("click",function(e){if(e.target===this)this.hidden=true});
 function wrapLines(x,t,maxW){var w=t.split(" "),out=[],line="";w.forEach(function(word){var tt=line?line+" "+word:word;if(x.measureText(tt).width>maxW&&line){out.push(line);line=word}else line=tt});if(line)out.push(line);return out}
-function hkImage(it){var L=T[lang],h=it||hkToday(),c=document.createElement("canvas"),W=1080,H=1350;c.width=W;c.height=H;var x=c.getContext("2d");
-  var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#1b2a6b");g.addColorStop(.55,"#5a3f8e");g.addColorStop(1,"#e8826a");x.fillStyle=g;x.fillRect(0,0,W,H);
-  var rg=x.createRadialGradient(W*.72,H*.2,0,W*.72,H*.2,260);rg.addColorStop(0,"rgba(255,240,190,.9)");rg.addColorStop(.25,"rgba(255,211,107,.5)");rg.addColorStop(1,"rgba(255,180,90,0)");x.fillStyle=rg;x.fillRect(0,0,W,H);
-  x.fillStyle="#fff8e0";x.beginPath();x.arc(W*.72,H*.2,46,0,6.3);x.fill();
-  x.strokeStyle="rgba(255,255,255,.35)";x.lineWidth=4;x.setLineDash([2,22]);x.lineCap="round";x.beginPath();x.ellipse(W/2,H*.36,W*.38,H*.2,0,Math.PI,2*Math.PI);x.stroke();x.setLineDash([]);
-  var fs=66;x.font="500 "+fs+"px Onest, system-ui, sans-serif";var lines=wrapLines(x,mn(h[1],h[2]),W-180);
-  while(lines.length>8&&fs>40){fs-=4;x.font="500 "+fs+"px Onest, system-ui, sans-serif";lines=wrapLines(x,mn(h[1],h[2]),W-180)}
-  var blk=80+lines.length*fs*1.38+60,top0=Math.max(470,470+(H-130-470-blk)/2);
-  x.fillStyle="#ffd36b";x.font="700 34px Onest, system-ui, sans-serif";x.fillText(hkLabel(h).toUpperCase(),90,top0);
-  x.fillStyle="#fff";x.font="500 "+fs+"px Onest, system-ui, sans-serif";
-  var y=top0+90;lines.forEach(function(l){x.fillText(l,90,y);y+=fs*1.38});
-  x.globalAlpha=.8;x.font="400 36px Onest, system-ui, sans-serif";x.fillText("— "+tx(h[3]),90,y+30);x.globalAlpha=1;
-  x.fillStyle="rgba(0,0,0,.18)";x.fillRect(0,H-130,W,130);x.fillStyle="#fff";x.font="700 38px Onest, system-ui, sans-serif";x.fillText(L.title||"Намоз вақтлари",90,H-55);
-  x.globalAlpha=.75;x.font="400 28px Onest, system-ui, sans-serif";x.textAlign="right";x.fillText("mask35850-lang.github.io/Namoz",W-90,H-57);x.globalAlpha=1;x.textAlign="left";
-  return new Promise(function(res){c.toBlob(res,"image/png")})}
+var hkIcon=new Image();hkIcon.src="icons/icon-192.png";
+function star8(x,cx,cy,r){x.beginPath();for(var i=0;i<16;i++){var a=i*Math.PI/8-Math.PI/2,rr=i%2?r*.62:r;x.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr)}x.closePath()}
+function hkImage(it){var L=T[lang],h=it||hkToday(),W=1080,H=1920,c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d"),F="Onest, system-ui, sans-serif";
+  var draw=function(){
+  var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#0c1640");g.addColorStop(.45,"#2c2468");g.addColorStop(.8,"#6a3a7a");g.addColorStop(1,"#c0607a");x.fillStyle=g;x.fillRect(0,0,W,H);
+  var rg=x.createRadialGradient(W/2,380,0,W/2,380,700);rg.addColorStop(0,"rgba(255,211,107,.28)");rg.addColorStop(1,"rgba(255,211,107,0)");x.fillStyle=rg;x.fillRect(0,0,W,H);
+  /* гирих нақши */
+  x.save();x.globalAlpha=.07;x.strokeStyle="#fff";x.lineWidth=2;for(var yy=-60;yy<H+120;yy+=150)for(var xx=((yy/150)%2?75:0)-75;xx<W+150;xx+=150){star8(x,xx,yy,54);x.stroke()}x.restore();
+  /* юлдузлар */
+  x.fillStyle="#fff";[[140,210,3],[930,260,4],[820,140,2.5],[250,420,2],[980,520,2.5],[90,620,3],[700,330,2]].forEach(function(p){x.globalAlpha=.8;x.beginPath();x.arc(p[0],p[1],p[2],0,6.3);x.fill()});x.globalAlpha=1;
+  /* ҳилол */
+  var mg=x.createRadialGradient(W/2,380,0,W/2,380,200);mg.addColorStop(0,"rgba(255,230,160,.55)");mg.addColorStop(1,"rgba(255,230,160,0)");x.fillStyle=mg;x.beginPath();x.arc(W/2,380,200,0,6.3);x.fill();
+  var gold=x.createLinearGradient(W/2-90,290,W/2+90,470);gold.addColorStop(0,"#fff0c2");gold.addColorStop(.5,"#f2c25a");gold.addColorStop(1,"#d08a2a");
+  var mc=document.createElement("canvas");mc.width=W;mc.height=800;var m=mc.getContext("2d");m.fillStyle=gold;m.beginPath();m.arc(W/2,380,92,0,6.3);m.fill();
+  m.globalCompositeOperation="destination-out";m.beginPath();m.arc(W/2+40,348,82,0,6.3);m.fill();x.drawImage(mc,0,0);
+  x.fillStyle="#ffd36b";star8(x,W/2+70,300,16);x.fill();
+  /* ёрлиқ */
+  var lab=hkLabel(h).toUpperCase();x.font="700 34px "+F;var lw=x.measureText(lab).width+80;x.letterSpacing="6px";
+  x.strokeStyle="rgba(255,211,107,.6)";x.lineWidth=2.5;x.beginPath();x.roundRect?x.roundRect(W/2-lw/2-10,600,lw+20,72,36):x.rect(W/2-lw/2-10,600,lw+20,72);x.stroke();
+  x.fillStyle="#ffd36b";x.textAlign="center";x.textBaseline="middle";x.fillText(lab,W/2,637);x.letterSpacing="0px";
+  /* матн */
+  var txt=mn(h[1],h[2]),fs=72,lines;do{x.font="500 "+fs+"px "+F;lines=wrapLines(x,txt,W-200);if(lines.length*fs*1.42<=580)break;fs-=4}while(fs>38);
+  var lh=fs*1.42,blk=lines.length*lh,top=820+(580-blk)/2;
+  x.fillStyle="rgba(255,211,107,.9)";x.font="400 200px Georgia, serif";x.fillText("“",W/2,top-30);
+  x.fillStyle="#fff";x.font="500 "+fs+"px "+F;x.shadowColor="rgba(0,0,0,.25)";x.shadowBlur=18;lines.forEach(function(l,i){x.fillText(l,W/2,top+lh/2+i*lh)});x.shadowBlur=0;
+  /* манба */
+  var sy=top+blk+70;x.strokeStyle="rgba(255,227,163,.6)";x.lineWidth=2;x.beginPath();x.moveTo(W/2-160,sy);x.lineTo(W/2-30,sy);x.moveTo(W/2+30,sy);x.lineTo(W/2+160,sy);x.stroke();
+  x.fillStyle="#ffd36b";star8(x,W/2,sy,12);x.fill();
+  x.fillStyle="#ffe3a3";x.font="500 40px "+F;x.fillText(tx(h[3]),W/2,sy+70);
+  /* илова белгиси */
+  var by=H-250;x.fillStyle="rgba(255,255,255,.12)";x.beginPath();x.roundRect?x.roundRect(W/2-300,by-70,600,140,70):x.rect(W/2-300,by-70,600,140);x.fill();
+  if(hkIcon.complete&&hkIcon.naturalWidth){x.save();x.beginPath();x.roundRect?x.roundRect(W/2-270,by-48,96,96,26):x.rect(W/2-270,by-48,96,96);x.clip();x.drawImage(hkIcon,W/2-270,by-48,96,96);x.restore()}
+  x.textAlign="left";x.fillStyle="#fff";x.font="700 44px "+F;x.fillText(L.title||"Намоз вақтлари",W/2-150,by-14);
+  x.globalAlpha=.75;x.font="400 28px "+F;x.fillText(L.hkSub,W/2-150,by+30);x.globalAlpha=1;x.textAlign="center"};
+  var go=function(){draw();return new Promise(function(res){c.toBlob(res,"image/png")})};
+  var fonts=document.fonts&&document.fonts.load?Promise.all([document.fonts.load("500 72px Onest"),document.fonts.load("700 44px Onest")]).catch(function(){}):Promise.resolve();
+  var icon=hkIcon.complete?Promise.resolve():new Promise(function(r){hkIcon.onload=hkIcon.onerror=r;setTimeout(r,1500)});
+  return Promise.all([fonts,icon]).then(go)}
 function hkShareItem(it){var L=T[lang];hkImage(it).then(function(b){var f;try{f=new File([b],"namoz-hikmat.png",{type:"image/png"})}catch(e){f=null}
   if(f&&navigator.canShare&&navigator.canShare({files:[f]}))return navigator.share({files:[f],text:L.title}).catch(function(){});
   var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="namoz-hikmat.png";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000)})}
@@ -1548,7 +1577,7 @@ function azanTick(n,t){if(!azanOn||!azanAudio)return;var m=Math.floor(n.sec/60);
 loadAzan();
 /* ---------- Ўқимагунча эслатиш, масжидлар, қазо режаси ---------- */
 var T3={
- cyr:{nagTog:"Ўқимагунча эслатиб турсин (ҳар 15 дақиқада)",evTog:"Муборак кунлар эслатмаси (арафасида 20:00 да)",kids:"Болалар учун",hadis:"Ҳадислар",odob:"Суннат одоблар",haA:"Ахлоқ",haN:"Ибодат",haO:"Оила",haH:"Ҳикмат",haNote:"Ҳадислар маъноси қисқа ва содда тилда берилган. Батафсил билиш учун имомга мурожаат қилинг.",kPrev:"Олдинги",kNext:"Кейинги",kQuiz:"Синовга ўтиш",kQ:"Савол",kRes:"{n} / {t} тўғри жавоб",kAll:"Офарин! Ҳаммасини тўғри топдинг!",kTry:"Яхши! Яна бир марта ўқиб, қайта уриниб кўр.",kAgain:"Бошидан бошлаш",c40:"40 кун",c40Days:"кун мусобақаси",c40Of:"/ {n} кун",c40Intro:"40 кун давомида биронта ҳам намозни қолдирмасликка аҳд қилинг. Ҳар кун 5 вақт намозни белгиласангиз, ҳалқа тилла рангда тўлиб боради.",c40Today:"Бугунги намозларни белгилашни унутманг — ҳалқа тўлиб боряпти!",c40Good:"Бугун ҳаммаси бажарилди. Аллоҳ қабул қилсин!",c40Fail:"Мусобақа {n} кун давом этди. Ҳеч гап эмас — қайтадан бошланг, бу сафар албатта чиқади!",c40Win:"Табриклаймиз! 40 кун биронта намозни қолдирмадингиз. Аллоҳ қабул қилсин ва бардавом қилсин!",c40Start:"Мусобақани бошлаш",c40Restart:"Қайтадан бошлаш",c40Sure:"Ҳисоб нолдан бошланади. Розимисиз?",c40Best:"Энг яхши натижангиз: {n} кун",c40Rule:"Кун ҳисобга ўтиши учун ўша куннинг 5 вақт фарз намози белгиланган бўлиши керак. Қазо ўқилган намоз мусобақага кирмайди.",c40M1:"Бир ҳафта",c40M2:"21 кун — одат",c40M3:"40 кун",hkBtn:"Кун ҳикмати",hkA:"Кун ояти",hkH:"Кун ҳадиси",hkClose:"Ёпиш",hkShare:"Расм қилиб улашиш",xDuha:"Зуҳо",xTah:"Таҳажжуд",askT:"{p} намозини ўқидингизми?",askB:"Вақти {t} гача. Ўқиган бўлсангиз, иловада белгиланг.",warnT:"{p} вақти тугаяпти!",warnB:"{t} да тугайди. Ўқиган бўлсангиз, белгиланг.",doneBtn:"Ўқидим ✓",
+ cyr:{nagTog:"Ўқимагунча эслатиб турсин (ҳар 15 дақиқада)",evTog:"Муборак кунлар эслатмаси (арафасида 20:00 да)",kids:"Болалар учун",hadis:"Ҳадислар",odob:"Суннат одоблар",haA:"Ахлоқ",haN:"Ибодат",haO:"Оила",haH:"Ҳикмат",haNote:"Ҳадислар маъноси қисқа ва содда тилда берилган. Батафсил билиш учун имомга мурожаат қилинг.",kPrev:"Олдинги",kNext:"Кейинги",kQuiz:"Синовга ўтиш",kQ:"Савол",kRes:"{n} / {t} тўғри жавоб",kAll:"Офарин! Ҳаммасини тўғри топдинг!",kTry:"Яхши! Яна бир марта ўқиб, қайта уриниб кўр.",kAgain:"Бошидан бошлаш",c40:"40 кун",c40Days:"кун мусобақаси",c40Of:"/ {n} кун",c40Intro:"40 кун давомида биронта ҳам намозни қолдирмасликка аҳд қилинг. Ҳар кун 5 вақт намозни белгиласангиз, ҳалқа тилла рангда тўлиб боради.",c40Today:"Бугунги намозларни белгилашни унутманг — ҳалқа тўлиб боряпти!",c40Good:"Бугун ҳаммаси бажарилди. Аллоҳ қабул қилсин!",c40Fail:"Мусобақа {n} кун давом этди. Ҳеч гап эмас — қайтадан бошланг, бу сафар албатта чиқади!",c40Win:"Табриклаймиз! 40 кун биронта намозни қолдирмадингиз. Аллоҳ қабул қилсин ва бардавом қилсин!",c40Start:"Мусобақани бошлаш",c40Restart:"Қайтадан бошлаш",c40Sure:"Ҳисоб нолдан бошланади. Розимисиз?",c40Best:"Энг яхши натижангиз: {n} кун",c40Rule:"Кун ҳисобга ўтиши учун ўша куннинг 5 вақт фарз намози белгиланган бўлиши керак. Қазо ўқилган намоз мусобақага кирмайди.",c40M1:"Бир ҳафта",c40M2:"21 кун — одат",c40M3:"40 кун",hkBtn:"Кун ҳикмати",hkA:"Кун ояти",hkH:"Кун ҳадиси",hkClose:"Ёпиш",hkShare:"Расм қилиб улашиш",hkSub:"вақтлар · дуолар · ҳадислар",xDuha:"Зуҳо",xTah:"Таҳажжуд",askT:"{p} намозини ўқидингизми?",askB:"Вақти {t} гача. Ўқиган бўлсангиз, иловада белгиланг.",warnT:"{p} вақти тугаяпти!",warnB:"{t} да тугайди. Ўқиган бўлсангиз, белгиланг.",doneBtn:"Ўқидим ✓",
   mosques:"Масжидлар",qplan:"Қазо режаси",mqNear:"Яқин масжидлар",mqMe:"Менинг жойим",mqLoading:"Масжидлар қидирилмоқда…",mqNone:"Яқин атрофда масжид топилмади. Ўзингиз қўшишингиз мумкин.",mqErr:"Харита маълумотини юклаб бўлмади. Интернетни текширинг.",
   mqLoc:"Жойлашувингиз аниқланмади, {c} маркази бўйича кўрсатилмоқда.",mqAdd:"Масжид қўшиш",mqAddHint:"Масжид олдида турган бўлсангиз, номини ёзиб сақланг. Жойлашув ҳозирги жойингиздан олинади.",mqName:"Масжид номи",mqSave:"Сақлаш",mqCancel:"Бекор қилиш",
   mqAdded:"Масжид қўшилди. Раҳмат!",mqExists:"Бу жойда масжид аллақачон бор.",mqNeedLoc:"Масжид қўшиш учун жойлашувга рухсат беринг.",mqRoute:"Йўл",mqJam:"Жамоат вақтлари",mqJamEdit:"Жамоат вақтини киритиш",mqJamNone:"Жамоат вақти ҳали киритилмаган",
@@ -1557,7 +1586,7 @@ var T3={
   qpLeft:"Қолган қазо намозлар",qpCalcT:"Ҳисоблаб бериш",qpYears:"Йил",qpMonths:"Ой",qpCalcHint:"Неча йил ва ой намоз ўқимагансиз? Ҳар кунга 5 фарз ва витр, яъни 6 та намоз ҳисобланади.",qpCalcBtn:"Ҳисоблаш",qpSet:"Қазо сонини {n} та қилиш",
   qpGoal:"Кунлик мақсад",qpToday:"Бугун ўқилган қазо",qpPlus:"+1 қазо ўқидим",qpUndo:"Бекор",qpFinish:"Шу суръатда {d} кунда тугайди — {date}",qpDone:"Қазо намозлар қолмаган. Аллоҳ қабул қилсин!",
   qpNote:"Қазо ўқиганда ниятда қайси намоз эканини айтинг, масалан: «зиммамдаги энг аввалги бомдод намозининг фарзи». Саволларингизни имомдан сўранг."},
- lat:{nagTog:"O‘qimaguncha eslatib tursin (har 15 daqiqada)",evTog:"Muborak kunlar eslatmasi (arafasida 20:00 da)",kids:"Bolalar uchun",hadis:"Hadislar",odob:"Sunnat odoblar",haA:"Axloq",haN:"Ibodat",haO:"Oila",haH:"Hikmat",haNote:"Hadislar ma’nosi qisqa va sodda tilda berilgan. Batafsil bilish uchun imomga murojaat qiling.",kPrev:"Oldingi",kNext:"Keyingi",kQuiz:"Sinovga o‘tish",kQ:"Savol",kRes:"{n} / {t} to‘g‘ri javob",kAll:"Ofarin! Hammasini to‘g‘ri topding!",kTry:"Yaxshi! Yana bir marta o‘qib, qayta urinib ko‘r.",kAgain:"Boshidan boshlash",c40:"40 kun",c40Days:"kun musobaqasi",c40Of:"/ {n} kun",c40Intro:"40 kun davomida birorta ham namozni qoldirmaslikka ahd qiling. Har kun 5 vaqt namozni belgilasangiz, halqa tilla rangda to‘lib boradi.",c40Today:"Bugungi namozlarni belgilashni unutmang — halqa to‘lib boryapti!",c40Good:"Bugun hammasi bajarildi. Alloh qabul qilsin!",c40Fail:"Musobaqa {n} kun davom etdi. Hech gap emas — qaytadan boshlang, bu safar albatta chiqadi!",c40Win:"Tabriklaymiz! 40 kun birorta namozni qoldirmadingiz. Alloh qabul qilsin va bardavom qilsin!",c40Start:"Musobaqani boshlash",c40Restart:"Qaytadan boshlash",c40Sure:"Hisob noldan boshlanadi. Rozimisiz?",c40Best:"Eng yaxshi natijangiz: {n} kun",c40Rule:"Kun hisobga o‘tishi uchun o‘sha kunning 5 vaqt farz namozi belgilangan bo‘lishi kerak. Qazo o‘qilgan namoz musobaqaga kirmaydi.",c40M1:"Bir hafta",c40M2:"21 kun — odat",c40M3:"40 kun",hkBtn:"Kun hikmati",hkA:"Kun oyati",hkH:"Kun hadisi",hkClose:"Yopish",hkShare:"Rasm qilib ulashish",xDuha:"Zuho",xTah:"Tahajjud",askT:"{p} namozini o‘qidingizmi?",askB:"Vaqti {t} gacha. O‘qigan bo‘lsangiz, ilovada belgilang.",warnT:"{p} vaqti tugayapti!",warnB:"{t} da tugaydi. O‘qigan bo‘lsangiz, belgilang.",doneBtn:"O‘qidim ✓",
+ lat:{nagTog:"O‘qimaguncha eslatib tursin (har 15 daqiqada)",evTog:"Muborak kunlar eslatmasi (arafasida 20:00 da)",kids:"Bolalar uchun",hadis:"Hadislar",odob:"Sunnat odoblar",haA:"Axloq",haN:"Ibodat",haO:"Oila",haH:"Hikmat",haNote:"Hadislar ma’nosi qisqa va sodda tilda berilgan. Batafsil bilish uchun imomga murojaat qiling.",kPrev:"Oldingi",kNext:"Keyingi",kQuiz:"Sinovga o‘tish",kQ:"Savol",kRes:"{n} / {t} to‘g‘ri javob",kAll:"Ofarin! Hammasini to‘g‘ri topding!",kTry:"Yaxshi! Yana bir marta o‘qib, qayta urinib ko‘r.",kAgain:"Boshidan boshlash",c40:"40 kun",c40Days:"kun musobaqasi",c40Of:"/ {n} kun",c40Intro:"40 kun davomida birorta ham namozni qoldirmaslikka ahd qiling. Har kun 5 vaqt namozni belgilasangiz, halqa tilla rangda to‘lib boradi.",c40Today:"Bugungi namozlarni belgilashni unutmang — halqa to‘lib boryapti!",c40Good:"Bugun hammasi bajarildi. Alloh qabul qilsin!",c40Fail:"Musobaqa {n} kun davom etdi. Hech gap emas — qaytadan boshlang, bu safar albatta chiqadi!",c40Win:"Tabriklaymiz! 40 kun birorta namozni qoldirmadingiz. Alloh qabul qilsin va bardavom qilsin!",c40Start:"Musobaqani boshlash",c40Restart:"Qaytadan boshlash",c40Sure:"Hisob noldan boshlanadi. Rozimisiz?",c40Best:"Eng yaxshi natijangiz: {n} kun",c40Rule:"Kun hisobga o‘tishi uchun o‘sha kunning 5 vaqt farz namozi belgilangan bo‘lishi kerak. Qazo o‘qilgan namoz musobaqaga kirmaydi.",c40M1:"Bir hafta",c40M2:"21 kun — odat",c40M3:"40 kun",hkBtn:"Kun hikmati",hkA:"Kun oyati",hkH:"Kun hadisi",hkClose:"Yopish",hkShare:"Rasm qilib ulashish",hkSub:"vaqtlar · duolar · hadislar",xDuha:"Zuho",xTah:"Tahajjud",askT:"{p} namozini o‘qidingizmi?",askB:"Vaqti {t} gacha. O‘qigan bo‘lsangiz, ilovada belgilang.",warnT:"{p} vaqti tugayapti!",warnB:"{t} da tugaydi. O‘qigan bo‘lsangiz, belgilang.",doneBtn:"O‘qidim ✓",
   mosques:"Masjidlar",qplan:"Qazo rejasi",mqNear:"Yaqin masjidlar",mqMe:"Mening joyim",mqLoading:"Masjidlar qidirilmoqda…",mqNone:"Yaqin atrofda masjid topilmadi. O‘zingiz qo‘shishingiz mumkin.",mqErr:"Xarita ma’lumotini yuklab bo‘lmadi. Internetni tekshiring.",
   mqLoc:"Joylashuvingiz aniqlanmadi, {c} markazi bo‘yicha ko‘rsatilmoqda.",mqAdd:"Masjid qo‘shish",mqAddHint:"Masjid oldida turgan bo‘lsangiz, nomini yozib saqlang. Joylashuv hozirgi joyingizdan olinadi.",mqName:"Masjid nomi",mqSave:"Saqlash",mqCancel:"Bekor qilish",
   mqAdded:"Masjid qo‘shildi. Rahmat!",mqExists:"Bu joyda masjid allaqachon bor.",mqNeedLoc:"Masjid qo‘shish uchun joylashuvga ruxsat bering.",mqRoute:"Yo‘l",mqJam:"Jamoat vaqtlari",mqJamEdit:"Jamoat vaqtini kiritish",mqJamNone:"Jamoat vaqti hali kiritilmagan",
@@ -1566,7 +1595,7 @@ var T3={
   qpLeft:"Qolgan qazo namozlar",qpCalcT:"Hisoblab berish",qpYears:"Yil",qpMonths:"Oy",qpCalcHint:"Necha yil va oy namoz o‘qimagansiz? Har kunga 5 farz va vitr, ya’ni 6 ta namoz hisoblanadi.",qpCalcBtn:"Hisoblash",qpSet:"Qazo sonini {n} ta qilish",
   qpGoal:"Kunlik maqsad",qpToday:"Bugun o‘qilgan qazo",qpPlus:"+1 qazo o‘qidim",qpUndo:"Bekor",qpFinish:"Shu sur’atda {d} kunda tugaydi — {date}",qpDone:"Qazo namozlar qolmagan. Alloh qabul qilsin!",
   qpNote:"Qazo o‘qiganda niyatda qaysi namoz ekanini ayting, masalan: «zimmamdagi eng avvalgi bomdod namozining farzi». Savollaringizni imomdan so‘rang."},
- ru:{nagTog:"Напоминать, пока не отмечу (каждые 15 мин)",evTog:"Напоминать о священных днях (накануне в 20:00)",kids:"Для детей",hadis:"Хадисы",odob:"Этикет сунны",haA:"Нравы",haN:"Поклонение",haO:"Семья",haH:"Мудрость",haNote:"Смысл хадисов передан кратко и простым языком. Подробнее — у имама.",kPrev:"Назад",kNext:"Дальше",kQuiz:"Пройти тест",kQ:"Вопрос",kRes:"{n} из {t} правильно",kAll:"Молодец! Всё правильно!",kTry:"Хорошо! Прочитай ещё раз и попробуй снова.",kAgain:"Начать сначала",c40:"40 дней",c40Days:"дней марафона",c40Of:"/ {n} дней",c40Intro:"Дайте себе слово 40 дней не пропускать ни одного намаза. Отмечайте все 5 намазов каждый день — кольцо будет заполняться золотом.",c40Today:"Не забудьте отметить сегодняшние намазы — кольцо заполняется!",c40Good:"Сегодня всё выполнено. Да примет Аллах!",c40Fail:"Марафон длился {n} дн. Ничего страшного — начните заново, в этот раз получится!",c40Win:"Поздравляем! 40 дней без единого пропущенного намаза. Да примет Аллах и сделает это постоянным!",c40Start:"Начать марафон",c40Restart:"Начать заново",c40Sure:"Счёт начнётся с нуля. Продолжить?",c40Best:"Ваш лучший результат: {n} дн.",c40Rule:"День засчитывается, если отмечены все 5 обязательных намазов этого дня. Восполненные (каза) намазы не учитываются.",c40M1:"Неделя",c40M2:"21 день — привычка",c40M3:"40 дней",hkBtn:"Мудрость дня",hkA:"Аят дня",hkH:"Хадис дня",hkClose:"Закрыть",hkShare:"Поделиться картинкой",xDuha:"Духа",xTah:"Тахаджуд",askT:"Вы прочитали {p}?",askB:"Время до {t}. Если прочитали — отметьте в приложении.",warnT:"Время {p} заканчивается!",warnB:"Заканчивается в {t}. Если прочитали — отметьте.",doneBtn:"Прочитал ✓",
+ ru:{nagTog:"Напоминать, пока не отмечу (каждые 15 мин)",evTog:"Напоминать о священных днях (накануне в 20:00)",kids:"Для детей",hadis:"Хадисы",odob:"Этикет сунны",haA:"Нравы",haN:"Поклонение",haO:"Семья",haH:"Мудрость",haNote:"Смысл хадисов передан кратко и простым языком. Подробнее — у имама.",kPrev:"Назад",kNext:"Дальше",kQuiz:"Пройти тест",kQ:"Вопрос",kRes:"{n} из {t} правильно",kAll:"Молодец! Всё правильно!",kTry:"Хорошо! Прочитай ещё раз и попробуй снова.",kAgain:"Начать сначала",c40:"40 дней",c40Days:"дней марафона",c40Of:"/ {n} дней",c40Intro:"Дайте себе слово 40 дней не пропускать ни одного намаза. Отмечайте все 5 намазов каждый день — кольцо будет заполняться золотом.",c40Today:"Не забудьте отметить сегодняшние намазы — кольцо заполняется!",c40Good:"Сегодня всё выполнено. Да примет Аллах!",c40Fail:"Марафон длился {n} дн. Ничего страшного — начните заново, в этот раз получится!",c40Win:"Поздравляем! 40 дней без единого пропущенного намаза. Да примет Аллах и сделает это постоянным!",c40Start:"Начать марафон",c40Restart:"Начать заново",c40Sure:"Счёт начнётся с нуля. Продолжить?",c40Best:"Ваш лучший результат: {n} дн.",c40Rule:"День засчитывается, если отмечены все 5 обязательных намазов этого дня. Восполненные (каза) намазы не учитываются.",c40M1:"Неделя",c40M2:"21 день — привычка",c40M3:"40 дней",hkBtn:"Мудрость дня",hkA:"Аят дня",hkH:"Хадис дня",hkClose:"Закрыть",hkShare:"Поделиться картинкой",hkSub:"время · дуа · хадисы",xDuha:"Духа",xTah:"Тахаджуд",askT:"Вы прочитали {p}?",askB:"Время до {t}. Если прочитали — отметьте в приложении.",warnT:"Время {p} заканчивается!",warnB:"Заканчивается в {t}. Если прочитали — отметьте.",doneBtn:"Прочитал ✓",
   mosques:"Мечети",qplan:"План каза",mqNear:"Мечети рядом",mqMe:"Моё местоположение",mqLoading:"Ищем мечети…",mqNone:"Рядом мечетей не найдено. Можете добавить сами.",mqErr:"Не удалось загрузить карту. Проверьте интернет.",
   mqLoc:"Местоположение не определено, показано по центру: {c}.",mqAdd:"Добавить мечеть",mqAddHint:"Если вы стоите у мечети, введите её название и сохраните. Координаты берутся из вашего местоположения.",mqName:"Название мечети",mqSave:"Сохранить",mqCancel:"Отмена",
   mqAdded:"Мечеть добавлена. Спасибо!",mqExists:"Здесь мечеть уже есть.",mqNeedLoc:"Чтобы добавить мечеть, разрешите доступ к местоположению.",mqRoute:"Маршрут",mqJam:"Время джамаата",mqJamEdit:"Указать время джамаата",mqJamNone:"Время джамаата ещё не указано",
