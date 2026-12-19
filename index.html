@@ -1019,7 +1019,7 @@ function showPane(p){setPane=p;Array.prototype.forEach.call(document.querySelect
   var L=T[lang],P=SETP[lang],h=$("set-h");
   renderSetMenu();if(p==="menu"){h.textContent=L.set}else{var r=document.querySelector('#set-menu [data-go="'+p+'"] .tx b');h.textContent=r?r.textContent:L.set}
   if(p==="notif"){var nb=$("nt-box");$("nt-empty").textContent=nb.hidden?P.ntOff:"";$("nt-empty").hidden=!nb.hidden}
-  if(p==="about"){$("ab-name").textContent=L.title||document.title;$("ab-legal").innerHTML=LEGAL[lang].map(function(x){return"<h3>"+esc(x[0])+"</h3><p>"+esc(x[1])+"</p>"}).join("")}
+  if(p==="about"){$("ab-name").textContent=L.title||document.title;$("ab-legal").innerHTML=LEGAL[lang].map(function(x){return"<h3>"+esc(x[0])+"</h3><p style=\"white-space:pre-line\">"+esc(x[1])+"</p>"}).join("")}
   $("v-set").scrollTop=0}
 var LEGAL={cyr:[["Манбалар","Намоз вақтлари Ўзбекистон мусулмонлари идорасининг расмий тақвимига мослаб ҳисобланади. Суралар, дуолар ва намоз тартиби Ҳанафий мазҳаби бўйича, идоранинг расмий манбаларига (islom.uz, muslim.uz) таянади. Илова расмий нашр эмас — саволларингизни маҳалла имомидан сўранг."],
   ["Махфийлик","Илова исм, телефон рақам ёки ҳужжат сўрамайди. Белгилар, созламалар ва жойлашувингиз фақат телефонингизда сақланади. Эслатма юбориш учун серверга фақат шаҳар, эслатма вақтлари ва эслатма манзили юборилади. Қўшилган масжид ва жамоат вақтлари муаллифсиз сақланади."],
@@ -1431,7 +1431,7 @@ function renderAcc(id,data,key,note,head){var sc=$(id);sc.innerHTML="";if(head)s
 function hero2(k,b,s){var h=mk("div","card hero2");h.appendChild(mk("small","",k));h.appendChild(mk("b","",b));if(s)h.appendChild(mk("span","",s));return h}
 function renderJuma(){var n=nowTk(),wd=addDay(n.y,n.m,n.d,0).wd,left=(5-wd+7)%7,t=times(addDay(n.y,n.m,n.d,left));
   renderAcc("juma-sc",CT.JUMA,"juma",T[lang].haNote,hero2(mn("Juma namozi","Пятничный намаз"),left?mn("Jumagacha # kun","До пятницы: # дн.").replace("#",left):mn("Bugun juma","Сегодня пятница"),mn("Peshin vaqti","Время зухр")+" "+hm2(t.dhuhr)+" · "+mn("Kahf surasini o‘qishni unutmang","Не забудьте прочитать суру «аль-Кахф»")))}
-function renderHajj(){renderAcc("hajj-sc",CT.HAJJ,"hajj",mn("Bu qisqa eslatma. Haj va umra safariga faqat rasmiy tashkilotlar orqali boring.","Это краткая памятка. В хадж и умру отправляйтесь только через официальные организации."))}
+function renderHajj(){renderAcc("hajj-sc",CT.HAJJ,"hajj",mn("Manba: Hanafiy mazhabi qoidalari; hadislar yonida ko‘rsatilgan. Bu qisqa eslatma. Haj va umra safariga faqat rasmiy tashkilotlar orqali boring.","Источник: положения ханафитского мазхаба; хадисы указаны рядом. Это краткая памятка. В хадж и умру отправляйтесь только через официальные организации."))}
 /* Рамазон */
 function ramInfo(){var n=nowTk(),h=C.hijri(n.y,n.m,n.d);if(!h)return null;if(h.m===9)return{on:true,day:h.d,hy:h.y};
   for(var i=1;i<400;i++){var dd=addDay(n.y,n.m,n.d,i),x=C.hijri(dd.y,dd.m,dd.d);if(x&&x.m===9&&x.d===1)return{on:false,left:i,date:dd,hy:x.y}}return null}
@@ -1453,7 +1453,7 @@ function renderRam(){var L=T[lang],sc=$("ram-sc"),n=nowTk(),t=times(n),ri=ramInf
   sc.appendChild(mk("div","sec",mn("Duolar","Дуа")));
   CT.RAMD.forEach(function(d){var c=mk("div","card");c.style.flexShrink="0";c.appendChild(mk("h3","",mn(d[0],d[1])));c.appendChild(mk("div","tr",tx(d[2])));c.appendChild(mk("div","mn",mn(d[3],d[4])));sc.appendChild(c)});
   var bt=mk("button","act",mn("Ramazon taqvimi (30 kun)","Расписание Рамадана (30 дней)"));bt.type="button";bt.style.flex="none";bt.onclick=function(){msub="ram";go("month")};sc.appendChild(bt);
-  sc.appendChild(mk("p","ld",L.haNote))}
+  sc.appendChild(mk("p","ld",mn("Manba: duolar O‘zbekistonda keng tarqalgan Ramazon taqvimlaridagi matn bo‘yicha berilgan. Iftor duosining asosi — Abu Dovud rivoyati.","Источник: дуа приведены по тексту, принятому в календарях Рамадана в Узбекистане. Основа дуа ифтара — хадис у Абу Дауда.")))}
 /* Ҳижрий тақвим */
 var hj=null;
 function hFind(y,m){var n=nowTk(),c=C.hijri(n.y,n.m,n.d);if(!c)return null;var est=Math.round(((y-c.y)*12+(m-c.m))*29.5306)-(c.d-1);
@@ -1513,6 +1513,9 @@ function timesImage(){var L=T[lang],W=1080,H=1920,c=document.createElement("canv
   var icon=hkIcon.complete?Promise.resolve():new Promise(function(r){hkIcon.onload=hkIcon.onerror=r;setTimeout(r,1500)});
   return Promise.all([fonts,icon]).then(function(){draw();return new Promise(function(res){c.toBlob(res,"image/png")})})}
 $("x-sh").addEventListener("click",function(){shareBlob(timesImage(),"namoz-vaqtlari.png")});
+LEGAL.cyr[0][1]="Намоз вақтлари: астрономик ҳисоб, Ўзбекистон мусулмонлари идорасининг тақвимига мослаб созланган.\n\nҚуръон оятлари: сура номи ва оят рақами билан кўрсатилган (масалан, Бақара 286). Маъноси қисқа ва содда тилда берилган.\n\nҲадислар: ҳар бирининг ёнида тўплам номи ёзилган — Бухорий, Муслим, Абу Довуд, Термизий, Насоий, Ҳоким, Байҳақий.\n\nНамоз, таҳорат, сафар, ҳаж ва бошқа ҳукмлар: Ҳанафий мазҳабининг умумий қабул қилинган қоидалари асосида.\n\nМатнлар илова муаллифлари томонидан қисқартириб, содда тилда ёзилган. Улар сўзма-сўз таржима ёки фатво эмас. Илова расмий нашр эмас ва ҳозирча диншунослик экспертизасидан ўтмаган. Саволларингизни маҳалла имомидан сўранг.";
+LEGAL.lat[0][1]="Namoz vaqtlari: astronomik hisob, O‘zbekiston musulmonlari idorasining taqvimiga moslab sozlangan.\n\nQur’on oyatlari: sura nomi va oyat raqami bilan ko‘rsatilgan (masalan, Baqara 286). Ma’nosi qisqa va sodda tilda berilgan.\n\nHadislar: har birining yonida to‘plam nomi yozilgan — Buxoriy, Muslim, Abu Dovud, Termiziy, Nasoiy, Hokim, Bayhaqiy.\n\nNamoz, tahorat, safar, haj va boshqa hukmlar: Hanafiy mazhabining umumiy qabul qilingan qoidalari asosida.\n\nMatnlar ilova mualliflari tomonidan qisqartirib, sodda tilda yozilgan. Ular so‘zma-so‘z tarjima yoki fatvo emas. Ilova rasmiy nashr emas va hozircha dinshunoslik ekspertizasidan o‘tmagan. Savollaringizni mahalla imomidan so‘rang.";
+LEGAL.ru[0][1]="Время намаза: астрономический расчёт, настроенный по календарю Управления мусульман Узбекистана.\n\nАяты Корана: указаны с названием суры и номером аята (например, Бакара 286). Смысл передан кратко и простым языком.\n\nХадисы: рядом с каждым указан сборник — Бухари, Муслим, Абу Дауд, Тирмизи, Насаи, Хаким, Байхаки.\n\nПравила намаза, омовения, пути, хаджа и другие: по общепринятым положениям ханафитского мазхаба.\n\nТексты сокращены и изложены простым языком авторами приложения. Это не дословный перевод и не фетва. Приложение не является официальным изданием и пока не проходило религиоведческую экспертизу. С вопросами обращайтесь к имаму.";
 /* ===== v3: таҳорат, махсус намозлар, сафар, савол-жавоб, кунлик зикр, намоз вақти экрани ===== */
 [["tahorat","Tahorat va g‘usl","Омовение и гусль"],["xnamoz","Vitr, hayit, janoza","Витр, праздник, джаназа"],["safar","Safarda namoz","Намаз в пути"],["faq","Savol-javob","Вопросы и ответы"],["zikr","Kunlik zikr","Ежедневный зикр"]].forEach(function(a){T.cyr[a[0]]=toCyr(a[1]);T.lat[a[0]]=a[1];T.ru[a[0]]=a[2]});
 (function(){var at=function(k){var i=0;MORE.forEach(function(m,j){if(m[0]===k)i=j+1});return i};
@@ -1522,13 +1525,13 @@ $("x-sh").addEventListener("click",function(){shareBlob(timesImage(),"namoz-vaqt
  MORE.splice(at("odob"),0,["faq",'<circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1 1-1.1 1.8M12 16.6v.2"/>'])})();
 PA.tahorat='<g class="float" fill="none" stroke="url(#goldG)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M50 14S26 40 26 58a24 24 0 0 0 48 0C74 40 50 14 50 14z"/><path d="M40 60a10 10 0 0 0 10 10"/></g><circle class="tw" cx="80" cy="26" r="3" fill="#fff"/><circle class="tw2" cx="18" cy="76" r="2.5" fill="#fff"/>';
 PA.xnamoz=PA.juma;PA.safar=PA.qibla;PA.faq=PA.hadis;PA.zikr=PA.tasbeh;
-function renderTah(){renderAcc("tahorat-sc",CT.TAHORAT,"tah",mn("Hanafiy mazhabi bo‘yicha. Batafsil bilish uchun imomga murojaat qiling.","По ханафитскому мазхабу. За подробностями обращайтесь к имаму."))}
-function renderXn(){renderAcc("xnamoz-sc",CT.XNAMOZ,"xn",mn("Hanafiy mazhabi bo‘yicha. Batafsil bilish uchun imomga murojaat qiling.","По ханафитскому мазхабу. За подробностями обращайтесь к имаму."))}
+function renderTah(){renderAcc("tahorat-sc",CT.TAHORAT,"tah",mn("Manba: Hanafiy mazhabi qoidalari; oyat va hadislar yonida ko‘rsatilgan. Batafsil bilish uchun imomga murojaat qiling.","Источник: положения ханафитского мазхаба; аяты и хадисы указаны рядом. За подробностями обращайтесь к имаму."))}
+function renderXn(){renderAcc("xnamoz-sc",CT.XNAMOZ,"xn",mn("Manba: Hanafiy mazhabi qoidalari; oyat va hadislar yonida ko‘rsatilgan. Batafsil bilish uchun imomga murojaat qiling.","Источник: положения ханафитского мазхаба; аяты и хадисы указаны рядом. За подробностями обращайтесь к имаму."))}
 function renderSafar(){var two=mk("div","two");two.style.gridTemplateColumns="repeat(5,minmax(0,1fr))";two.style.gap="5px";
   [["fajr",2],["dhuhr",2],["asr",2],["magh",3],["isha",2]].forEach(function(a){var c=mk("div","card");c.style.cssText="align-items:center;padding:10px 2px";c.appendChild(mk("small","",T[lang].names[a[0]]));c.appendChild(mk("b","",String(a[1])));two.appendChild(c)});
   var w=mk("div");w.style.cssText="flex:none;display:flex;flex-direction:column;gap:8px";w.appendChild(mk("div","sec",mn("Safarda farz rakatlari","Ракааты фарда в пути")));w.appendChild(two);
-  renderAcc("safar-sc",CT.SAFAR,"safar",mn("Masofa va muddat bo‘yicha aniq hukmni imomdan so‘rang.","Точное решение о расстоянии и сроке уточняйте у имама."),w)}
-function renderFaq(){renderAcc("faq-sc",CT.FAQ,"faq",mn("Javoblar qisqa va sodda berilgan. Shaxsiy holatingiz bo‘yicha imomga murojaat qiling.","Ответы краткие и простые. По личной ситуации обращайтесь к имаму."));
+  renderAcc("safar-sc",CT.SAFAR,"safar",mn("Manba: Hanafiy mazhabi qoidalari, Niso 101, Baqara 184. Masofa va muddat bo‘yicha aniq hukmni imomdan so‘rang.","Источник: положения ханафитского мазхаба, Ниса 101, Бакара 184. Точное решение о расстоянии и сроке уточняйте у имама."),w)}
+function renderFaq(){renderAcc("faq-sc",CT.FAQ,"faq",mn("Manba: Hanafiy mazhabi qoidalari; hadislar yonida ko‘rsatilgan. Javoblar qisqa va sodda berilgan. Shaxsiy holatingiz bo‘yicha imomga murojaat qiling.","Источник: положения ханафитского мазхаба; хадисы указаны рядом. Ответы краткие и простые. По личной ситуации обращайтесь к имаму."));
   Array.prototype.forEach.call(document.querySelectorAll("#faq-sc ol"),function(o){o.style.listStyle="none";o.style.paddingLeft="16px"})}
 /* Кунлик зикр */
 var zk=(function(){try{return JSON.parse(load("nv-zk","{}"))||{}}catch(e){return{}}})(),zkI=0;
@@ -1543,7 +1546,7 @@ function renderZikr(){zkDay();var sc=$("zikr-sc"),z=CT.ZIKR[zkI];sc.innerHTML=""
   sc.appendChild(mk("div","sec",mn("Kunlik maqsad","Цель на день")));
   var gs=mk("div","seg");[33,100,300,1000].forEach(function(g){var b=mk("button","",String(g));b.type="button";b.setAttribute("aria-pressed",zk.g[zkI]===g);b.onclick=function(){zk.g[zkI]=g;save("nv-zk",JSON.stringify(zk));renderZikr()};gs.appendChild(b)});sc.appendChild(gs);
   var rs=mk("button","act ghost",mn("Noldan boshlash","Начать с нуля"));rs.type="button";rs.style.flex="none";rs.onclick=function(){zk.c[zkI]=0;save("nv-zk",JSON.stringify(zk));renderZikr()};sc.appendChild(rs);
-  sc.appendChild(mk("p","ld",mn("Hisob har kuni yangidan boshlanadi.","Счёт каждый день начинается заново.")))}
+  sc.appendChild(mk("p","ld",mn("Hisob har kuni yangidan boshlanadi. Manba: zikrlar Buxoriy, Muslim va Termiziy rivoyatlaridan.","Счёт каждый день начинается заново. Источник: зикры из хадисов у Бухари, Муслима и Тирмизи.")))}
 /* Намоз вақти кирганда тўлиқ экран */
 var azK=null,azD=null;
 function azShow(k,t,n){var L=T[lang],sk=skyAt(t,n.sec/60),a=$("az");a.style.background="linear-gradient(180deg,"+sk.a+","+sk.b+")";azK=k;azD=dkey(n);
